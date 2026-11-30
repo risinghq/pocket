@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.1.1",
     "@rising/core": "workspace:*",
     "@rising/ui": "workspace:*",
     "expo": "^58.0.26",
