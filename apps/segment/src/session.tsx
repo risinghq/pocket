@@ -11,6 +11,8 @@ export type Engine = {
   readonly ready: boolean;
   /** Runs the model and returns the mask layer to draw over the photo. */
   readonly infer: ((buffer: ImageBuffer) => Promise<SkImage | undefined>) | undefined;
+  /** Synchronous, worklet-safe inference for camera frames. Only the semantic models offer it. */
+  readonly live?: ((buffer: ImageBuffer) => ImageBuffer) | undefined;
 };
 
 type SessionProps<C> = { candidate: C; children: (engine: Engine) => ReactNode };
@@ -23,7 +25,14 @@ function statusOf(error: Error | null | undefined, ready: boolean, progress: num
 function SemanticSession({ candidate, children }: SessionProps<SemanticCandidate>) {
   const segmenter = useSemanticSegmenter(candidate.model);
   const segment = segmenter.segment;
+  const segmentWorklet = segmenter.segmentWorklet;
   return children({
+    live: segmentWorklet
+      ? (buffer) => {
+          'worklet';
+          return segmentWorklet(buffer).buffer;
+        }
+      : undefined,
     status: statusOf(segmenter.error, segmenter.isReady, segmenter.downloadProgress),
     ready: segmenter.isReady,
     infer: segment

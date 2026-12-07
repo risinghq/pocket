@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BenchAll } from './BenchAll';
+import { Live } from './Live';
 import { measure, type Timing } from './benchmark';
 import { candidates, type CandidateId } from './candidates';
 import { pickPhoto, toBuffer } from './image';
@@ -101,6 +102,7 @@ function Screen() {
   const [shot, setShot] = useState(0);
   const [width, setWidth] = useState(0);
   const [benchAll, setBenchAll] = useState(false);
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     void Linking.getInitialURL().then((url) => url === BENCH_URL && setBenchAll(true));
@@ -128,6 +130,11 @@ function Screen() {
       <Text variant="title">Segmentación sin conexión</Text>
       {benchAll ? (
         <BenchAll />
+      ) : live ? (
+        <>
+          <Live />
+          <Button label="Volver" variant="secondary" onPress={() => setLive(false)} />
+        </>
       ) : (
         <>
           <SegmentedControl
@@ -145,6 +152,7 @@ function Screen() {
             <Button label="Galería" variant="secondary" onPress={() => void pick('library')} />
             <Button label="Cámara" variant="secondary" onPress={() => void pick('camera')} />
           </View>
+          <Button label="Cámara en vivo" onPress={() => setLive(true)} />
           <Button
             label="Medir todos los modelos"
             variant="secondary"

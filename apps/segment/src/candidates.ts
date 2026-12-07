@@ -38,3 +38,8 @@ export type Candidate = (typeof candidates)[number];
 export type CandidateId = Candidate['id'];
 export type SemanticCandidate = Extract<Candidate, { kind: 'semantic' }>;
 export type InstanceCandidate = Extract<Candidate, { kind: 'instance' }>;
+
+/** The models that fit live camera use: one mask layer, no per-object composition. */
+export const semanticCandidates = candidates.filter(
+  (c): c is SemanticCandidate => c.kind === 'semantic'
+);

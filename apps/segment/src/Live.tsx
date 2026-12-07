@@ -1,0 +1,154 @@
+import { SegmentedControl, Text, space } from '@rising/ui';
+import { Canvas, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
+import { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
+import type { ImageBuffer } from 'react-native-executorch/cv';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  useFrameOutput,
+  type Frame,
+} from 'react-native-vision-camera';
+import { scheduleOnRN } from 'react-native-worklets';
+import { semanticCandidates, type SemanticCandidate } from './candidates';
+import { toImage } from './image';
+import { Session, type Engine } from './session';
+
+const TARGET = { width: 640, height: 480 };
+const OVERLAY_OPACITY = 0.65;
+
+type Layout = { format: ImageBuffer['format']; bytesPerPixel: number } | undefined;
+
+/** Maps the camera's pixel format to the layout the models read. Runs on the frame thread. */
+function layoutOf(pixelFormat: Frame['pixelFormat']): Layout {
+  'worklet';
+  if (pixelFormat === 'rgb-rgba-8-bit') return { format: 'rgba', bytesPerPixel: 4 };
+  if (pixelFormat === 'rgb-bgra-8-bit') return { format: 'bgra', bytesPerPixel: 4 };
+  if (pixelFormat === 'rgb-rgb-8-bit') return { format: 'rgb', bytesPerPixel: 3 };
+  return undefined;
+}
+
+type Result = { mask: ImageBuffer; ms: number } | { error: string };
+
+type PreviewProps = { engine: Engine };
+
+function LivePreview({ engine }: PreviewProps) {
+  const device = useCameraDevice('back');
+  const [overlay, setOverlay] = useState<SkImage>();
+  const [stats, setStats] = useState('');
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const lastAt = useRef(0);
+  const previous = useRef<SkImage | undefined>(undefined);
+  const live = engine.live;
+
+  const onResult = useCallback((result: Result) => {
+    if ('error' in result) {
+      setStats(result.error);
+      return;
+    }
+    const image = toImage(result.mask);
+    if (!image) return;
+    previous.current?.dispose();
+    previous.current = image;
+    setOverlay(image);
+    const now = performance.now();
+    const interval = now - lastAt.current;
+    lastAt.current = now;
+    setStats(`${result.ms.toFixed(0)} ms por cuadro · ${(1000 / interval).toFixed(1)} cuadros/s`);
+  }, []);
+
+  const onFrame = useCallback(
+    (frame: Frame) => {
+      'worklet';
+      try {
+        if (!live) return;
+        const layout = layoutOf(frame.pixelFormat);
+        const data = new Uint8Array(frame.getPixelBuffer());
+        const { width, height } = frame;
+        if (!layout || data.length !== width * height * layout.bytesPerPixel) {
+          scheduleOnRN(onResult, {
+            error: `Formato de cuadro no admitido: ${frame.pixelFormat} ${width}x${height}`,
+          });
+          return;
+        }
+        const started = Date.now();
+        const mask = live({ data, width, height, format: layout.format, layout: 'hwc' });
+        scheduleOnRN(onResult, { mask, ms: Date.now() - started });
+      } finally {
+        frame.dispose();
+      }
+    },
+    [live, onResult]
+  );
+
+  const frameOutput = useFrameOutput({
+    targetResolution: TARGET,
+    pixelFormat: 'rgb',
+    enablePhysicalBufferRotation: true,
+    onFrame,
+  });
+
+  if (!device) return <Text color="danger">No hay cámara trasera.</Text>;
+  const height = size.width * (TARGET.width / TARGET.height);
+  return (
+    <>
+      <View
+        onLayout={(e) => setSize(e.nativeEvent.layout)}
+        style={{ height, borderRadius: 16, overflow: 'hidden' }}>
+        <Camera
+          style={{ position: 'absolute', width: size.width, height }}
+          device={device}
+          isActive
+          outputs={[frameOutput]}
+          resizeMode="cover"
+        />
+        <Canvas style={{ position: 'absolute', width: size.width, height }}>
+          {overlay ? (
+            <SkiaImage
+              image={overlay}
+              fit="cover"
+              x={0}
+              y={0}
+              width={size.width}
+              height={height}
+              opacity={OVERLAY_OPACITY}
+            />
+          ) : null}
+        </Canvas>
+      </View>
+      <Text tabular color="textMuted">
+        {engine.ready ? stats || 'Esperando el primer cuadro…' : engine.status}
+      </Text>
+    </>
+  );
+}
+
+/** Live segmentation of the camera feed with one of the semantic models. */
+export function Live() {
+  const permission = useCameraPermission();
+  const [id, setId] = useState<SemanticCandidate['id']>(semanticCandidates[0]!.id);
+  const candidate = semanticCandidates.find((c) => c.id === id)!;
+
+  if (!permission.hasPermission) {
+    return (
+      <Text color="textMuted" onPress={() => void permission.requestPermission()}>
+        Toca aquí para permitir el uso de la cámara.
+      </Text>
+    );
+  }
+
+  return (
+    <View style={{ gap: space.lg }}>
+      <SegmentedControl
+        label="Modelo"
+        segments={semanticCandidates.map((c) => ({ value: c.id, label: c.label }))}
+        value={id}
+        onChange={setId}
+      />
+      <Session key={id} candidate={candidate}>
+        {(engine) => <LivePreview engine={engine} />}
+      </Session>
+    </View>
+  );
+}
