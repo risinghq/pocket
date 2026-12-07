@@ -9,6 +9,8 @@
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "apk": "expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64",
+    "e2e": "android --no-metrics install android/app/build/outputs/apk/release/app-release.apk && maestro test .maestro",
     "build": "expo export --platform android",
     "doctor": "expo-doctor && expo install --check"
   },

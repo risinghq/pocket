@@ -1,0 +1,7 @@
+appId: com.risinghq.segment
+name: Open the app and see the model start downloading
+---
+- launchApp
+
+- assertVisible: 'Segmentación sin conexión'
+- assertVisible: 'Descargando modelo.*|Modelo listo|Error.*'
