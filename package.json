@@ -16,7 +16,7 @@
     "reset": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.expo && bun install"
   },
   "devDependencies": {
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0"
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
   }
 }
