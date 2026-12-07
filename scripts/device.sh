@@ -44,7 +44,7 @@ native_path() {
 
 # With several devices, adb needs -s. Take the only one, or fail with the list.
 serial() {
-  devices=$(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }')
+  devices=$(adb devices | tr -d '\r' | awk 'NR > 1 && $2 == "device" { print $1 }')
   count=$(printf '%s\n' "$devices" | grep -c . || true)
   if [ "$count" -ne 1 ]; then
     echo "device.sh: need exactly one authorized device, found $count:" >&2
