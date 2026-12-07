@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "segment",
+    "slug": "segment",
+    "version": "1.0.0",
+    "scheme": "segment",
+    "plugins": [
+      "expo-image-picker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "newArchEnabled": true
+          }
+        }
+      ]
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.risinghq.segment"
+    },
+    "platforms": ["android"],
+    "owner": "risinghq"
+  }
+}

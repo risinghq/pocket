@@ -18,5 +18,8 @@
   "devDependencies": {
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0"
-  }
+  },
+  "trustedDependencies": [
+    "react-native-executorch"
+  ]
 }
