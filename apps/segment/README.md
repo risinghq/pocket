@@ -13,11 +13,16 @@ Each row in [`src/candidates.ts`](src/candidates.ts) is a pre-exported
 [react-native-executorch](https://github.com/software-mansion/react-native-executorch)
 model, downloaded on first use and cached on the device.
 
-| Model   | Output            |
-| ------- | ----------------- |
-| LRASPP  | 21 Pascal VOC     |
-| DeepLab | 21 Pascal VOC     |
-| U²-Netp | foreground object |
+| Model   | Output                      |
+| ------- | --------------------------- |
+| LRASPP  | 21 Pascal VOC               |
+| DeepLab | 21 Pascal VOC               |
+| U²-Netp | foreground object           |
+| FastSAM | every object, one mask each |
+| RF-DETR | COCO objects, one mask each |
+
+The semantic models paint one mask. The instance models return a mask per
+object, and the screen paints each in its own colour.
 
 ## Running
 
@@ -34,6 +39,7 @@ Expo module behind the same screen and compare.
 
 ## Next
 
-- Instance segmentation (YOLO26-nano-seg, FastSAM) beside the semantic models.
+- Run every model on a real phone. Check that instance masks line up with their
+  photo. Nothing has run on a device yet; CI only opens the app.
 - Compare quantization and input size on a 4–6 GB phone.
 - Try the GPU delegate through `react-native-fast-tflite`.

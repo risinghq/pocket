@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { AlphaType, ColorType, Skia, type SkImage } from '@shopify/react-native-skia';
+import { AlphaType, BlendMode, ColorType, Skia, type SkImage } from '@shopify/react-native-skia';
 import type { ImageBuffer } from 'react-native-executorch/cv';
 
 /** Photos shrink to this width first. Segmentation cost grows with pixels, and the models resize anyway. */
@@ -56,4 +56,37 @@ export function toImage(buffer: ImageBuffer): SkImage | null {
     Skia.Data.fromBytes(buffer.data),
     buffer.width * 4
   );
+}
+
+const PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6'];
+
+/** One instance: its box corner in photo pixels and the mask cropped to that box. */
+export type Instance = {
+  readonly box: { readonly xmin: number; readonly ymin: number };
+  readonly mask: ImageBuffer;
+};
+
+/** Paints each mask at its box in its own colour on a transparent canvas the size of the photo. */
+export function composeInstances(
+  width: number,
+  height: number,
+  instances: readonly Instance[]
+): SkImage | undefined {
+  const surface = Skia.Surface.MakeOffscreen(width, height);
+  if (!surface) return undefined;
+  const canvas = surface.getCanvas();
+  instances.forEach((instance, index) => {
+    const mask = toImage(instance.mask);
+    if (!mask) return;
+    const paint = Skia.Paint();
+    paint.setColorFilter(
+      Skia.ColorFilter.MakeBlend(Skia.Color(PALETTE[index % PALETTE.length]!), BlendMode.SrcIn)
+    );
+    canvas.drawImage(mask, instance.box.xmin, instance.box.ymin, paint);
+    mask.dispose();
+  });
+  surface.flush();
+  const image = surface.makeImageSnapshot();
+  surface.dispose();
+  return image;
 }
