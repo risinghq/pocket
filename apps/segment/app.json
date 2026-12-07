@@ -14,7 +14,8 @@
             "newArchEnabled": true
           }
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",

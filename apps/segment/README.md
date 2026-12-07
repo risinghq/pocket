@@ -37,9 +37,28 @@ has no React Native binding, and the only speed figure is the vendor's own. If a
 phone test shows these models are too slow or too rough, wrap its C API in an
 Expo module behind the same screen and compare.
 
+## Measured on a phone
+
+`scripts/device.sh bench` installs the APK, opens `segment://bench` and prints
+this table. Three COCO photos, one warm-up and five timed passes each. Poco X3
+NFC (Snapdragon 732G, 6 GB, Android 12, arm64-v8a), CPU through XNNPACK,
+2026-12-07.
+
+| Model   | Load s | Median ms (cats / room / bear) | Worst p90 ms |
+| ------- | ------ | ------------------------------ | ------------ |
+| LRASPP  | 4.2    | 175 / 186 / 169                | 270          |
+| DeepLab | 5.0    | 267 / 292 / 307                | 313          |
+| U²-Netp | 4.3    | 535 / 513 / 545                | 594          |
+| FastSAM | 8.8    | 559 / 627 / 530                | 641          |
+| RF-DETR | 22.5   | 1038 / 1058 / 1035             | 1093         |
+
+Load time includes the first-run download. Every model finishes in about a
+second or less on an average phone. Only LRASPP is fast enough for a live
+preview (about 6 fps).
+
 ## Next
 
-- Run every model on a real phone. Check that instance masks line up with their
-  photo. Nothing has run on a device yet; CI only opens the app.
+- Check by eye that instance masks line up with their photo.
 - Compare quantization and input size on a 4–6 GB phone.
-- Try the GPU delegate through `react-native-fast-tflite`.
+- Try the GPU delegate through `react-native-fast-tflite`, aimed at LRASPP and
+  FastSAM.
