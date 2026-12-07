@@ -22,9 +22,7 @@
     "android": {
       "package": "com.risinghq.segment"
     },
-    "platforms": [
-      "android"
-    ],
+    "platforms": ["android"],
     "owner": "risinghq"
   }
 }

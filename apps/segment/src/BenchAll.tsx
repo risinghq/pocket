@@ -19,32 +19,39 @@ type StepProps = {
   candidate: Candidate;
   engine: Engine;
   fixtures: readonly Fixture[];
-  loadedMs: number;
+  startedAt: number;
   onDone: () => void;
 };
 
 /** Times one model on every fixture once it is ready, logs each result, then asks for the next. */
-function Step({ candidate, engine, fixtures, loadedMs, onDone }: StepProps) {
+function Step({ candidate, engine, fixtures, startedAt, onDone }: StepProps) {
   const started = useRef(false);
   const infer = engine.infer;
 
   useEffect(() => {
     if (started.current || !engine.ready || !infer) return;
     started.current = true;
+    const loadedMs = Date.now() - startedAt;
     void (async () => {
       try {
         for (const fixture of fixtures) {
           const buffer = toBuffer(fixture.image);
           // oxlint-disable-next-line no-await-in-loop
           const timing = await measure(() => infer(buffer), PASSES);
-          log({ model: candidate.id, kind: candidate.kind, image: fixture.name, loadedMs, ...timing });
+          log({
+            model: candidate.id,
+            kind: candidate.kind,
+            image: fixture.name,
+            loadedMs,
+            ...timing,
+          });
         }
       } catch (cause) {
         log({ model: candidate.id, error: cause instanceof Error ? cause.message : String(cause) });
       }
       onDone();
     })();
-  }, [engine.ready, infer, candidate, fixtures, loadedMs, onDone]);
+  }, [engine.ready, infer, candidate, fixtures, startedAt, onDone]);
 
   return <Text tabular>{`${candidate.label}: ${engine.status}`}</Text>;
 }
@@ -52,9 +59,8 @@ function Step({ candidate, engine, fixtures, loadedMs, onDone }: StepProps) {
 /** Runs every candidate over the fixed photos, one after another, logging as it goes. */
 export function BenchAll() {
   const [fixtures, setFixtures] = useState<Fixture[]>();
-  const [index, setIndex] = useState(0);
+  const [{ index, startedAt }, setProgress] = useState(() => ({ index: 0, startedAt: Date.now() }));
   const [failure, setFailure] = useState<string>();
-  const sessionStart = useRef(Date.now());
 
   useEffect(() => {
     loadFixtures().then(setFixtures, (cause: unknown) => {
@@ -66,7 +72,6 @@ export function BenchAll() {
 
   useEffect(() => {
     if (index >= candidates.length) log({ done: true });
-    sessionStart.current = Date.now();
   }, [index]);
 
   if (failure) return <Text color="danger">{failure}</Text>;
@@ -81,8 +86,8 @@ export function BenchAll() {
           candidate={candidate}
           engine={engine}
           fixtures={fixtures}
-          loadedMs={Date.now() - sessionStart.current}
-          onDone={() => setIndex((current) => current + 1)}
+          startedAt={startedAt}
+          onDone={() => setProgress((now) => ({ index: now.index + 1, startedAt: Date.now() }))}
         />
       )}
     </Session>

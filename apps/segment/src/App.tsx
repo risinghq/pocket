@@ -145,7 +145,11 @@ function Screen() {
             <Button label="Galería" variant="secondary" onPress={() => void pick('library')} />
             <Button label="Cámara" variant="secondary" onPress={() => void pick('camera')} />
           </View>
-          <Button label="Medir todos los modelos" variant="secondary" onPress={() => setBenchAll(true)} />
+          <Button
+            label="Medir todos los modelos"
+            variant="secondary"
+            onPress={() => setBenchAll(true)}
+          />
         </>
       )}
     </ScrollView>

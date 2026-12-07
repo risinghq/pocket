@@ -1,7 +1,7 @@
 # Benchmark photos
 
-Three images from the [COCO](https://cocodataset.org) val2017 set, licensed
-CC BY 2.0 by their Flickr authors. The benchmark runs every model on these, so
+Three images from the [COCO](https://cocodataset.org) val2017 set, licensed CC
+BY 2.0 by their Flickr authors. The benchmark runs every model on these, so
 timings compare across models and phones.
 
 | File               | Scene                 |
