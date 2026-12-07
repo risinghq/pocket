@@ -14,6 +14,20 @@ updates:
           - patch
     ignore:
       - dependency-name: tailwindcss
+      # Expo picks these versions for each SDK. Move them with
+      # `npx expo install --fix` in the app, or by upgrading the SDK.
+      - dependency-name: expo
+      - dependency-name: expo-*
+      - dependency-name: '@expo/*'
+      - dependency-name: jest-expo
+      - dependency-name: babel-preset-expo
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: '@types/react'
+      - dependency-name: react-native
+      - dependency-name: react-native-*
+      - dependency-name: '@react-native/*'
+      - dependency-name: '@react-native-async-storage/*'
 
   - package-ecosystem: github-actions
     directories:
