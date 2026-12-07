@@ -18,6 +18,7 @@
     "@rising/ui": "workspace:*",
     "@shopify/react-native-skia": "^2.14.0",
     "expo": "~58.1.1",
+    "expo-asset": "~58.0.21",
     "expo-build-properties": "^58.0.12",
     "expo-font": "^58.0.12",
     "expo-image-manipulator": "^58.0.16",

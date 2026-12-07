@@ -14,14 +14,17 @@
             "newArchEnabled": true
           }
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.risinghq.segment"
     },
-    "platforms": ["android"],
+    "platforms": [
+      "android"
+    ],
     "owner": "risinghq"
   }
 }

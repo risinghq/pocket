@@ -10,76 +10,20 @@ import {
 import { Canvas, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useInstanceSegmenter, useSemanticSegmenter } from 'react-native-executorch';
-import type { ImageBuffer } from 'react-native-executorch/cv';
+import { useEffect, useState } from 'react';
+import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BenchAll } from './BenchAll';
 import { measure, type Timing } from './benchmark';
-import {
-  candidates,
-  type Candidate,
-  type CandidateId,
-  type InstanceCandidate,
-  type SemanticCandidate,
-} from './candidates';
-import { composeInstances, pickPhoto, toBuffer, toImage } from './image';
+import { candidates, type CandidateId } from './candidates';
+import { pickPhoto, toBuffer } from './image';
+import { Session, type Engine } from './session';
 
 const BENCH = { warmup: 1, runs: 10 };
 const VIEW_HEIGHT = 360;
 
-/** What the screen needs from a model, whatever its kind. */
-type Engine = {
-  readonly status: string;
-  readonly ready: boolean;
-  /** Runs the model and returns the mask layer to draw over the photo. */
-  readonly infer: ((buffer: ImageBuffer) => Promise<SkImage | undefined>) | undefined;
-};
-
-type SessionProps<C> = { candidate: C; children: (engine: Engine) => ReactNode };
-
-function statusOf(error: Error | null | undefined, ready: boolean, progress: number) {
-  if (error) return `Error: ${error.message}`;
-  return ready ? 'Modelo listo' : `Descargando modelo ${Math.round(progress)} %`;
-}
-
-function SemanticSession({ candidate, children }: SessionProps<SemanticCandidate>) {
-  const segmenter = useSemanticSegmenter(candidate.model);
-  const segment = segmenter.segment;
-  return children({
-    status: statusOf(segmenter.error, segmenter.isReady, segmenter.downloadProgress),
-    ready: segmenter.isReady,
-    infer: segment
-      ? async (buffer) => {
-          const result = await segment(buffer);
-          return toImage(result.buffer) ?? undefined;
-        }
-      : undefined,
-  });
-}
-
-function InstanceSession({ candidate, children }: SessionProps<InstanceCandidate>) {
-  const segmenter = useInstanceSegmenter(candidate.model);
-  const segmentInstances = segmenter.segmentInstances;
-  return children({
-    status: statusOf(segmenter.error, segmenter.isReady, segmenter.downloadProgress),
-    ready: segmenter.isReady,
-    infer: segmentInstances
-      ? async (buffer) => {
-          const found = await segmentInstances(buffer);
-          return composeInstances(buffer.width, buffer.height, found);
-        }
-      : undefined,
-  });
-}
-
-function Session({ candidate, children }: SessionProps<Candidate>) {
-  return candidate.kind === 'semantic' ? (
-    <SemanticSession candidate={candidate}>{children}</SemanticSession>
-  ) : (
-    <InstanceSession candidate={candidate}>{children}</InstanceSession>
-  );
-}
+/** `segment://bench` starts the all-model benchmark, which scripts/device.sh uses. */
+const BENCH_URL = 'segment://bench';
 
 type RunnerProps = { engine: Engine; photo: SkImage | undefined; width: number };
 
@@ -156,6 +100,15 @@ function Screen() {
   const [photo, setPhoto] = useState<SkImage>();
   const [shot, setShot] = useState(0);
   const [width, setWidth] = useState(0);
+  const [benchAll, setBenchAll] = useState(false);
+
+  useEffect(() => {
+    void Linking.getInitialURL().then((url) => url === BENCH_URL && setBenchAll(true));
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      if (url === BENCH_URL) setBenchAll(true);
+    });
+    return () => subscription.remove();
+  }, []);
 
   async function pick(source: 'library' | 'camera') {
     const next = await pickPhoto(source);
@@ -173,21 +126,28 @@ function Screen() {
         gap: space.lg,
       }}>
       <Text variant="title">Segmentación sin conexión</Text>
-      <SegmentedControl
-        label="Modelo"
-        segments={candidates.map((c) => ({ value: c.id, label: c.label }))}
-        value={id}
-        onChange={setId}
-      />
-      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: space.lg }}>
-        <Session key={id} candidate={candidate}>
-          {(engine) => <Runner key={shot} {...{ engine, photo, width }} />}
-        </Session>
-      </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Button label="Galería" variant="secondary" onPress={() => void pick('library')} />
-        <Button label="Cámara" variant="secondary" onPress={() => void pick('camera')} />
-      </View>
+      {benchAll ? (
+        <BenchAll />
+      ) : (
+        <>
+          <SegmentedControl
+            label="Modelo"
+            segments={candidates.map((c) => ({ value: c.id, label: c.label }))}
+            value={id}
+            onChange={setId}
+          />
+          <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: space.lg }}>
+            <Session key={id} candidate={candidate}>
+              {(engine) => <Runner key={shot} {...{ engine, photo, width }} />}
+            </Session>
+          </View>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Button label="Galería" variant="secondary" onPress={() => void pick('library')} />
+            <Button label="Cámara" variant="secondary" onPress={() => void pick('camera')} />
+          </View>
+          <Button label="Medir todos los modelos" variant="secondary" onPress={() => setBenchAll(true)} />
+        </>
+      )}
     </ScrollView>
   );
 }
