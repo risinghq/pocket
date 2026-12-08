@@ -72,9 +72,11 @@ Read by eye, 2026-12-08:
 
 "Cámara en vivo" runs a semantic model on every frame from
 `react-native-vision-camera` (640x480, RGBA, rotated to upright) on the frame
-thread, and draws the mask over the preview. Instance models are too slow and
-need Skia on the frame thread, so they stay photo-only. Whether the overlay
-lines up with the preview is not yet verified. Same phone, 2026-12-08, read from
+thread, and draws the mask over the preview. RF-DETR also goes live, one frame
+at a time: the frame thread drops frames while it works, and its masks are
+painted on the JS side. FastSAM stays photo-only. Whether the overlay lines up
+with the preview on a real subject is not yet verified: the one live run on
+people ended with a black preview. Same phone, 2026-12-08, read from
 the on-screen counter with the camera running, so each model is slower than in
 the photo table:
 
@@ -83,8 +85,10 @@ the photo table:
 | LRASPP  | 83–273       | 3.5–4.2           |
 | DeepLab | 439          | 2.2               |
 | U²-Netp | 892          | 1.1               |
+| RF-DETR | 1543–1651    | 0.6               |
 
-Only LRASPP is usable live today. Camera frames add copy and conversion cost on
+RF-DETR is the only live model that names objects and people, at about 0.6
+frames per second. LRASPP is the only one fast enough to feel live. Camera frames add copy and conversion cost on
 top of inference, so the GPU delegate and a smaller input are the next levers.
 
 ## Next
