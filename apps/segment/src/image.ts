@@ -88,6 +88,8 @@ export function sensorFrame(
   return buffer;
 }
 
+const LABEL_SIZE = 22;
+
 const PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6'];
 
 /** Turns a one-byte-per-pixel instance mask into an image of `color` where the mask is set. */
@@ -141,6 +143,22 @@ export function composeFound(
     line.setStyle(PaintStyle.Stroke);
     line.setStrokeWidth(3);
     canvas.drawPath(path, line);
+
+    const label = `${object.name} ${Math.round(object.score * 100)}`;
+    const x = Math.max(4, object.box[0] * width);
+    const y = Math.max(LABEL_SIZE + 4, object.box[1] * height + LABEL_SIZE);
+
+    const backing = Skia.Paint();
+    backing.setColor(Skia.Color('#000000'));
+    backing.setAlphaf(0.7);
+    canvas.drawRect(
+      Skia.XYWHRect(x - 3, y - LABEL_SIZE, label.length * LABEL_SIZE * 0.55 + 6, LABEL_SIZE + 6),
+      backing
+    );
+
+    const text = Skia.Paint();
+    text.setColor(Skia.Color('#ffffff'));
+    canvas.drawText(label, x, y, text, Skia.Font(undefined, LABEL_SIZE));
   });
   surface.flush();
   const snapshot = surface.makeImageSnapshot();
