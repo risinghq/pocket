@@ -1,6 +1,6 @@
 import { SegmentedControl, Text, space } from '@rising/ui';
 import { Canvas, Group, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { ImageBuffer } from 'react-native-executorch/cv';
 import {
@@ -12,7 +12,8 @@ import {
 } from 'react-native-vision-camera';
 import { createSynchronizable, scheduleOnRN } from 'react-native-worklets';
 import { candidates } from './candidates';
-import { toImage } from './image';
+import { loadPhotos } from './Check';
+import { sensorFrame, toImage } from './image';
 import { Session, type Engine } from './session';
 
 const TARGET = { width: 640, height: 480 };
@@ -34,9 +35,9 @@ function layoutOf(pixelFormat: Frame['pixelFormat']): Layout {
 
 type Result = { mask: ImageBuffer; input: ImageBuffer; ms: number } | { error: string };
 
-type PreviewProps = { engine: Engine };
+type PreviewProps = { engine: Engine; replay: SkImage | undefined };
 
-function LivePreview({ engine }: PreviewProps) {
+function LivePreview({ engine, replay }: PreviewProps) {
   const device = useCameraDevice('back');
   const [overlay, setOverlay] = useState<SkImage>();
   const [stats, setStats] = useState('');
@@ -150,20 +151,42 @@ function LivePreview({ engine }: PreviewProps) {
     onFrame,
   });
 
-  if (!device) return <Text color="danger">No hay cámara trasera.</Text>;
+  // A replayed scene stands in for the camera: the same buffers reach the same code.
+  const sensor = useMemo(
+    () => (replay ? sensorFrame(replay, TARGET.width, TARGET.height) : undefined),
+    [replay]
+  );
+  useEffect(() => {
+    if (!sensor || !infer) return;
+    const timer = setInterval(() => {
+      if (busy.getBlocking()) return;
+      busy.setBlocking(true);
+      const { data, width, height, format } = sensor;
+      void onPhoto({ data: data.slice(), width, height, format });
+    }, 100);
+    return () => clearInterval(timer);
+  }, [sensor, infer, busy, onPhoto]);
+
+  if (!device && !replay) return <Text color="danger">No hay cámara trasera.</Text>;
   const height = size.width * (TARGET.width / TARGET.height);
   return (
     <>
       <View
         onLayout={(e) => setSize(e.nativeEvent.layout)}
         style={{ height, borderRadius: 16, overflow: 'hidden' }}>
-        <Camera
-          style={{ position: 'absolute', width: size.width, height }}
-          device={device}
-          isActive
-          outputs={[frameOutput]}
-          resizeMode="cover"
-        />
+        {replay ? (
+          <Canvas style={{ position: 'absolute', width: size.width, height }}>
+            <SkiaImage image={replay} fit="fill" x={0} y={0} width={size.width} height={height} />
+          </Canvas>
+        ) : device ? (
+          <Camera
+            style={{ position: 'absolute', width: size.width, height }}
+            device={device}
+            isActive
+            outputs={[frameOutput]}
+            resizeMode="cover"
+          />
+        ) : null}
         <Canvas style={{ position: 'absolute', width: size.width, height }}>
           {overlay ? (
             // Frames arrive in sensor orientation (landscape). The preview is portrait,
@@ -197,12 +220,17 @@ function LivePreview({ engine }: PreviewProps) {
 }
 
 /** Live segmentation of the camera feed. Semantic models run per frame, RF-DETR as fast as it can. */
-export function Live() {
+export function Live({ replay }: { replay?: string }) {
   const permission = useCameraPermission();
+  const [scene, setScene] = useState<SkImage>();
+  useEffect(() => {
+    if (!replay) return;
+    void loadPhotos(replay).then((found) => setScene(found[0]?.image));
+  }, [replay]);
   const [id, setId] = useState<(typeof liveCandidates)[number]['id']>(liveCandidates[0]!.id);
   const candidate = liveCandidates.find((c) => c.id === id)!;
 
-  if (!permission.hasPermission) {
+  if (!replay && !permission.hasPermission) {
     return (
       <Text color="textMuted" onPress={() => void permission.requestPermission()}>
         Toca aquí para permitir el uso de la cámara.
@@ -219,7 +247,7 @@ export function Live() {
         onChange={setId}
       />
       <Session key={id} candidate={candidate}>
-        {(engine) => <LivePreview engine={engine} />}
+        {(engine) => <LivePreview engine={engine} replay={scene} />}
       </Session>
     </View>
   );

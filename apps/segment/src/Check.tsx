@@ -32,7 +32,7 @@ export function parseCheck(url: string): CheckRequest | undefined {
 }
 
 /** The bundled fixtures plus every image pushed to the phone's photos folder. */
-async function loadPhotos(wanted: string): Promise<Fixture[]> {
+export async function loadPhotos(wanted: string): Promise<Fixture[]> {
   const bundled = await loadFixtures();
   const pushed: Fixture[] = [];
   if (PHOTOS.exists) {

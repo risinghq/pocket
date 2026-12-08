@@ -104,12 +104,19 @@ function Screen() {
   const [width, setWidth] = useState(0);
   const [benchAll, setBenchAll] = useState(false);
   const [live, setLive] = useState(false);
+  /** Name of a photo that stands in for the camera, set by `segment://live?replay=NAME`. */
+  const [replay, setReplay] = useState<string>();
   const [check, setCheck] = useState<CheckRequest>();
 
   useEffect(() => {
     function open(url: string | null | undefined) {
       if (!url) return;
       if (url === BENCH_URL) setBenchAll(true);
+      const replayed = /^segment:\/\/live\?replay=([\w-]+)$/.exec(url);
+      if (replayed) {
+        setReplay(replayed[1]);
+        setLive(true);
+      }
       const request = parseCheck(url);
       if (request) setCheck(request);
     }
@@ -140,8 +147,15 @@ function Screen() {
         <BenchAll />
       ) : live ? (
         <>
-          <Live />
-          <Button label="Volver" variant="secondary" onPress={() => setLive(false)} />
+          <Live replay={replay} />
+          <Button
+            label="Volver"
+            variant="secondary"
+            onPress={() => {
+              setLive(false);
+              setReplay(undefined);
+            }}
+          />
         </>
       ) : (
         <>

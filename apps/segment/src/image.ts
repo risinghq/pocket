@@ -58,6 +58,31 @@ export function toImage(buffer: ImageBuffer): SkImage | null {
   );
 }
 
+/**
+ * What a back camera hands the frame thread for a portrait scene: the scene turned a
+ * quarter counter-clockwise into a landscape buffer, so the preview turns it back clockwise.
+ * Lets the live path run on a still or a video frame without a camera.
+ */
+export function sensorFrame(scene: SkImage, width: number, height: number): ImageBuffer | undefined {
+  const surface = Skia.Surface.MakeOffscreen(width, height);
+  if (!surface) return undefined;
+  const canvas = surface.getCanvas();
+  canvas.translate(0, height);
+  canvas.rotate(-90, 0, 0);
+  canvas.drawImageRect(
+    scene,
+    Skia.XYWHRect(0, 0, scene.width(), scene.height()),
+    Skia.XYWHRect(0, 0, height, width),
+    Skia.Paint()
+  );
+  surface.flush();
+  const snapshot = surface.makeImageSnapshot();
+  const buffer = toBuffer(snapshot);
+  snapshot.dispose();
+  surface.dispose();
+  return buffer;
+}
+
 const PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6'];
 
 /** Turns a one-byte-per-pixel instance mask into an image of `color` where the mask is set. */
