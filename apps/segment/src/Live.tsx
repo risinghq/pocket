@@ -64,13 +64,22 @@ function LivePreview({ engine }: PreviewProps) {
       try {
         if (!live) return;
         const layout = layoutOf(frame.pixelFormat);
-        const data = new Uint8Array(frame.getPixelBuffer());
+        const raw = new Uint8Array(frame.getPixelBuffer());
         const { width, height } = frame;
-        if (!layout || data.length !== width * height * layout.bytesPerPixel) {
+        const row = layout ? width * layout.bytesPerPixel : 0;
+        const stride = height > 0 ? raw.length / height : 0;
+        if (!layout || !Number.isInteger(stride) || stride < row) {
           scheduleOnRN(onResult, {
-            error: `Formato de cuadro no admitido: ${frame.pixelFormat} ${width}x${height}`,
+            error: `Formato de cuadro no admitido: ${frame.pixelFormat} ${width}x${height} (${raw.length} bytes)`,
           });
           return;
+        }
+        let data = raw;
+        if (stride > row) {
+          data = new Uint8Array(row * height);
+          for (let y = 0; y < height; y++) {
+            data.set(raw.subarray(y * stride, y * stride + row), y * row);
+          }
         }
         const started = Date.now();
         const mask = live({ data, width, height, format: layout.format, layout: 'hwc' });
