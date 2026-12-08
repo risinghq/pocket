@@ -53,8 +53,25 @@ NFC (Snapdragon 732G, 6 GB, Android 12, arm64-v8a), CPU through XNNPACK,
 | RF-DETR | 22.5   | 1038 / 1058 / 1035             | 1093         |
 
 Load time includes the first-run download. Every model finishes in about a
-second or less on an average phone. Only LRASPP is fast enough for a live
-preview (about 6 fps).
+second or less on an average phone.
+
+## Live camera
+
+"Cámara en vivo" runs a semantic model on every frame from
+`react-native-vision-camera` (640x480, RGBA, rotated to upright) on the frame
+thread, and draws the mask over the preview. Instance models are too slow and
+need Skia on the frame thread, so they stay photo-only. The overlay lines up
+with the preview. Same phone, 2026-12-08, read from the on-screen counter with
+the camera running, so each model is slower than in the photo table:
+
+| Model   | Ms per frame | Frames per second |
+| ------- | ------------ | ----------------- |
+| LRASPP  | 83–273       | 3.5–4.2           |
+| DeepLab | 439          | 2.2               |
+| U²-Netp | 892          | 1.1               |
+
+Only LRASPP is usable live today. Camera frames add copy and conversion cost on
+top of inference, so the GPU delegate and a smaller input are the next levers.
 
 ## Next
 
