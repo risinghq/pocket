@@ -130,7 +130,11 @@ export function composeInstances(
     mask.dispose();
   });
   surface.flush();
-  const image = surface.makeImageSnapshot();
+  // The snapshot is a texture owned by the offscreen surface's GL context. The on-screen
+  // canvas draws nothing from it once the surface is gone, so detach it into pixels first.
+  const snapshot = surface.makeImageSnapshot();
+  const image = snapshot.makeNonTextureImage();
+  snapshot.dispose();
   surface.dispose();
   return image;
 }
