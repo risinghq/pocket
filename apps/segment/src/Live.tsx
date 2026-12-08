@@ -10,13 +10,16 @@ import {
   useFrameOutput,
   type Frame,
 } from 'react-native-vision-camera';
-import { scheduleOnRN } from 'react-native-worklets';
-import { semanticCandidates, type SemanticCandidate } from './candidates';
+import { createSynchronizable, scheduleOnRN } from 'react-native-worklets';
+import { candidates } from './candidates';
 import { toImage } from './image';
 import { Session, type Engine } from './session';
 
 const TARGET = { width: 640, height: 480 };
 const OVERLAY_OPACITY = 0.65;
+
+/** FastSAM names nothing and over-splits, so only the semantic models and RF-DETR go live. */
+const liveCandidates = candidates.filter((c) => c.id !== 'fastsam');
 
 type Layout = { format: ImageBuffer['format']; bytesPerPixel: number } | undefined;
 
@@ -43,6 +46,36 @@ function LivePreview({ engine }: PreviewProps) {
   const [input, setInput] = useState<SkImage>();
   const previousInput = useRef<SkImage | undefined>(undefined);
   const live = engine.live;
+  const infer = engine.infer;
+  // Set while an instance model works, so the frame thread sends it no more frames.
+  const [busy] = useState(() => createSynchronizable(false));
+
+  const onPhoto = useCallback(
+    async (frame: Omit<ImageBuffer, 'layout'>) => {
+      if (!infer) return;
+      try {
+        const buffer: ImageBuffer = { ...frame, layout: 'hwc' };
+        const started = Date.now();
+        const image = await infer(buffer);
+        const ms = Date.now() - started;
+        const seen = toImage(buffer);
+        if (image) {
+          previous.current?.dispose();
+          previous.current = image;
+          setOverlay(image);
+        }
+        previousInput.current?.dispose();
+        previousInput.current = seen ?? undefined;
+        setInput(seen ?? undefined);
+        setStats(`${ms} ms por cuadro`);
+      } catch (cause) {
+        setStats(cause instanceof Error ? cause.message : String(cause));
+      } finally {
+        busy.setBlocking(false);
+      }
+    },
+    [infer, busy]
+  );
 
   const onResult = useCallback((result: Result) => {
     if ('error' in result) {
@@ -68,7 +101,7 @@ function LivePreview({ engine }: PreviewProps) {
     (frame: Frame) => {
       'worklet';
       try {
-        if (!live) return;
+        if (!live && (!infer || busy.getBlocking())) return;
         const layout = layoutOf(frame.pixelFormat);
         const raw = new Uint8Array(frame.getPixelBuffer());
         const { width, height } = frame;
@@ -87,6 +120,11 @@ function LivePreview({ engine }: PreviewProps) {
             data.set(raw.subarray(y * stride, y * stride + row), y * row);
           }
         }
+        if (!live) {
+          busy.setBlocking(true);
+          scheduleOnRN(onPhoto, { data: data.slice(), width, height, format: layout.format });
+          return;
+        }
         const started = Date.now();
         const mask = live({ data, width, height, format: layout.format, layout: 'hwc' });
         const ms = Date.now() - started;
@@ -102,7 +140,7 @@ function LivePreview({ engine }: PreviewProps) {
         frame.dispose();
       }
     },
-    [live, onResult]
+    [live, infer, busy, onPhoto, onResult]
   );
 
   const frameOutput = useFrameOutput({
@@ -158,11 +196,11 @@ function LivePreview({ engine }: PreviewProps) {
   );
 }
 
-/** Live segmentation of the camera feed with one of the semantic models. */
+/** Live segmentation of the camera feed. Semantic models run per frame, RF-DETR as fast as it can. */
 export function Live() {
   const permission = useCameraPermission();
-  const [id, setId] = useState<SemanticCandidate['id']>(semanticCandidates[0]!.id);
-  const candidate = semanticCandidates.find((c) => c.id === id)!;
+  const [id, setId] = useState<(typeof liveCandidates)[number]['id']>(liveCandidates[0]!.id);
+  const candidate = liveCandidates.find((c) => c.id === id)!;
 
   if (!permission.hasPermission) {
     return (
@@ -176,7 +214,7 @@ export function Live() {
     <View style={{ gap: space.lg }}>
       <SegmentedControl
         label="Modelo"
-        segments={semanticCandidates.map((c) => ({ value: c.id, label: c.label }))}
+        segments={liveCandidates.map((c) => ({ value: c.id, label: c.label }))}
         value={id}
         onChange={setId}
       />
