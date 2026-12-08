@@ -53,22 +53,6 @@ function InstanceSession({ candidate, children }: SessionProps<InstanceCandidate
     infer: segmentInstances
       ? async (buffer) => {
           const found = await segmentInstances(buffer);
-          console.log(
-            `SEGMENT_INSTANCES ${JSON.stringify({
-              count: found.length,
-              first: found.slice(0, 3).map((f) => ({
-                box: f.box,
-                label: f.label,
-                confidence: f.confidence,
-                mask: {
-                  w: f.mask.width,
-                  h: f.mask.height,
-                  format: f.mask.format,
-                  bytes: f.mask.data.length,
-                },
-              })),
-            })}`
-          );
           return composeInstances(buffer.width, buffer.height, found);
         }
       : undefined,

@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { AlphaType, BlendMode, ColorType, Skia, type SkImage } from '@shopify/react-native-skia';
+import { AlphaType, ColorType, Skia, type SkImage } from '@shopify/react-native-skia';
 import type { ImageBuffer } from 'react-native-executorch/cv';
 
 /** Photos shrink to this width first. Segmentation cost grows with pixels, and the models resize anyway. */
@@ -60,6 +60,27 @@ export function toImage(buffer: ImageBuffer): SkImage | null {
 
 const PALETTE = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6'];
 
+/** Turns a one-byte-per-pixel instance mask into an image of `color` where the mask is set. */
+function tint(mask: ImageBuffer, color: string): SkImage | null {
+  if (mask.format !== 'gray' || mask.width <= 0 || mask.height <= 0) return null;
+  const [red, green, blue] = Skia.Color(color);
+  const pixels = new Uint8Array(mask.width * mask.height * 4);
+  for (let i = 0; i < mask.data.length; i++) {
+    if (!mask.data[i]) continue;
+    pixels[i * 4] = red! * 255;
+    pixels[i * 4 + 1] = green! * 255;
+    pixels[i * 4 + 2] = blue! * 255;
+    pixels[i * 4 + 3] = 255;
+  }
+  return toImage({
+    data: pixels,
+    width: mask.width,
+    height: mask.height,
+    format: 'rgba',
+    layout: 'hwc',
+  });
+}
+
 /** One instance: its box corner in photo pixels and the mask cropped to that box. */
 export type Instance = {
   readonly box: { readonly xmin: number; readonly ymin: number };
@@ -76,13 +97,11 @@ export function composeInstances(
   if (!surface) return undefined;
   const canvas = surface.getCanvas();
   instances.forEach((instance, index) => {
-    const mask = toImage(instance.mask);
+    const mask = tint(instance.mask, PALETTE[index % PALETTE.length]!);
     if (!mask) return;
-    const paint = Skia.Paint();
-    paint.setColorFilter(
-      Skia.ColorFilter.MakeBlend(Skia.Color(PALETTE[index % PALETTE.length]!), BlendMode.SrcIn)
-    );
-    canvas.drawImage(mask, instance.box.xmin, instance.box.ymin, paint);
+    // FastSAM returns full-photo masks. A mask smaller than the photo is cropped to its box.
+    const whole = instance.mask.width === width && instance.mask.height === height;
+    canvas.drawImage(mask, whole ? 0 : instance.box.xmin, whole ? 0 : instance.box.ymin);
     mask.dispose();
   });
   surface.flush();
