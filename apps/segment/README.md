@@ -61,8 +61,8 @@ second or less on an average phone.
 photo pushed with `device.sh push`, and pulls PNGs of the mask over the photo.
 Read by eye, 2026-12-08:
 
-- LRASPP, DeepLab and U²-Netp follow the cats' outlines. LRASPP marks the TV
-  and chairs in the room photo but misses the standing person.
+- LRASPP, DeepLab and U²-Netp follow the cats' outlines. LRASPP marks the TV and
+  chairs in the room photo but misses the standing person.
 - RF-DETR is the most accurate: both cats, the remotes, TV, chairs, person,
   fridge and vase, each its own instance.
 - FastSAM finds objects without naming them. It cuts both cats and the remotes
@@ -74,8 +74,9 @@ Read by eye, 2026-12-08:
 `react-native-vision-camera` (640x480, RGBA, rotated to upright) on the frame
 thread, and draws the mask over the preview. Instance models are too slow and
 need Skia on the frame thread, so they stay photo-only. Whether the overlay
-lines up with the preview is not yet verified. Same phone, 2026-12-08, read from the on-screen counter with
-the camera running, so each model is slower than in the photo table:
+lines up with the preview is not yet verified. Same phone, 2026-12-08, read from
+the on-screen counter with the camera running, so each model is slower than in
+the photo table:
 
 | Model   | Ms per frame | Frames per second |
 | ------- | ------------ | ----------------- |
@@ -88,8 +89,8 @@ top of inference, so the GPU delegate and a smaller input are the next levers.
 
 ## Next
 
-- Check the live camera path against the photo results: rotation, mirroring
-  and channel order.
+- Check the live camera path against the photo results: rotation, mirroring and
+  channel order.
 - Compare quantization and input size on a 4–6 GB phone.
 - Try the GPU delegate through `react-native-fast-tflite`, aimed at LRASPP and
   FastSAM.

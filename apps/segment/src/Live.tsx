@@ -1,5 +1,5 @@
 import { SegmentedControl, Text, space } from '@rising/ui';
-import { Canvas, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
+import { Canvas, Group, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { ImageBuffer } from 'react-native-executorch/cv';
@@ -128,15 +128,21 @@ function LivePreview({ engine }: PreviewProps) {
         />
         <Canvas style={{ position: 'absolute', width: size.width, height }}>
           {overlay ? (
-            <SkiaImage
-              image={overlay}
-              fit="cover"
-              x={0}
-              y={0}
-              width={size.width}
-              height={height}
-              opacity={OVERLAY_OPACITY}
-            />
+            // Frames arrive in sensor orientation (landscape). The preview is portrait,
+            // a quarter turn clockwise, so the mask turns with it.
+            <Group
+              origin={{ x: size.width / 2, y: height / 2 }}
+              transform={[{ rotate: Math.PI / 2 }]}>
+              <SkiaImage
+                image={overlay}
+                fit="fill"
+                x={(size.width - height) / 2}
+                y={(height - size.width) / 2}
+                width={height}
+                height={size.width}
+                opacity={OVERLAY_OPACITY}
+              />
+            </Group>
           ) : null}
         </Canvas>
       </View>
