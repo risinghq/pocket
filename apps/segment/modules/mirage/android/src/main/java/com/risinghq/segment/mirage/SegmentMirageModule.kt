@@ -18,7 +18,10 @@ class SegmentMirageModule : Module() {
   }
 
   private fun check(result: String): String {
-    if (result.startsWith("error:")) throw CodedException("ERR_MIRAGE", result.substring(6), null)
+    if (result.startsWith("error:")) {
+      throw CodedException("ERR_MIRAGE", result.substring(6), null)
+    }
+
     return result
   }
 }

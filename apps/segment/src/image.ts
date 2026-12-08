@@ -128,11 +128,14 @@ export function composeFound(
       else builder.lineTo(x * width, y * height);
     });
     const path = builder.close().detach();
+
     const color = Skia.Color(PALETTE[index % PALETTE.length]!);
+
     const fill = Skia.Paint();
     fill.setColor(color);
     fill.setAlphaf(0.6);
     canvas.drawPath(path, fill);
+
     const line = Skia.Paint();
     line.setColor(color);
     line.setStyle(PaintStyle.Stroke);

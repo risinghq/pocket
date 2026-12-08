@@ -32,32 +32,38 @@ let loading: Promise<void> | undefined;
 export function loadMirage(onProgress?: (percent: number) => void): Promise<void> {
   loading ??= (async () => {
     native = requireNativeModule<Native>('SegmentMirage');
+
     const file = new File(Paths.document, 'mirage.cact');
     if (!file.exists || file.size !== WEIGHTS_BYTES) {
       onProgress?.(0);
       await File.downloadFileAsync(WEIGHTS_URL, file, { idempotent: true });
     }
     onProgress?.(100);
+
     await native.load(file.uri.replace(/^file:\/\//, ''), WEIGHTS_SHA256);
   })().catch((cause) => {
     loading = undefined;
     throw cause;
   });
+
   return loading;
 }
 
 /** Packs RGBA or BGRA into the RGB triples the engine reads. */
 export function packRgb(buffer: ImageBuffer): Uint8Array {
   const { data, width, height, format } = buffer;
-  const rgb = new Uint8Array(width * height * 3);
   if (format === 'rgb') return data.slice();
+
   const red = format === 'bgra' ? 2 : 0;
   const blue = 2 - red;
+  const rgb = new Uint8Array(width * height * 3);
+
   for (let i = 0, o = 0; o < rgb.length; i += 4, o += 3) {
     rgb[o] = data[i + red]!;
     rgb[o + 1] = data[i + 1]!;
     rgb[o + 2] = data[i + blue]!;
   }
+
   return rgb;
 }
 
@@ -67,11 +73,15 @@ type Raw = { objects?: { name: string; score: number; bbox: number[]; mask?: num
 export function parseFound(json: string): Found[] {
   const raw = JSON.parse(json) as Raw;
   return (raw.objects ?? []).map((o) => {
-    const polygon: [number, number][] = [];
     const mask = o.mask ?? [];
-    for (let i = 0; i + 1 < mask.length; i += 2)
+    const polygon: [number, number][] = [];
+
+    for (let i = 0; i + 1 < mask.length; i += 2) {
       polygon.push([mask[i]! / 1000, mask[i + 1]! / 1000]);
+    }
+
     const [x1, y1, x2, y2] = o.bbox.map((v) => v / 1000);
+
     return { name: o.name, score: o.score, box: [x1!, y1!, x2!, y2!], polygon };
   });
 }

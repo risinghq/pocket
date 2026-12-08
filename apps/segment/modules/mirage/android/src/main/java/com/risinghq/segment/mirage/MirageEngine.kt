@@ -18,8 +18,13 @@ internal object MirageEngine {
   /** Refuses weights whose sha256 differs, so a truncated download never reaches the engine. */
   fun loadFile(path: String, sha256: String): String {
     val bytes = File(path).readBytes()
-    val actual = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-    if (actual != sha256) return "error:weights sha256 is $actual, expected $sha256"
+    val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+    val actual = digest.joinToString("") { "%02x".format(it) }
+
+    if (actual != sha256) {
+      return "error:weights sha256 is $actual, expected $sha256"
+    }
+
     return load(bytes)
   }
 }
