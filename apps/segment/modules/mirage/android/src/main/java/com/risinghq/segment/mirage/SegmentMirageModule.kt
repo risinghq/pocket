@@ -12,8 +12,9 @@ class SegmentMirageModule : Module() {
       check(MirageEngine.loadFile(path, sha256))
     }
 
-    AsyncFunction("describe") { rgb: ByteArray, width: Int, height: Int, options: String ->
-      check(MirageEngine.describe(rgb, width, height, options))
+    AsyncFunction("describe") {
+      frame: ByteArray, width: Int, height: Int, stride: Int, blueFirst: Boolean, options: String ->
+      check(MirageEngine.describe(frame, width, height, stride, blueFirst, options))
     }
   }
 

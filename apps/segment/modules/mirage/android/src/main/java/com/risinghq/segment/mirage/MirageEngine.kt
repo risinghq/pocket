@@ -12,8 +12,18 @@ internal object MirageEngine {
   /** Returns "" on success or "error:<message>". */
   external fun load(weights: ByteArray): String
 
-  /** Returns the engine's JSON, or "error:<message>". */
-  external fun describe(rgb: ByteArray, width: Int, height: Int, options: String): String
+  /**
+   * Returns the engine's JSON, or "error:<message>". `stride` is 3 for RGB or 4 for RGBA and BGRA;
+   * `blueFirst` marks BGRA.
+   */
+  external fun describe(
+    frame: ByteArray,
+    width: Int,
+    height: Int,
+    stride: Int,
+    blueFirst: Boolean,
+    options: String,
+  ): String
 
   /** Refuses weights whose sha256 differs, so a truncated download never reaches the engine. */
   fun loadFile(path: String, sha256: String): String {

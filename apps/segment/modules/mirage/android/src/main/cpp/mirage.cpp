@@ -44,18 +44,32 @@ Java_com_risinghq_segment_mirage_MirageEngine_load(JNIEnv* env, jobject, jbyteAr
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_risinghq_segment_mirage_MirageEngine_describe(JNIEnv* env, jobject, jbyteArray rgb,
-                                                       jint width, jint height, jstring options) {
+Java_com_risinghq_segment_mirage_MirageEngine_describe(JNIEnv* env, jobject, jbyteArray frame,
+                                                       jint width, jint height, jint stride,
+                                                       jboolean blueFirst, jstring options) {
   std::lock_guard<std::mutex> guard(g_lock);
 
 #ifdef HAVE_CACTUS
-  jsize size = env->GetArrayLength(rgb);
-  if (size < width * height * 3) {
-    return fail(env, "frame is smaller than width * height * 3");
+  jsize size = env->GetArrayLength(frame);
+  if (stride != 3 && stride != 4) {
+    return fail(env, "stride must be 3 or 4");
+  }
+  if (size < width * height * stride) {
+    return fail(env, "frame is smaller than width * height * stride");
   }
 
-  std::vector<unsigned char> pixels(size);
-  env->GetByteArrayRegion(rgb, 0, size, reinterpret_cast<jbyte*>(pixels.data()));
+  std::vector<unsigned char> source(size);
+  env->GetByteArrayRegion(frame, 0, size, reinterpret_cast<jbyte*>(source.data()));
+
+  // The engine reads packed RGB. Camera frames arrive as RGBA or BGRA.
+  std::vector<unsigned char> pixels(static_cast<size_t>(width) * height * 3);
+  const int red = blueFirst ? 2 : 0;
+  const int blue = 2 - red;
+  for (size_t i = 0, o = 0; o < pixels.size(); i += stride, o += 3) {
+    pixels[o] = source[i + red];
+    pixels[o + 1] = source[i + 1];
+    pixels[o + 2] = source[i + blue];
+  }
 
   const char* json = env->GetStringUTFChars(options, nullptr);
   std::vector<char> out(16 * 1024 * 1024);

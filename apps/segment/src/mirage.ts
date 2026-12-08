@@ -14,7 +14,14 @@ const OPTIONS = JSON.stringify({
 
 type Native = {
   load(path: string, sha256: string): Promise<string>;
-  describe(rgb: Uint8Array, width: number, height: number, options: string): Promise<string>;
+  describe(
+    frame: Uint8Array,
+    width: number,
+    height: number,
+    stride: number,
+    blueFirst: boolean,
+    options: string
+  ): Promise<string>;
 };
 
 /** One object Mirage named. Coordinates are fractions of the frame, 0 to 1. */
@@ -49,24 +56,6 @@ export function loadMirage(onProgress?: (percent: number) => void): Promise<void
   return loading;
 }
 
-/** Packs RGBA or BGRA into the RGB triples the engine reads. */
-export function packRgb(buffer: ImageBuffer): Uint8Array {
-  const { data, width, height, format } = buffer;
-  if (format === 'rgb') return data.slice();
-
-  const red = format === 'bgra' ? 2 : 0;
-  const blue = 2 - red;
-  const rgb = new Uint8Array(width * height * 3);
-
-  for (let i = 0, o = 0; o < rgb.length; i += 4, o += 3) {
-    rgb[o] = data[i + red]!;
-    rgb[o + 1] = data[i + 1]!;
-    rgb[o + 2] = data[i + blue]!;
-  }
-
-  return rgb;
-}
-
 type Raw = { objects?: { name: string; score: number; bbox: number[]; mask?: number[] }[] };
 
 /** Parses the engine's JSON. Its 0 to 1000 coordinates become 0 to 1. */
@@ -88,6 +77,8 @@ export function parseFound(json: string): Found[] {
 
 export async function describe(buffer: ImageBuffer): Promise<Found[]> {
   await loadMirage();
-  const json = await native!.describe(packRgb(buffer), buffer.width, buffer.height, OPTIONS);
+  const { data, width, height, format } = buffer;
+  const stride = format === 'rgb' ? 3 : 4;
+  const json = await native!.describe(data, width, height, stride, format === 'bgra', OPTIONS);
   return parseFound(json);
 }
