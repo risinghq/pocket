@@ -1,6 +1,13 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { AlphaType, ColorType, matchFont, PaintStyle, Skia, type SkImage } from '@shopify/react-native-skia';
+import {
+  AlphaType,
+  ColorType,
+  matchFont,
+  PaintStyle,
+  Skia,
+  type SkImage,
+} from '@shopify/react-native-skia';
 import type { ImageBuffer } from 'react-native-executorch/cv';
 import type { Found } from './mirage';
 
@@ -160,7 +167,13 @@ export function composeFound(
 
     const text = Skia.Paint();
     text.setColor(Skia.Color('#ffffff'));
-    canvas.drawText(label, x, y, text, matchFont({ fontFamily: 'sans-serif', fontSize: LABEL_SIZE }));
+    canvas.drawText(
+      label,
+      x,
+      y,
+      text,
+      matchFont({ fontFamily: 'sans-serif', fontSize: LABEL_SIZE })
+    );
   });
   surface.flush();
   const snapshot = surface.makeImageSnapshot();
