@@ -8,7 +8,7 @@ const WEIGHTS_SHA256 = '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e
 
 const OPTIONS = JSON.stringify({
   sections: ['objects'],
-  fields: ['bbox', 'mask'],
+  fields: ['bbox', 'mask', 'score'],
   max_objects: 12,
 });
 

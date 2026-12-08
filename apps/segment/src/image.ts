@@ -144,7 +144,9 @@ export function composeFound(
     line.setStrokeWidth(3);
     canvas.drawPath(path, line);
 
-    const label = `${object.name} ${Math.round(object.score * 100)}`;
+    const label = Number.isFinite(object.score)
+      ? `${object.name} ${Math.round(object.score * 100)}`
+      : object.name;
     const x = Math.max(4, object.box[0] * width);
     const y = Math.max(LABEL_SIZE + 4, object.box[1] * height + LABEL_SIZE);
 
