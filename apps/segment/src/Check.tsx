@@ -10,7 +10,7 @@ import { Session, type Engine } from './session';
 /** The logcat prefix scripts/device.sh greps for. One JSON object follows it. */
 export const CHECK_TAG = 'SEGMENT_CHECK';
 
-const FILES = 'file:///sdcard/Android/data/com.risinghq.segment/files';
+const FILES = 'file:///storage/emulated/0/Android/data/com.risinghq.segment/files';
 const PHOTOS = new Directory(`${FILES}/photos`);
 const OUT = new Directory(`${FILES}/out`);
 
@@ -85,7 +85,13 @@ function Step({ candidate, engine, photos, onDone }: StepProps) {
     if (started.current || !engine.ready || !infer) return;
     started.current = true;
     void (async () => {
-      OUT.create({ intermediates: true, idempotent: true });
+      try {
+        OUT.create({ intermediates: true, idempotent: true });
+      } catch (cause) {
+        log({ model: candidate.id, error: `out folder: ${String(cause)}` });
+        onDone();
+        return;
+      }
       for (const photo of photos) {
         try {
           // oxlint-disable-next-line no-await-in-loop

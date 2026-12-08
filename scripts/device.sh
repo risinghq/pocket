@@ -46,6 +46,10 @@ native_path() {
 
 # With several devices, adb needs -s. Take the only one, or fail with the list.
 serial() {
+  if [ -n "${ANDROID_SERIAL:-}" ]; then
+    echo "$ANDROID_SERIAL"
+    return
+  fi
   devices=$(adb devices | tr -d '\r' | awk 'NR > 1 && $2 == "device" { print $1 }')
   count=$(printf '%s\n' "$devices" | grep -c . || true)
   if [ "$count" -ne 1 ]; then
