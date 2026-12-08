@@ -101,6 +101,28 @@ bench() {
 
 REMOTE=/sdcard/Android/data/$PACKAGE/files
 
+# Expo's file module lets the app write only to files that already exist in
+# external storage (it checks File.canWrite), so each output is created here,
+# by the shell, and the app overwrites it. Keep the lists in step with
+# candidates.ts and fixtures.ts.
+prepare_outputs() {
+  dev=$1
+  model=$2
+  photo=$3
+  models="lraspp deeplab u2netp fastsam rfdetr"
+  photos="cats room bear"
+  pushed=$(adb -s "$dev" shell ls "$REMOTE/photos" 2>/dev/null | tr -d '\r' | sed 's/\.[^.]*$//')
+  [ "$model" = all ] || models=$model
+  if [ "$photo" = all ]; then photos="$photos $pushed"; else photos=$photo; fi
+  adb -s "$dev" shell rm -rf "$REMOTE/out"
+  adb -s "$dev" shell mkdir -p "$REMOTE/out"
+  for m in $models; do
+    for p in $photos; do
+      adb -s "$dev" shell touch "$REMOTE/out/$m-$p.png"
+    done
+  done
+}
+
 # Runs models over photos on the phone and pulls each mask-over-photo PNG.
 # Photos pushed to $REMOTE/photos are picked up by name without a rebuild.
 check() {
@@ -111,7 +133,7 @@ check() {
   mkdir -p "$dest"
 
   adb -s "$dev" shell am force-stop "$PACKAGE"
-  adb -s "$dev" shell rm -rf "$REMOTE/out"
+  prepare_outputs "$dev" "$model" "$photo"
   adb -s "$dev" logcat -c
   adb -s "$dev" shell am start -a android.intent.action.VIEW \
     -d "'segment://check?model=$model&photo=$photo'" "$PACKAGE" >/dev/null
