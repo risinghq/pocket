@@ -90,8 +90,14 @@ function LivePreview({ engine }: PreviewProps) {
         const started = Date.now();
         const mask = live({ data, width, height, format: layout.format, layout: 'hwc' });
         const ms = Date.now() - started;
-        const input = { data: data.slice(), width, height, format: layout.format, layout: 'hwc' } as const;
-        scheduleOnRN(onResult, { mask, input, ms });
+        const seen = {
+          data: data.slice(),
+          width,
+          height,
+          format: layout.format,
+          layout: 'hwc',
+        } as const;
+        scheduleOnRN(onResult, { mask, input: seen, ms });
       } finally {
         frame.dispose();
       }
@@ -135,7 +141,9 @@ function LivePreview({ engine }: PreviewProps) {
         </Canvas>
       </View>
       <Canvas style={{ width: 120, height: 160 }}>
-        {input ? <SkiaImage image={input} fit="contain" x={0} y={0} width={120} height={160} /> : null}
+        {input ? (
+          <SkiaImage image={input} fit="contain" x={0} y={0} width={120} height={160} />
+        ) : null}
       </Canvas>
       <Text tabular color="textMuted">
         {engine.ready ? stats || 'Esperando el primer cuadro…' : engine.status}

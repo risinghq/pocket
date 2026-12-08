@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BenchAll } from './BenchAll';
+import { Check, parseCheck, type CheckRequest } from './Check';
 import { Live } from './Live';
 import { measure, type Timing } from './benchmark';
 import { candidates, type CandidateId } from './candidates';
@@ -103,12 +104,17 @@ function Screen() {
   const [width, setWidth] = useState(0);
   const [benchAll, setBenchAll] = useState(false);
   const [live, setLive] = useState(false);
+  const [check, setCheck] = useState<CheckRequest>();
 
   useEffect(() => {
-    void Linking.getInitialURL().then((url) => url === BENCH_URL && setBenchAll(true));
-    const subscription = Linking.addEventListener('url', ({ url }) => {
+    function open(url: string | null | undefined) {
+      if (!url) return;
       if (url === BENCH_URL) setBenchAll(true);
-    });
+      const request = parseCheck(url);
+      if (request) setCheck(request);
+    }
+    void Linking.getInitialURL().then(open);
+    const subscription = Linking.addEventListener('url', ({ url }) => open(url));
     return () => subscription.remove();
   }, []);
 
@@ -128,7 +134,9 @@ function Screen() {
         gap: space.lg,
       }}>
       <Text variant="title">Segmentación sin conexión</Text>
-      {benchAll ? (
+      {check ? (
+        <Check key={`${check.model}/${check.photo}`} request={check} />
+      ) : benchAll ? (
         <BenchAll />
       ) : live ? (
         <>
