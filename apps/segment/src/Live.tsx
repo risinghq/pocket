@@ -29,7 +29,7 @@ function layoutOf(pixelFormat: Frame['pixelFormat']): Layout {
   return undefined;
 }
 
-type Result = { mask: ImageBuffer; ms: number } | { error: string };
+type Result = { mask: ImageBuffer; input: ImageBuffer; ms: number } | { error: string };
 
 type PreviewProps = { engine: Engine };
 
@@ -40,6 +40,8 @@ function LivePreview({ engine }: PreviewProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const lastAt = useRef(0);
   const previous = useRef<SkImage | undefined>(undefined);
+  const [input, setInput] = useState<SkImage>();
+  const previousInput = useRef<SkImage | undefined>(undefined);
   const live = engine.live;
 
   const onResult = useCallback((result: Result) => {
@@ -52,6 +54,10 @@ function LivePreview({ engine }: PreviewProps) {
     previous.current?.dispose();
     previous.current = image;
     setOverlay(image);
+    const seen = toImage(result.input);
+    previousInput.current?.dispose();
+    previousInput.current = seen ?? undefined;
+    setInput(seen ?? undefined);
     const now = performance.now();
     const interval = now - lastAt.current;
     lastAt.current = now;
@@ -83,7 +89,9 @@ function LivePreview({ engine }: PreviewProps) {
         }
         const started = Date.now();
         const mask = live({ data, width, height, format: layout.format, layout: 'hwc' });
-        scheduleOnRN(onResult, { mask, ms: Date.now() - started });
+        const ms = Date.now() - started;
+        const input = { data: data.slice(), width, height, format: layout.format, layout: 'hwc' } as const;
+        scheduleOnRN(onResult, { mask, input, ms });
       } finally {
         frame.dispose();
       }
@@ -126,6 +134,9 @@ function LivePreview({ engine }: PreviewProps) {
           ) : null}
         </Canvas>
       </View>
+      <Canvas style={{ width: 120, height: 160 }}>
+        {input ? <SkiaImage image={input} fit="contain" x={0} y={0} width={120} height={160} /> : null}
+      </Canvas>
       <Text tabular color="textMuted">
         {engine.ready ? stats || 'Esperando el primer cuadro…' : engine.status}
       </Text>
