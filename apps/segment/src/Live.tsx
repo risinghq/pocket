@@ -189,21 +189,34 @@ function LivePreview({ engine, replay }: PreviewProps) {
         ) : null}
         <Canvas style={{ position: 'absolute', width: size.width, height }}>
           {overlay ? (
-            // Frames arrive in sensor orientation (landscape). The preview is portrait,
-            // a quarter turn clockwise, so the mask turns with it.
-            <Group
-              origin={{ x: size.width / 2, y: height / 2 }}
-              transform={[{ rotate: Math.PI / 2 }]}>
+            // A landscape frame is in sensor orientation. The preview is portrait,
+            // a quarter turn clockwise, so the mask turns with it. A portrait frame
+            // already matches the preview.
+            overlay.width() > overlay.height() ? (
+              <Group
+                origin={{ x: size.width / 2, y: height / 2 }}
+                transform={[{ rotate: Math.PI / 2 }]}>
+                <SkiaImage
+                  image={overlay}
+                  fit="fill"
+                  x={(size.width - height) / 2}
+                  y={(height - size.width) / 2}
+                  width={height}
+                  height={size.width}
+                  opacity={OVERLAY_OPACITY}
+                />
+              </Group>
+            ) : (
               <SkiaImage
                 image={overlay}
                 fit="fill"
-                x={(size.width - height) / 2}
-                y={(height - size.width) / 2}
-                width={height}
-                height={size.width}
+                x={0}
+                y={0}
+                width={size.width}
+                height={height}
                 opacity={OVERLAY_OPACITY}
               />
-            </Group>
+            )
           ) : null}
         </Canvas>
       </View>
