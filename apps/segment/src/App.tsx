@@ -14,6 +14,8 @@ import { useEffect, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BenchAll } from './BenchAll';
+import { Check, parseCheck, type CheckRequest } from './Check';
+import { Live } from './Live';
 import { measure, type Timing } from './benchmark';
 import { candidates, type CandidateId } from './candidates';
 import { pickPhoto, toBuffer } from './image';
@@ -101,12 +103,25 @@ function Screen() {
   const [shot, setShot] = useState(0);
   const [width, setWidth] = useState(0);
   const [benchAll, setBenchAll] = useState(false);
+  const [live, setLive] = useState(false);
+  /** Name of a photo that stands in for the camera, set by `segment://live?replay=NAME`. */
+  const [replay, setReplay] = useState<string>();
+  const [check, setCheck] = useState<CheckRequest>();
 
   useEffect(() => {
-    void Linking.getInitialURL().then((url) => url === BENCH_URL && setBenchAll(true));
-    const subscription = Linking.addEventListener('url', ({ url }) => {
+    function open(url: string | null | undefined) {
+      if (!url) return;
       if (url === BENCH_URL) setBenchAll(true);
-    });
+      const replayed = /^segment:\/\/live\?replay=([\w-]+)$/.exec(url);
+      if (replayed) {
+        setReplay(replayed[1]);
+        setLive(true);
+      }
+      const request = parseCheck(url);
+      if (request) setCheck(request);
+    }
+    void Linking.getInitialURL().then(open);
+    const subscription = Linking.addEventListener('url', ({ url }) => open(url));
     return () => subscription.remove();
   }, []);
 
@@ -126,8 +141,22 @@ function Screen() {
         gap: space.lg,
       }}>
       <Text variant="title">Segmentación sin conexión</Text>
-      {benchAll ? (
+      {check ? (
+        <Check key={`${check.model}/${check.photo}`} request={check} />
+      ) : benchAll ? (
         <BenchAll />
+      ) : live ? (
+        <>
+          <Live replay={replay} />
+          <Button
+            label="Volver"
+            variant="secondary"
+            onPress={() => {
+              setLive(false);
+              setReplay(undefined);
+            }}
+          />
+        </>
       ) : (
         <>
           <SegmentedControl
@@ -145,6 +174,7 @@ function Screen() {
             <Button label="Galería" variant="secondary" onPress={() => void pick('library')} />
             <Button label="Cámara" variant="secondary" onPress={() => void pick('camera')} />
           </View>
+          <Button label="Cámara en vivo" onPress={() => setLive(true)} />
           <Button
             label="Medir todos los modelos"
             variant="secondary"

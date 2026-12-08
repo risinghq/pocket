@@ -53,12 +53,54 @@ NFC (Snapdragon 732G, 6 GB, Android 12, arm64-v8a), CPU through XNNPACK,
 | RF-DETR | 22.5   | 1038 / 1058 / 1035             | 1093         |
 
 Load time includes the first-run download. Every model finishes in about a
-second or less on an average phone. Only LRASPP is fast enough for a live
-preview (about 6 fps).
+second or less on an average phone.
+
+## Accuracy on known photos
+
+`scripts/device.sh check` runs each model over the three fixtures, plus any
+photo pushed with `device.sh push`, and pulls PNGs of the mask over the photo.
+Read by eye, 2026-12-08:
+
+- LRASPP, DeepLab and U²-Netp follow the cats' outlines. LRASPP marks the TV and
+  chairs in the room photo but misses the standing person.
+- RF-DETR is the most accurate: both cats, the remotes, TV, chairs, person,
+  fridge and vase, each its own instance.
+- FastSAM finds objects without naming them. It cuts both cats and the remotes
+  but also splits off the sofa back and some blanket fragments.
+
+## Live camera
+
+"Cámara en vivo" runs a semantic model on every frame from
+`react-native-vision-camera` (640x480, RGBA, rotated to upright) on the frame
+thread, and draws the mask over the preview. RF-DETR also goes live, one frame
+at a time: the frame thread drops frames while it works, and its masks are
+painted on the JS side. FastSAM stays photo-only.
+
+`segment://live?replay=NAME` feeds a photo from the phone's photos folder
+through the live path in place of the camera: turned into a landscape sensor
+buffer, run by the model, drawn back through the quarter-turn overlay. It exists
+because an emulator cannot deliver camera frames to the frame thread. On the
+Android emulator, RF-DETR cut out a person in a portrait frame and the mask
+followed the hair, shoulders and hands in the preview, 2026-12-08. A real lens
+on the phone is not re-checked since. Phone numbers, same phone, read from the
+on-screen counter with the camera running, so each model is slower than in the
+photo table:
+
+| Model   | Ms per frame | Frames per second |
+| ------- | ------------ | ----------------- |
+| LRASPP  | 83–273       | 3.5–4.2           |
+| DeepLab | 439          | 2.2               |
+| U²-Netp | 892          | 1.1               |
+| RF-DETR | 1543–1651    | 0.6               |
+
+RF-DETR is the only live model that names objects and people, at about 0.6
+frames per second. LRASPP is the only one fast enough to feel live. Camera
+frames add copy and conversion cost on top of inference, so the GPU delegate and
+a smaller input are the next levers.
 
 ## Next
 
-- Check by eye that instance masks line up with their photo.
+- Re-check the live overlay with a real lens on the phone.
 - Compare quantization and input size on a 4–6 GB phone.
 - Try the GPU delegate through `react-native-fast-tflite`, aimed at LRASPP and
   FastSAM.
