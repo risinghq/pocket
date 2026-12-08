@@ -74,11 +74,17 @@ Read by eye, 2026-12-08:
 `react-native-vision-camera` (640x480, RGBA, rotated to upright) on the frame
 thread, and draws the mask over the preview. RF-DETR also goes live, one frame
 at a time: the frame thread drops frames while it works, and its masks are
-painted on the JS side. FastSAM stays photo-only. Whether the overlay lines up
-with the preview on a real subject is not yet verified: the one live run on
-people ended with a black preview. Same phone, 2026-12-08, read from
-the on-screen counter with the camera running, so each model is slower than in
-the photo table:
+painted on the JS side. FastSAM stays photo-only.
+
+`segment://live?replay=NAME` feeds a photo from the phone's photos folder
+through the live path in place of the camera: turned into a landscape sensor
+buffer, run by the model, drawn back through the quarter-turn overlay. It exists
+because an emulator cannot deliver camera frames to the frame thread. On the
+Android emulator, RF-DETR cut out a person in a portrait frame and the mask
+followed the hair, shoulders and hands in the preview, 2026-12-08. A real lens
+on the phone is not re-checked since. Phone numbers, same phone, read from the
+on-screen counter with the camera running, so each model is slower than in the
+photo table:
 
 | Model   | Ms per frame | Frames per second |
 | ------- | ------------ | ----------------- |
@@ -88,13 +94,13 @@ the photo table:
 | RF-DETR | 1543–1651    | 0.6               |
 
 RF-DETR is the only live model that names objects and people, at about 0.6
-frames per second. LRASPP is the only one fast enough to feel live. Camera frames add copy and conversion cost on
-top of inference, so the GPU delegate and a smaller input are the next levers.
+frames per second. LRASPP is the only one fast enough to feel live. Camera
+frames add copy and conversion cost on top of inference, so the GPU delegate and
+a smaller input are the next levers.
 
 ## Next
 
-- Check the live camera path against the photo results: rotation, mirroring and
-  channel order.
+- Re-check the live overlay with a real lens on the phone.
 - Compare quantization and input size on a 4–6 GB phone.
 - Try the GPU delegate through `react-native-fast-tflite`, aimed at LRASPP and
   FastSAM.

@@ -63,7 +63,11 @@ export function toImage(buffer: ImageBuffer): SkImage | null {
  * quarter counter-clockwise into a landscape buffer, so the preview turns it back clockwise.
  * Lets the live path run on a still or a video frame without a camera.
  */
-export function sensorFrame(scene: SkImage, width: number, height: number): ImageBuffer | undefined {
+export function sensorFrame(
+  scene: SkImage,
+  width: number,
+  height: number
+): ImageBuffer | undefined {
   const surface = Skia.Surface.MakeOffscreen(width, height);
   if (!surface) return undefined;
   const canvas = surface.getCanvas();
@@ -136,5 +140,5 @@ export function composeInstances(
   const image = snapshot.makeNonTextureImage();
   snapshot.dispose();
   surface.dispose();
-  return image;
+  return image ?? undefined;
 }

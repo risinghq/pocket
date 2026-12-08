@@ -53,16 +53,7 @@ function InstanceSession({ candidate, children }: SessionProps<InstanceCandidate
     infer: segmentInstances
       ? async (buffer) => {
           const found = await segmentInstances(buffer);
-          console.log(
-            `SEGMENT_LIVE ${buffer.width}x${buffer.height} ${buffer.format} n=${found.length} ` +
-              found.map((f) => `${f.mask.width}x${f.mask.height}@${f.box.xmin},${f.box.ymin}`).join(' ')
-          );
-          const composed = composeInstances(buffer.width, buffer.height, found);
-          console.log(
-            `SEGMENT_LIVE set=${found.map((f) => f.mask.data.filter(Boolean).length).join(',')} ` +
-              `fmt=${found.map((f) => f.mask.format).join(',')} image=${composed ? `${composed.width()}x${composed.height()}` : 'none'}`
-          );
-          return composed;
+          return composeInstances(buffer.width, buffer.height, found);
         }
       : undefined,
   });
