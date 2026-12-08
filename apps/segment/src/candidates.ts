@@ -32,6 +32,7 @@ export const candidates = [
     label: 'RF-DETR',
     model: models.instanceSegmentation.RFDETR_NANO.XNNPACK_INT8,
   },
+  { id: 'mirage', kind: 'mirage', label: 'Mirage' },
 ] as const;
 
 export type Candidate = (typeof candidates)[number];

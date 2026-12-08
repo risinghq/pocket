@@ -1,7 +1,8 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { AlphaType, ColorType, Skia, type SkImage } from '@shopify/react-native-skia';
+import { AlphaType, ColorType, PaintStyle, Skia, type SkImage } from '@shopify/react-native-skia';
 import type { ImageBuffer } from 'react-native-executorch/cv';
+import type { Found } from './mirage';
 
 /** Photos shrink to this width first. Segmentation cost grows with pixels, and the models resize anyway. */
 const MAX_WIDTH = 1024;
@@ -108,6 +109,42 @@ function tint(mask: ImageBuffer, color: string): SkImage | null {
     format: 'rgba',
     layout: 'hwc',
   });
+}
+
+/** Paints each named object's polygon, filled and outlined in its own colour, on a transparent canvas. */
+export function composeFound(
+  width: number,
+  height: number,
+  found: readonly Found[]
+): SkImage | undefined {
+  const surface = Skia.Surface.MakeOffscreen(width, height);
+  if (!surface) return undefined;
+  const canvas = surface.getCanvas();
+  found.forEach((object, index) => {
+    if (object.polygon.length < 3) return;
+    const builder = Skia.PathBuilder.Make();
+    object.polygon.forEach(([x, y], i) => {
+      if (i === 0) builder.moveTo(x * width, y * height);
+      else builder.lineTo(x * width, y * height);
+    });
+    const path = builder.close().detach();
+    const color = Skia.Color(PALETTE[index % PALETTE.length]!);
+    const fill = Skia.Paint();
+    fill.setColor(color);
+    fill.setAlphaf(0.6);
+    canvas.drawPath(path, fill);
+    const line = Skia.Paint();
+    line.setColor(color);
+    line.setStyle(PaintStyle.Stroke);
+    line.setStrokeWidth(3);
+    canvas.drawPath(path, line);
+  });
+  surface.flush();
+  const snapshot = surface.makeImageSnapshot();
+  const image = snapshot.makeNonTextureImage();
+  snapshot.dispose();
+  surface.dispose();
+  return image ?? undefined;
 }
 
 /** One instance: its box corner in photo pixels and the mask cropped to that box. */
