@@ -13,7 +13,6 @@ updates:
           - minor
           - patch
     ignore:
-      - dependency-name: tailwindcss
       # Expo picks these versions for each SDK. Move them with
       # `npx expo install --fix` in the app, or by upgrading the SDK.
       - dependency-name: expo
