@@ -20,7 +20,8 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "com.risinghq.segment"
+      "package": "com.risinghq.segment",
+      "permissions": ["android.permission.CAMERA"]
     },
     "platforms": ["android"],
     "owner": "risinghq"
