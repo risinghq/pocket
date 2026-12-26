@@ -8,6 +8,7 @@ import {
   ListSection,
   Sheet,
   space,
+  useSheet,
   type MeterSegment,
 } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
@@ -16,7 +17,6 @@ import { BudgetForm } from '../budgets/BudgetForm';
 import { Screen } from '../components/Screen';
 import { categoryOf, useData } from '../data/DataProvider';
 import { budgetLine, daysLeft, formatMoney } from '../format';
-import { useSheet } from '../useSheet';
 import { useNow } from '../useNow';
 
 const periodNames = { week: 'Esta semana', month: 'Este mes' } as const;

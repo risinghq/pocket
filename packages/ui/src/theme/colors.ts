@@ -18,6 +18,12 @@ export type Colors = {
   /** The primary action fill, such as the add button and the confirm key. */
   accent: string;
   onAccent: string;
+  /** The wash of a choice that is on, such as a selected chip. */
+  accentMuted: string;
+  onAccentMuted: string;
+  /** A control that floats over the content, such as a view switcher. */
+  inverse: string;
+  onInverse: string;
   icon: string;
   iconMuted: string;
   income: string;
@@ -43,6 +49,10 @@ export const palettes: Record<ColorScheme, Colors> = {
     raised: '#FFFFFF',
     accent: '#3C3C3C',
     onAccent: '#FFFFFF',
+    accentMuted: '#E4E4E6',
+    onAccentMuted: '#010101',
+    inverse: '#1C1C1E',
+    onInverse: '#FFFFFF',
     icon: '#3D3D3D',
     iconMuted: 'rgba(218, 218, 218, 0.55)',
     income: '#03CD86',
@@ -66,6 +76,10 @@ export const palettes: Record<ColorScheme, Colors> = {
     raised: '#636366',
     accent: '#FFFFFF',
     onAccent: '#1C1C1E',
+    accentMuted: '#48484A',
+    onAccentMuted: '#FFFFFF',
+    inverse: '#2C2C2E',
+    onInverse: '#FFFFFF',
     icon: '#FBFBFB',
     iconMuted: 'rgba(118, 118, 128, 0.36)',
     income: '#0FFFA9',

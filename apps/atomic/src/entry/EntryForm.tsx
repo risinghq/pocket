@@ -8,7 +8,6 @@ import {
   radii,
   SegmentedControl,
   space,
-  textStyle,
   useTheme,
   useToast,
 } from '@rising/ui';
@@ -33,7 +32,7 @@ const kinds = [
  * amount's keys plus two taps.
  */
 export function EntryForm({ editing, onDone }: { editing?: Transaction; onDone: () => void }) {
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   const { categories, transactions, settings, write } = useData();
   const toast = useToast();
 

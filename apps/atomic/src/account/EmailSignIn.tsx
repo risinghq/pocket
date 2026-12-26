@@ -1,8 +1,7 @@
-import { Button, radii, Sheet, space, Text, textStyle, useTheme } from '@rising/ui';
+import { Button, radii, Sheet, space, Text, useTheme, type SheetState } from '@rising/ui';
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { SheetState } from '../useSheet';
 import { useAccount, type SignInResult } from './AccountProvider';
 import { ApiFailed } from './api';
 
@@ -52,7 +51,7 @@ type FormProps = {
 };
 
 function CodeForm({ emailField, onSignedIn }: FormProps) {
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   const account = useAccount();
 
   const [email, setEmail] = useState('');

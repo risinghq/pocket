@@ -4,6 +4,7 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import type { TextStyle } from 'react-native';
+import type { Typeface } from './look';
 
 export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
@@ -23,14 +24,6 @@ export const fontAssets = {
 };
 
 /**
- * Every platform draws Inter, one bundled family per weight. The style sets no
- * `fontWeight`: Android would ignore the family.
- */
-export function font(weight: FontWeight): TextStyle {
-  return { fontFamily: interFamily[weight] };
-}
-
-/**
  * Inter's recommended tracking for a size, in points: about zero at 12 and
  * tighter as the size grows, which keeps large amounts compact.
  * https://rsms.me/inter/dynmetrics/
@@ -40,6 +33,8 @@ export function tracking(fontSize: number): number {
 
   return Math.round(em * fontSize * 100) / 100;
 }
+
+export const inter: Typeface = { families: interFamily, tracking };
 
 export type TextVariant =
   | 'hero'
@@ -81,14 +76,22 @@ export const textVariants: Record<TextVariant, VariantSpec> = {
   caption2: { fontSize: 11, lineHeight: 13, weight: 'regular' },
 };
 
-export function textStyle(variant: TextVariant, weight?: FontWeight): TextStyle {
+/**
+ * The style of a variant in a typeface. It sets no `fontWeight`: each weight is
+ * its own bundled family, and Android would ignore the family.
+ */
+export function textStyleIn(
+  typeface: Typeface,
+  variant: TextVariant,
+  weight?: FontWeight
+): TextStyle {
   const spec = textVariants[variant];
 
   return {
     fontSize: spec.fontSize,
     lineHeight: spec.lineHeight,
-    letterSpacing: tracking(spec.fontSize),
-    ...font(weight ?? spec.weight),
+    letterSpacing: typeface.tracking(spec.fontSize),
+    fontFamily: typeface.families[weight ?? spec.weight],
   };
 }
 

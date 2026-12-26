@@ -1,5 +1,5 @@
 import type { Transaction } from '@rising/core';
-import { Sheet, TabBar, useTheme, type Tab } from '@rising/ui';
+import { Sheet, TabBar, useSheet, useTheme, type Tab } from '@rising/ui';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,6 @@ import { BudgetsScreen } from './screens/BudgetsScreen';
 import { InsightsScreen } from './screens/InsightsScreen';
 import { LogScreen } from './screens/LogScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { useSheet } from './useSheet';
 
 type TabKey = 'log' | 'insights' | 'budgets' | 'settings';
 

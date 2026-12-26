@@ -1,4 +1,4 @@
-import { Button, space, Text, SegmentedControl, useTheme, useToast } from '@rising/ui';
+import { Button, space, Text, SegmentedControl, useSheet, useTheme, useToast } from '@rising/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,6 @@ import { EmailSignIn } from '../account/EmailSignIn';
 import { currencies, currencyChoice, weekStartOf, weekStarts } from '../choices';
 import { Field } from '../components/Field';
 import { useData } from '../data/DataProvider';
-import { useSheet } from '../useSheet';
 
 const points = [
   'Anota un gasto o un ingreso en dos toques.',

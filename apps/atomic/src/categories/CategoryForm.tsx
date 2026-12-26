@@ -5,7 +5,6 @@ import {
   PressableScale,
   radii,
   space,
-  textStyle,
   tints,
   useTheme,
   useToast,
@@ -52,7 +51,7 @@ type Props = {
 /** Names a category and picks its emoji and color. An existing one can also be archived or restored. */
 export function CategoryForm({ kind, editing, onDone }: Props) {
   const { categories, write } = useData();
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   const toast = useToast();
 
   const [emoji, setEmoji] = useState(editing?.emoji ?? '🏷️');

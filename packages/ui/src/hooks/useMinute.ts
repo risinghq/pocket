@@ -4,11 +4,11 @@ import { AppState } from 'react-native';
 const minute = 60_000;
 
 /**
- * The current time, refreshed at the turn of each minute while the app is in
- * the foreground. It holds no timer in the background.
+ * The time on `clock`, refreshed at the turn of each minute while the app is in
+ * the foreground. It holds no timer in the background. Pass a stable `clock`.
  */
-export function useMinute(): number {
-  const [now, setNow] = useState(() => Date.now());
+export function useMinute(clock: () => number = Date.now): number {
+  const [now, setNow] = useState(() => clock());
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -16,7 +16,7 @@ export function useMinute(): number {
     const stop = () => clearTimeout(timer);
 
     const tick = () => {
-      const current = Date.now();
+      const current = clock();
       setNow(current);
 
       stop();
@@ -24,8 +24,7 @@ export function useMinute(): number {
     };
 
     if (AppState.currentState === 'active' || AppState.currentState == null) {
-      const current = Date.now();
-      timer = setTimeout(tick, minute - (current % minute) + 50);
+      timer = setTimeout(tick, minute - (clock() % minute) + 50);
     }
 
     const subscription = AppState.addEventListener('change', (state) => {
@@ -37,7 +36,7 @@ export function useMinute(): number {
       stop();
       subscription.remove();
     };
-  }, []);
+  }, [clock]);
 
   return now;
 }

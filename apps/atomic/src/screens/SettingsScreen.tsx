@@ -1,5 +1,13 @@
 import { currencies, currencyChoice, hapticLevels, weekStartOf, weekStarts } from '../choices';
-import { ListRow, ListSection, SegmentedControl, Sheet, Toggle, useToast } from '@rising/ui';
+import {
+  ListRow,
+  ListSection,
+  SegmentedControl,
+  Sheet,
+  Toggle,
+  useSheet,
+  useToast,
+} from '@rising/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSection } from '../account/AccountSection';
 import { useAccount } from '../account/AccountProvider';
@@ -12,7 +20,6 @@ import { shareCsv } from '../data/shareCsv';
 import { canLock, unlock } from '../lock/deviceAuth';
 import { RecurringList } from '../recurring/RecurringList';
 import { useNow } from '../useNow';
-import { useSheet } from '../useSheet';
 
 /** The currency, the first day of the week, categories, recurring transactions, haptics, the app lock, the account, and the export and erasing of the data. */
 export function SettingsScreen() {

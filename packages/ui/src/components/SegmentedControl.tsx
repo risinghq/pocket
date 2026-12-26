@@ -15,6 +15,8 @@ export type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
   /** What a screen reader announces for the whole row. */
   label?: string;
+  /** `floating` is a tall dark capsule that hovers over a screen's content as its navigation. */
+  variant?: 'inline' | 'floating';
 };
 
 /** A row of choices with a pill that slides to the selected one. */
@@ -23,6 +25,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   label,
+  variant = 'inline',
 }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
   const count = Math.max(1, segments.length);
@@ -43,17 +46,29 @@ export function SegmentedControl<T extends string>({
     [position, count]
   );
 
+  const shape = shapes[variant];
+  const paint = {
+    inline: { track: colors.surface, pill: colors.raised, on: colors.text, off: colors.textMuted },
+    floating: {
+      track: colors.inverse,
+      pill: colors.onInverse,
+      on: colors.inverse,
+      off: colors.onInverse,
+    },
+  }[variant];
+
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.track, { backgroundColor: colors.surface }]}>
-      <View pointerEvents="none" style={styles.pillArea}>
+      style={[styles.track, shape.track, { backgroundColor: paint.track }]}>
+      <View pointerEvents="none" style={[styles.pillArea, shape.pillArea]}>
         <Animated.View
           testID="segmented-pill"
           style={[
             styles.pill,
-            { width: `${100 / count}%`, backgroundColor: colors.raised },
+            shape.pill,
+            { width: `${100 / count}%`, backgroundColor: paint.pill },
             pillStyle,
           ]}
         />
@@ -70,11 +85,11 @@ export function SegmentedControl<T extends string>({
               haptic('selection');
               onChange(segment.value);
             }}
-            style={styles.segment}>
+            style={[styles.segment, shape.segment]}>
             <Text
               variant="subheadline"
               weight={selected ? 'semibold' : 'medium'}
-              color={selected ? 'text' : 'textMuted'}>
+              style={{ color: selected ? paint.on : paint.off }}>
               {segment.label}
             </Text>
           </Pressable>
@@ -84,18 +99,18 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const PAD = 3;
+const INLINE_PAD = 3;
+const FLOATING_PAD = 5;
 
 const styles = StyleSheet.create({
   // The pill is 1/count of the track, so segments need equal widths, which
   // flex: 1 gives only when the track has a width of its own to share.
-  track: { flexDirection: 'row', alignSelf: 'stretch', padding: PAD, borderRadius: radii.md },
-  pillArea: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, right: PAD },
+  track: { flexDirection: 'row', alignSelf: 'stretch' },
+  pillArea: { position: 'absolute' },
   pill: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: radii.md - PAD,
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -105,7 +120,26 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 32,
     paddingHorizontal: space.md,
   },
 });
+
+const shapes = {
+  inline: StyleSheet.create({
+    track: { padding: INLINE_PAD, borderRadius: radii.md },
+    pillArea: { top: INLINE_PAD, bottom: INLINE_PAD, left: INLINE_PAD, right: INLINE_PAD },
+    pill: { borderRadius: radii.md - INLINE_PAD },
+    segment: { minHeight: 32 },
+  }),
+  floating: StyleSheet.create({
+    track: { padding: FLOATING_PAD, borderRadius: radii.full },
+    pillArea: {
+      top: FLOATING_PAD,
+      bottom: FLOATING_PAD,
+      left: FLOATING_PAD,
+      right: FLOATING_PAD,
+    },
+    pill: { borderRadius: radii.full },
+    segment: { minHeight: 46 },
+  }),
+};

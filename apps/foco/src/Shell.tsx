@@ -1,4 +1,4 @@
-import { Sheet, TabBar, useTheme, type Tab } from '@rising/ui';
+import { Sheet, TabBar, useSheet, useTheme, type Tab } from '@rising/ui';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,6 @@ import { FocusForm } from './FocusForm';
 import { NowScreen } from './screens/NowScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TodayScreen } from './screens/TodayScreen';
-import { useSheet } from './useSheet';
 import { useSwitchRequest } from './useSwitchRequest';
 
 type TabKey = 'now' | 'today' | 'settings';
