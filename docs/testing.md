@@ -62,10 +62,11 @@ Layout in the atomic app:
 ## End-to-end flows
 
 [Maestro](https://docs.maestro.dev) flows in each app's `.maestro/` folder
-([atomic](../apps/atomic/.maestro), [foco](../apps/foco/.maestro)) drive the
-installed Android app on a device or emulator. They cover what Jest cannot: the
-release build, Hermes, native gestures, real animations and, for foco, alarms
-the system actually holds. Each flow starts from cleared app data.
+([atomic](../apps/atomic/.maestro), [foco](../apps/foco/.maestro),
+[agenda](../apps/agenda/.maestro)) drive the installed Android app on a device
+or emulator. They cover what Jest cannot: the release build, Hermes, native
+gestures, real animations and, for foco and agenda, alarms the system actually
+holds. Each flow starts from cleared app data.
 
 With the tools from `mise install`, build an app's release APK, start the
 emulator, then install the APK and run its flows:
@@ -84,14 +85,17 @@ image, a system image stripped of the apps that tests do not need) and returns
 once it has booted. Stop it with `android emulator stop pocket-e2e`.
 `bun run check` does not run these flows.
 
-foco's `e2e` runs [`scripts/e2e.sh`](../apps/foco/scripts/e2e.sh). It grants
-exact alarms with `appops` before the flows, since Android 14 denies them to a
-new install, and fails unless `dumpsys alarm` lists the app's chimes afterwards.
+The `e2e` of foco and agenda runs the app's own `scripts/e2e.sh`
+([foco](../apps/foco/scripts/e2e.sh), [agenda](../apps/agenda/scripts/e2e.sh)).
+It grants exact alarms with `appops` before the flows, since Android 14 denies
+them to a new install, and fails unless `dumpsys alarm` lists the app
+afterwards. With more than one device attached, set `ANDROID_SERIAL` to the one
+these two should use.
 
 In CI, [`e2e.yml`](../.github/workflows/e2e.yml) runs the same three scripts for
-each app on every change under `apps/atomic`, `apps/foco`, `packages` or the
-emulator script. A failed run uploads Maestro's screenshots and logs as the
-`maestro-<app>` artifact.
+each app on every change under `apps/atomic`, `apps/foco`, `apps/agenda`,
+`packages` or the emulator script. A failed run uploads Maestro's screenshots
+and logs as the `maestro-<app>` artifact.
 
 ## Lint and format
 
