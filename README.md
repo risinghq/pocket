@@ -22,6 +22,7 @@ one on-device store. Their interfaces are in Spanish.
 | ------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [atomic](apps/atomic/README.md) | A plain expense tracker: expenses and income in a few taps, where the money went, and budgets. |
 | [foco](apps/foco/README.md)     | Tells the time every few minutes, so you notice where your attention went and choose again.    |
+| [agenda](apps/agenda/README.md) | A calendar for events, tasks and birthdays, with repeats and reminders, kept on the phone.     |
 
 Each app's README lists its features. The apps share their components through
 `@rising/ui`, shown in the `apps/catalog` gallery, and their data model and

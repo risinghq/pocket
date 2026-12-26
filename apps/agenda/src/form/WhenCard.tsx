@@ -1,0 +1,143 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Card, durations, FieldRow, space, Toggle, useTheme, ValueTile } from '@rising/ui';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
+import { capitalize, shortDateLabel, shortWeekday, timeLabel } from '../calendar/format';
+import type { EventKind, WeekStart } from '../calendar/model';
+import { lastDay, settle, withEndDay, withEndTime, withStart, type Fields } from './fields';
+import { MonthPicker } from './MonthPicker';
+import { RepeatField } from './RepeatField';
+import { TimePicker } from './TimePicker';
+
+type Edge = 'start' | 'end';
+
+const startLabels: Record<EventKind, string> = {
+  event: 'Empieza',
+  task: 'Para cuándo',
+  birthday: 'Qué día',
+};
+
+export type WhenCardProps = {
+  fields: Fields;
+  onChange: (fields: Fields) => void;
+  today: Day;
+  weekStart: WeekStart;
+};
+
+/** When an event is: its two ends, each opening its own picker, and how it repeats. */
+export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) {
+  const { colors } = useTheme();
+  const [editing, setEditing] = useState<Edge | null>(null);
+
+  const { kind } = fields;
+  const { allDay, repeat } = settle(fields);
+  const open = kind === 'event' ? editing : editing && 'start';
+
+  function tile(edge: Edge, label: string) {
+    const at = allDay && edge === 'end' ? lastDay(fields) : fields[edge];
+
+    return (
+      <ValueTile
+        label={label}
+        value={allDay ? capitalize(shortDateLabel(at)) : timeLabel(at)}
+        detail={
+          allDay
+            ? `${capitalize(shortWeekday(at))}, ${new Date(at).getFullYear()}`
+            : `${capitalize(shortWeekday(at))}, ${shortDateLabel(at)}`
+        }
+        selected={open === edge}
+        onPress={() => setEditing(open === edge ? null : edge)}
+      />
+    );
+  }
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.tiles}>
+        {tile('start', startLabels[kind])}
+        {kind === 'event' ? (
+          <>
+            <Ionicons name="arrow-forward" size={18} color={colors.icon} />
+            {tile('end', 'Termina')}
+          </>
+        ) : null}
+      </View>
+
+      {open ? (
+        <Animated.View key={open} entering={FadeIn.duration(durations.base)} style={styles.picker}>
+          <EdgePicker
+            edge={open}
+            fields={fields}
+            timed={!allDay}
+            onChange={onChange}
+            today={today}
+            weekStart={weekStart}
+          />
+        </Animated.View>
+      ) : null}
+
+      {kind === 'birthday' ? null : (
+        <View>
+          <FieldRow
+            icon="sunny-outline"
+            title="Todo el día"
+            trailing={
+              <Toggle
+                label="Todo el día"
+                value={fields.allDay}
+                onChange={(next) => onChange({ ...fields, allDay: next })}
+              />
+            }
+          />
+          <View style={[styles.hairline, { backgroundColor: colors.border }]} />
+          <RepeatField value={repeat} onChange={(next) => onChange({ ...fields, repeat: next })} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+type EdgePickerProps = WhenCardProps & { edge: Edge; timed: boolean };
+
+function EdgePicker({ edge, fields, timed, onChange, today, weekStart }: EdgePickerProps) {
+  const isStart = edge === 'start';
+  const at = fields[edge];
+  const minutes = minuteOfDay(at);
+
+  return (
+    <>
+      {timed ? (
+        <TimePicker
+          value={minutes}
+          onChange={(next) =>
+            onChange(
+              isStart ? withStart(fields, atMinute(dayOf(at), next)) : withEndTime(fields, next)
+            )
+          }
+        />
+      ) : null}
+      <MonthPicker
+        value={isStart || timed ? dayOf(at) : lastDay(fields)}
+        onChange={(day) =>
+          onChange(isStart ? withStart(fields, atMinute(day, minutes)) : withEndDay(fields, day))
+        }
+        today={today}
+        weekStart={weekStart}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: space.sm,
+    paddingTop: space.md,
+    paddingHorizontal: space.md,
+    paddingBottom: space.xs,
+  },
+  tiles: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  picker: { gap: space.md, paddingVertical: space.sm },
+  hairline: { height: 1 },
+});

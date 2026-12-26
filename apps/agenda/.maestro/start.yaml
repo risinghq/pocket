@@ -1,0 +1,36 @@
+appId: com.risinghq.agenda
+name: Add an event that repeats, find it, and see it in every view
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+
+- assertVisible: 'Tu agenda está libre'
+- tapOn: 'Nuevo evento'
+- tapOn: 'Título'
+- inputText: 'Caminata'
+- hideKeyboard
+
+# Every day, so a reminder is always ahead whatever time the flow runs.
+- tapOn: 'No se repite'
+- tapOn: 'Por día'
+- assertVisible: 'Cada día'
+- tapOn: 'Guardar'
+- assertVisible: 'Caminata, .*'
+
+- tapOn: 'Semana'
+- assertVisible: 'Caminata, .*'
+- tapOn: 'Día'
+- tapOn: 'Mes'
+
+- tapOn: 'Buscar'
+- tapOn: 'Título, lugar o persona'
+- inputText: 'cami'
+- assertVisible: 'Caminata, .*'
+- tapOn: 'Cerrar'
+
+- tapOn: 'Calendarios'
+- tapOn: 'Mostrar Personal'
+- back
+- assertVisible: 'Tu agenda está libre'

@@ -1,0 +1,317 @@
+import { migrate, type Database, type SqlValue } from '@rising/core';
+import type { Tone } from '@rising/ui';
+import { fromUtcDay, toUtcDay } from '../calendar/dates';
+import type {
+  Agenda,
+  Calendar,
+  CalendarEvent,
+  EventDraft,
+  EventKind,
+  Every,
+  Mark,
+  OccurrenceMark,
+  Settings,
+} from '../calendar/model';
+
+export const defaultSettings: Settings = { weekStart: 1, exactAlarmsAsked: false };
+
+// Each entry moves the schema one version forward. Append; never edit an entry
+// that has shipped, because installed databases have already run it.
+export const migrations: readonly string[] = [
+  `
+  CREATE TABLE settings (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+
+  CREATE TABLE calendars (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    tone TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    hidden INTEGER NOT NULL DEFAULT 0
+  );
+
+  -- An all-day event stores its dates as UTC midnights, so it keeps them when
+  -- the phone changes time zone.
+  CREATE TABLE events (
+    id TEXT PRIMARY KEY NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('event', 'task', 'birthday')),
+    title TEXT NOT NULL,
+    calendar_id TEXT NOT NULL REFERENCES calendars (id),
+    start_at INTEGER NOT NULL,
+    end_at INTEGER NOT NULL CHECK (end_at >= start_at),
+    all_day INTEGER NOT NULL,
+    every TEXT CHECK (every IN ('day', 'week', 'month', 'year')),
+    every_interval INTEGER NOT NULL DEFAULT 1 CHECK (every_interval > 0),
+    every_count INTEGER CHECK (every_count > 0),
+    reminder INTEGER,
+    location TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    guests TEXT NOT NULL DEFAULT '[]'
+  );
+
+  CREATE TABLE occurrence_marks (
+    event_id TEXT NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    occurrence INTEGER NOT NULL,
+    mark TEXT NOT NULL CHECK (mark IN ('done', 'skipped')),
+    PRIMARY KEY (event_id, occurrence)
+  );
+
+  INSERT INTO calendars (id, name, tone, position) VALUES
+    ('personal', 'Personal', 'blue', 0),
+    ('work', 'Trabajo', 'lavender', 1),
+    ('family', 'Familia', 'green', 2),
+    ('health', 'Salud', 'red', 3);
+  `,
+];
+
+interface CalendarRow {
+  id: string;
+  name: string;
+  tone: Tone;
+  position: number;
+  hidden: number;
+}
+
+interface EventRow {
+  id: string;
+  kind: EventKind;
+  title: string;
+  calendar_id: string;
+  start_at: number;
+  end_at: number;
+  all_day: number;
+  every: Every | null;
+  every_interval: number;
+  every_count: number | null;
+  reminder: number | null;
+  location: string;
+  link: string;
+  notes: string;
+  guests: string;
+}
+
+function eventOf(row: EventRow): CalendarEvent {
+  const allDay = row.all_day === 1;
+
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    calendarId: row.calendar_id,
+    start: allDay ? fromUtcDay(row.start_at) : row.start_at,
+    end: allDay ? fromUtcDay(row.end_at) : row.end_at,
+    allDay,
+    repeat: row.every && {
+      every: row.every,
+      interval: row.every_interval,
+      count: row.every_count,
+    },
+    reminder: row.reminder,
+    location: row.location,
+    link: row.link,
+    notes: row.notes,
+    guests: JSON.parse(row.guests),
+  };
+}
+
+function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, SqlValue> {
+  return {
+    kind: event.kind,
+    title: event.title,
+    calendar_id: event.calendarId,
+    start_at: event.allDay ? toUtcDay(event.start) : event.start,
+    end_at: event.allDay ? toUtcDay(event.end) : event.end,
+    all_day: event.allDay ? 1 : 0,
+    every: event.repeat?.every ?? null,
+    every_interval: event.repeat?.interval ?? 1,
+    every_count: event.repeat?.count ?? null,
+    reminder: event.reminder,
+    location: event.location,
+    link: event.link,
+    notes: event.notes,
+    guests: JSON.stringify(event.guests),
+  };
+}
+
+export type CalendarDraft = Pick<Calendar, 'name' | 'tone'>;
+
+export interface StoreOptions {
+  newId: () => string;
+  now?: () => number;
+}
+
+export async function openStore(db: Database, { newId, now = Date.now }: StoreOptions) {
+  await db.execAsync(
+    'PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL'
+  );
+  await migrate(db, migrations);
+
+  async function settings(): Promise<Settings> {
+    const rows = await db.getAllAsync<{ key: string; value: string }>(
+      'SELECT key, value FROM settings',
+      []
+    );
+    const stored = Object.fromEntries(rows.map((row) => [row.key, JSON.parse(row.value)]));
+
+    return { ...defaultSettings, ...stored };
+  }
+
+  async function load(): Promise<Agenda> {
+    const calendars = await db.getAllAsync<CalendarRow>(
+      'SELECT id, name, tone, position, hidden FROM calendars ORDER BY position, id',
+      []
+    );
+    const events = await db.getAllAsync<EventRow>('SELECT * FROM events ORDER BY start_at, id', []);
+    const marks = await db.getAllAsync<OccurrenceMark>(
+      'SELECT event_id AS eventId, occurrence AS "index", mark FROM occurrence_marks',
+      []
+    );
+
+    return {
+      calendars: calendars.map(({ id, name, tone, position, hidden }) => ({
+        id,
+        name,
+        tone,
+        position,
+        hidden: hidden === 1,
+      })),
+      events: events.map(eventOf),
+      marks,
+      settings: await settings(),
+    };
+  }
+
+  async function addEvent(draft: EventDraft): Promise<string> {
+    const row = { id: newId(), ...columnsOf(draft) };
+    const names = Object.keys(row);
+
+    await db.runAsync(
+      `INSERT INTO events (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`,
+      Object.values(row)
+    );
+
+    return row.id;
+  }
+
+  /** Leaves one occurrence of a series, which becomes number 0. */
+  async function keepOnly(id: string, index: number): Promise<void> {
+    await db.runAsync('DELETE FROM occurrence_marks WHERE event_id = ? AND occurrence IS NOT ?', [
+      id,
+      index,
+    ]);
+    await db.runAsync('UPDATE occurrence_marks SET occurrence = 0 WHERE event_id = ?', [id]);
+  }
+
+  /**
+   * Changes the whole series. A new rhythm renumbers it, so marks past the first
+   * no longer apply. When the repeat ends, occurrence `index` is the one that
+   * stays. Only a task can be done.
+   */
+  async function updateEvent(id: string, draft: EventDraft, index = 0): Promise<void> {
+    const columns = columnsOf(draft);
+
+    await db.withTransactionAsync(async () => {
+      if (!draft.repeat) await keepOnly(id, index);
+      if (draft.kind !== 'task') {
+        await db.runAsync("DELETE FROM occurrence_marks WHERE event_id = ? AND mark = 'done'", [
+          id,
+        ]);
+      }
+
+      await db.runAsync(
+        `DELETE FROM occurrence_marks WHERE event_id = ? AND occurrence > 0 AND EXISTS (
+           SELECT 1 FROM events WHERE id = ? AND (every IS NOT ? OR every_interval IS NOT ?)
+         )`,
+        [id, id, columns.every, columns.every_interval]
+      );
+      await db.runAsync(
+        `UPDATE events SET ${Object.keys(columns)
+          .map((name) => `${name} = ?`)
+          .join(', ')} WHERE id = ?`,
+        [...Object.values(columns), id]
+      );
+    });
+  }
+
+  async function deleteEvent(id: string): Promise<void> {
+    await db.runAsync('DELETE FROM events WHERE id = ?', [id]);
+  }
+
+  /** Marks one occurrence, or clears its mark with null. */
+  async function markOccurrence(eventId: string, index: number, mark: Mark | null): Promise<void> {
+    if (mark === null) {
+      await db.runAsync('DELETE FROM occurrence_marks WHERE event_id = ? AND occurrence = ?', [
+        eventId,
+        index,
+      ]);
+      return;
+    }
+
+    await db.runAsync(
+      `INSERT INTO occurrence_marks (event_id, occurrence, mark) VALUES (?, ?, ?)
+       ON CONFLICT (event_id, occurrence) DO UPDATE SET mark = excluded.mark`,
+      [eventId, index, mark]
+    );
+  }
+
+  async function addCalendar({ name, tone }: CalendarDraft): Promise<string> {
+    const id = newId();
+
+    await db.runAsync(
+      `INSERT INTO calendars (id, name, tone, position)
+       SELECT ?, ?, ?, ifnull(max(position), -1) + 1 FROM calendars`,
+      [id, name, tone]
+    );
+
+    return id;
+  }
+
+  async function updateCalendar(id: string, { name, tone }: CalendarDraft): Promise<void> {
+    await db.runAsync('UPDATE calendars SET name = ?, tone = ? WHERE id = ?', [name, tone, id]);
+  }
+
+  async function hideCalendar(id: string, hidden: boolean): Promise<void> {
+    await db.runAsync('UPDATE calendars SET hidden = ? WHERE id = ?', [hidden ? 1 : 0, id]);
+  }
+
+  /** Moves the calendar's events to `heirId` and deletes it. */
+  async function deleteCalendar(id: string, heirId: string): Promise<void> {
+    if (id === heirId) throw new Error('A calendar cannot inherit its own events.');
+
+    await db.withTransactionAsync(async () => {
+      await db.runAsync('UPDATE events SET calendar_id = ? WHERE calendar_id = ?', [heirId, id]);
+      await db.runAsync('DELETE FROM calendars WHERE id = ?', [id]);
+    });
+  }
+
+  async function updateSettings(change: Partial<Settings>): Promise<void> {
+    await db.withTransactionAsync(async () => {
+      for (const [key, value] of Object.entries(change)) {
+        // oxlint-disable-next-line no-await-in-loop -- the writes share one transaction.
+        await db.runAsync(
+          'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+          [key, JSON.stringify(value)]
+        );
+      }
+    });
+  }
+
+  return {
+    now,
+    load,
+    addEvent,
+    updateEvent,
+    deleteEvent,
+    markOccurrence,
+    addCalendar,
+    updateCalendar,
+    hideCalendar,
+    deleteCalendar,
+    updateSettings,
+  };
+}
+
+export type Store = Awaited<ReturnType<typeof openStore>>;
