@@ -1,4 +1,4 @@
-import { Button, radii, SegmentedControl, space, textStyle, useTheme } from '@rising/ui';
+import { Button, radii, SegmentedControl, space, useTheme } from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Field } from './components/Field';
@@ -16,7 +16,7 @@ type BudgetChoice = (typeof budgets)[number]['value'];
 
 /** Asks what the person will do and, optionally, for how long. */
 export function FocusForm({ onSubmit }: { onSubmit: (intent: Intent) => void }) {
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   const [label, setLabel] = useState('');
   const [budget, setBudget] = useState<BudgetChoice>('none');
 

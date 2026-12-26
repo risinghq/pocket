@@ -1,12 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { font, textStyle, tracking } from './typography';
-
-describe('font', () => {
-  it('uses one Inter family per weight, without fontWeight', () => {
-    expect(font('bold')).toEqual({ fontFamily: 'Inter_700Bold' });
-    expect(font('regular')).toEqual({ fontFamily: 'Inter_400Regular' });
-  });
-});
+import { softLook } from '../looks/soft';
+import { inter, textStyleIn, tracking } from './typography';
 
 describe('tracking', () => {
   it('stays near zero at caption size and tightens as the size grows', () => {
@@ -16,9 +10,21 @@ describe('tracking', () => {
   });
 });
 
-describe('textStyle', () => {
+describe('textStyleIn', () => {
   it('lets a caller override the variant weight', () => {
-    expect(textStyle('body', 'bold')).toMatchObject({ fontSize: 17, lineHeight: 22 });
-    expect(textStyle('body', 'bold').fontFamily).toBe(font('bold').fontFamily);
+    expect(textStyleIn(inter, 'body')).toEqual({
+      fontSize: 17,
+      lineHeight: 22,
+      letterSpacing: -0.22,
+      fontFamily: 'Inter_400Regular',
+    });
+    expect(textStyleIn(inter, 'body', 'bold').fontFamily).toBe('Inter_700Bold');
+  });
+
+  it('draws the same variant in the family of another look', () => {
+    expect(textStyleIn(softLook.typeface, 'title')).toMatchObject({
+      fontSize: 28,
+      fontFamily: 'GoogleSans_700Bold',
+    });
   });
 });

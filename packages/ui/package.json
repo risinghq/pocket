@@ -4,11 +4,16 @@
   "private": true,
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./soft": "./src/looks/soft.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },
   "dependencies": {
+    "@expo-google-fonts/google-sans": "^0.4.5",
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/vector-icons": "^15.1.1",
     "expo-haptics": "~58.0.8"

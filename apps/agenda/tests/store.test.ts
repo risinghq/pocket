@@ -1,0 +1,129 @@
+import { afterEach, describe, expect, it } from '@jest/globals';
+import { memoryDatabase } from '@rising/core/testing';
+import type { EventDraft } from '../src/calendar/model';
+import { openStore } from '../src/data/store';
+
+function openOn(db = memoryDatabase()) {
+  let next = 0;
+  return openStore(db, { newId: () => `id-${++next}` });
+}
+
+const meeting: EventDraft = {
+  kind: 'event',
+  title: 'Reunión',
+  calendarId: 'work',
+  start: new Date(2026, 7, 12, 15).getTime(),
+  end: new Date(2026, 7, 12, 16).getTime(),
+  allDay: false,
+  repeat: { every: 'week', interval: 2, count: 5 },
+  reminder: 10,
+  location: 'Oficina',
+  link: 'https://meet.example/abc',
+  notes: 'Llevar el informe',
+  guests: ['Ana Ruiz', 'Luis Paz'],
+};
+
+describe('events', () => {
+  it('come back whole after the database opens again', async () => {
+    const db = memoryDatabase();
+    const id = await (await openOn(db)).addEvent(meeting);
+
+    const agenda = await (await openOn(db)).load();
+
+    expect(agenda.events).toEqual([{ id, ...meeting }]);
+    expect(agenda.calendars.map(({ name }) => name)).toEqual([
+      'Personal',
+      'Trabajo',
+      'Familia',
+      'Salud',
+    ]);
+  });
+
+  it('keep the marks of a series until its rhythm changes', async () => {
+    const store = await openOn();
+    const chore: EventDraft = { ...meeting, kind: 'task' };
+    const id = await store.addEvent(chore);
+    await store.markOccurrence(id, 0, 'done');
+    await store.markOccurrence(id, 2, 'skipped');
+
+    await store.updateEvent(id, { ...chore, title: 'Comité' });
+    expect((await store.load()).marks).toHaveLength(2);
+
+    await store.updateEvent(id, { ...chore, repeat: { every: 'day', interval: 1, count: null } });
+    expect((await store.load()).marks).toEqual([{ eventId: id, index: 0, mark: 'done' }]);
+  });
+
+  it('keep the mark of the occurrence that stays when the repeat ends', async () => {
+    const store = await openOn();
+    const chore: EventDraft = { ...meeting, kind: 'task' };
+    const id = await store.addEvent(chore);
+    await store.markOccurrence(id, 0, 'skipped');
+    await store.markOccurrence(id, 3, 'done');
+
+    await store.updateEvent(id, { ...chore, repeat: null }, 3);
+
+    expect((await store.load()).marks).toEqual([{ eventId: id, index: 0, mark: 'done' }]);
+  });
+
+  it('are no longer done once they stop being tasks', async () => {
+    const store = await openOn();
+    const id = await store.addEvent({ ...meeting, kind: 'task' });
+    await store.markOccurrence(id, 0, 'done');
+
+    await store.updateEvent(id, meeting);
+
+    expect((await store.load()).marks).toEqual([]);
+  });
+
+  it('take their marks with them when deleted', async () => {
+    const store = await openOn();
+    const id = await store.addEvent(meeting);
+    await store.markOccurrence(id, 1, 'skipped');
+
+    await store.deleteEvent(id);
+
+    expect(await store.load()).toMatchObject({ events: [], marks: [] });
+  });
+});
+
+describe('an all-day event', () => {
+  const zone = process.env.TZ;
+
+  afterEach(() => {
+    process.env.TZ = zone;
+  });
+
+  it('keeps its date when the phone changes time zone', async () => {
+    const store = await openOn();
+    process.env.TZ = 'America/Lima';
+    await store.addEvent({
+      ...meeting,
+      allDay: true,
+      start: new Date(2026, 7, 12).getTime(),
+      end: new Date(2026, 7, 13).getTime(),
+    });
+
+    process.env.TZ = 'Asia/Tokyo';
+    const [event] = (await store.load()).events;
+
+    expect(event).toMatchObject({
+      start: new Date(2026, 7, 12).getTime(),
+      end: new Date(2026, 7, 13).getTime(),
+    });
+  });
+});
+
+describe('calendars', () => {
+  it('go last when added, and leave their events to another when deleted', async () => {
+    const store = await openOn();
+    const id = await store.addCalendar({ name: 'Estudio', tone: 'orange' });
+    await store.addEvent({ ...meeting, calendarId: id });
+    expect((await store.load()).calendars.at(-1)).toMatchObject({ id, position: 4 });
+
+    await store.deleteCalendar(id, 'personal');
+
+    const agenda = await store.load();
+    expect(agenda.calendars.map((calendar) => calendar.id)).not.toContain(id);
+    expect(agenda.events).toMatchObject([{ calendarId: 'personal' }]);
+  });
+});

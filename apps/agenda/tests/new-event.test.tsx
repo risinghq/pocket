@@ -1,0 +1,153 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { Shell } from '../src/Shell';
+import { appGoes, recorderOf } from './native';
+import { freshStore, renderWith } from './render';
+import { at, now } from './samples';
+
+// The native scheduler behind expo-notifications. jest-expo stands it in with
+// a recorder, so these are the calls the OS alarm queue would receive.
+const scheduler = recorderOf<'scheduleNotificationAsync' | 'cancelAllScheduledNotificationsAsync'>(
+  'expo-notifications',
+  'NotificationScheduler'
+);
+
+beforeEach(() => {
+  scheduler.scheduleNotificationAsync.mockClear();
+  jest
+    .spyOn(Alert, 'alert')
+    .mockClear()
+    .mockImplementation(() => {});
+});
+
+describe('a new event', () => {
+  it('starts at the next full hour, is saved, and shows in the month and among the next ones', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+
+    await user.type(screen.getByLabelText('Título'), 'Almuerzo');
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Almuerzo, Hoy, 10:00 – 11:00 a. m.' })
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'mié, 26 de agosto, 1 evento' })).toBeOnTheScreen();
+
+    await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(1));
+    const [, content] = scheduler.scheduleNotificationAsync.mock.lastCall ?? [];
+    expect(content).toMatchObject({ title: 'Almuerzo' });
+  });
+
+  it('keeps its length when the start moves, and repeats a number of times', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.type(screen.getByLabelText('Título'), 'Curso');
+
+    await user.press(screen.getByRole('button', { name: /^Empieza/ }));
+    await user.press(screen.getByText('p. m.'));
+    await user.press(screen.getAllByRole('button', { name: 'vie, 28 de agosto' }).at(-1)!);
+
+    await user.press(screen.getByRole('button', { name: 'No se repite' }));
+    await user.press(screen.getByRole('radio', { name: 'Por semana' }));
+    await user.press(screen.getByRole('button', { name: 'Cada cuánto: más' }));
+    await user.press(screen.getByRole('button', { name: 'Cuántas veces: más' }));
+    expect(screen.getByRole('button', { name: 'Cada 2 semanas, 2 veces' })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(async () => {
+      const { events } = await store.load();
+      expect(events).toMatchObject([
+        {
+          start: at(28, 22),
+          end: at(28, 23),
+          repeat: { every: 'week', interval: 2, count: 2 },
+        },
+      ]);
+    });
+  });
+
+  it('becomes a birthday: a whole day, every year', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.press(screen.getByRole('radio', { name: 'Cumpleaños' }));
+    await user.type(screen.getByLabelText('Título'), 'Ana');
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(async () => {
+      const { events } = await store.load();
+      expect(events).toMatchObject([
+        {
+          kind: 'birthday',
+          allDay: true,
+          start: at(26, 0),
+          end: at(27, 0),
+          repeat: { every: 'year', interval: 1, count: null },
+        },
+      ]);
+    });
+  });
+
+  it('goes to a calendar that is shown, once however often it is saved', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.hideCalendar('personal', true);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.type(screen.getByLabelText('Título'), 'Almuerzo');
+
+    const save = screen.getByRole('button', { name: 'Guardar' });
+    await act(async () => {
+      void fireEvent.press(save);
+      void fireEvent.press(save);
+    });
+
+    expect(await screen.findByRole('button', { name: /^Almuerzo/ })).toBeOnTheScreen();
+    expect((await store.load()).events).toMatchObject([{ calendarId: 'work' }]);
+  });
+
+  it('starts today when the app comes back on another day', async () => {
+    const user = userEvent.setup();
+    let clock = at(26, 22);
+    const store = { ...(await freshStore(now)), now: () => clock };
+    await renderWith(store, <Shell />);
+    await screen.findByRole('button', { name: 'Nuevo evento' });
+
+    await appGoes('background');
+    clock = at(27, 8, 10);
+    await appGoes('active');
+    await user.press(screen.getByRole('button', { name: 'Nuevo evento' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Empieza, 9:00 a. m., Jue, 27 de ago' })
+    ).toBeOnTheScreen();
+  });
+
+  it('asks before it throws a draft away', async () => {
+    const user = userEvent.setup();
+    await renderWith(await freshStore(now), <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.type(screen.getByLabelText('Título'), 'Almuerzo');
+    await user.press(screen.getByRole('button', { name: 'Cerrar' }));
+
+    expect(Alert.alert).toHaveBeenCalledWith(
+      '¿Descartar los cambios?',
+      undefined,
+      expect.anything()
+    );
+    expect(screen.getByLabelText('Título')).toHaveDisplayValue('Almuerzo');
+  });
+});

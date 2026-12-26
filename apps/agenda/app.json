@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "agenda",
+    "slug": "agenda",
+    "version": "1.0.0",
+    "scheme": "agenda",
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F1F3F8",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0E1013"
+          }
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useDayNightTheme": true
+          }
+        }
+      ],
+      "expo-notifications"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.risinghq.agenda"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#0B57D0"
+      },
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "package": "com.risinghq.agenda"
+    },
+    "platforms": ["ios", "android"],
+    "owner": "risinghq"
+  }
+}

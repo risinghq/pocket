@@ -34,14 +34,16 @@ import {
   type ColorScheme,
   type Tab,
 } from '@rising/ui';
+import { softFontAssets } from '@rising/ui/soft';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SoftDemo } from './SoftDemo';
 
 export function App() {
-  const [fontsLoaded] = useFonts(fontAssets);
+  const [fontsLoaded] = useFonts({ ...fontAssets, ...softFontAssets });
   const system = useColorScheme();
   const [scheme, setScheme] = useState<ColorScheme>(() => (system === 'dark' ? 'dark' : 'light'));
   if (!fontsLoaded) return null;
@@ -95,6 +97,7 @@ function Catalog({
             onChange={onScheme}
           />
         </View>
+        <SoftDemo scheme={scheme} />
         <LogDemo />
         <EntryDemo />
         <CategoryDemo />

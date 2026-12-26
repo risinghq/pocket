@@ -1,6 +1,6 @@
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 import type { Colors } from '../theme/colors';
-import { tabularNumbers, textStyle, type FontWeight, type TextVariant } from '../theme/typography';
+import { tabularNumbers, type FontWeight, type TextVariant } from '../theme/typography';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type ColorName = keyof Colors;
@@ -21,7 +21,7 @@ export function Text({
   style,
   ...props
 }: TextProps) {
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   return (
     <NativeText
       {...props}

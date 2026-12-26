@@ -7,6 +7,7 @@ more than one app uses lives in a package under `packages/`.
 | Workspace                               | Package        | Owns                                                               |
 | --------------------------------------- | -------------- | ------------------------------------------------------------------ |
 | [`apps/atomic`](../apps/atomic)         | `atomic`       | The expense tracker. Its manual is in `apps/atomic/docs/`.         |
+| [`apps/agenda`](../apps/agenda)         | `agenda`       | The calendar: events, tasks and birthdays, kept on the phone.      |
 | [`apps/catalog`](../apps/catalog)       | `catalog`      | A gallery of every shared component. See [UI](ui.md#catalog).      |
 | [`apps/segment`](../apps/segment)       | `segment`      | Offline image segmentation on the phone, to compare models.        |
 | [`apps/api`](../apps/api/src)           | `api`          | Sign-in and sync on Cloudflare. See [API](api.md).                 |

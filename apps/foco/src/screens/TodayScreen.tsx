@@ -1,10 +1,9 @@
-import { EmptyState, ListRow, ListSection } from '@rising/ui';
+import { EmptyState, ListRow, ListSection, useMinute } from '@rising/ui';
 import { useEffect, useState } from 'react';
 import { Screen } from '../components/Screen';
 import { useFoco } from '../data/FocoProvider';
 import { clockTime, elapsed } from '../plan';
 import { timeline, type Segment } from '../timeline';
-import { useMinute } from '../useMinute';
 
 function startOfDay(at: number): number {
   const date = new Date(at);

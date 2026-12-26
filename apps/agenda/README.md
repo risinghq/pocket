@@ -1,0 +1,57 @@
+# agenda
+
+agenda is a personal calendar: events, tasks and birthdays by month, week or
+day, kept on the phone with no account. It runs on iOS and Android, and its
+interface is in Spanish.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mes-dark.png">
+    <img src="docs/screenshots/mes-light.png" alt="The month, with the next events above it" width="250">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/semana-dark.png">
+    <img src="docs/screenshots/semana-light.png" alt="The week, with each event at its hour" width="250">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/evento-dark.png">
+    <img src="docs/screenshots/evento-light.png" alt="The event sheet, with its times, calendar and guests" width="250">
+  </picture>
+</p>
+
+## Run it
+
+From the repository root, after the install in the
+[root README](../../README.md#get-started):
+
+```bash
+bun run --cwd apps/agenda start
+```
+
+Scan the QR code with Expo Go, then tap **+** to add an event.
+
+## Features
+
+- **Mes, Semana, Día.** Swipe to the next or the previous one. Tap an empty hour
+  to add an event there.
+- **Próximos.** Cards with what comes next, above the month.
+- **Events, tasks and birthdays.** A task can be marked done. A birthday lasts
+  the whole day and comes back every year.
+- **Repeats.** Every so many days, weeks, months or years, without end or a
+  number of times. Remove a single day or the whole series; an edit changes them
+  all.
+- **Reminders.** A notification from the start of the event up to a day before.
+  They arrive with the app closed.
+- **Calendars.** Name and color your own, and hide the ones you do not want to
+  see.
+- **Search.** Find an event by its title, place or guest.
+- **Guests and links.** Keep who is coming, and open a video call from its
+  event. Guests are names for you; agenda sends no invitations.
+- **Local only.** Everything lives in SQLite on the device.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): the code map, how repeating events are
+  stored and how reminders are scheduled.
+- [The pocket manual](../../docs/README.md): running, testing and the shared
+  packages.

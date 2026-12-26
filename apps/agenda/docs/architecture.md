@@ -1,0 +1,62 @@
+# Architecture
+
+agenda is one state-driven shell over `@rising/ui`, in its soft look, and
+`@rising/core`. The whole calendar is read into memory from a small SQLite
+store, every view derives the days it shows from it, and reminders are local
+notifications the system holds.
+
+```text
+index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
+                     │      │                ├─► GridScreen (day and week)
+                     │      │                ├─► EventSheet
+                     │      │                ├─► SearchSheet
+                     │      │                └─► CalendarsSheet
+                     │      └─ reminders.ts ─► expo-notifications
+                     └─ store.ts (expo-sqlite)
+```
+
+## Code map
+
+| Path                                                            | Owns                                                                                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`src/App.tsx`](../src/App.tsx)                                 | Loads the fonts, opens the store and registers the notification channel.             |
+| [`src/data/store.ts`](../src/data/store.ts)                     | The schema and every read and write of `agenda.db`.                                  |
+| [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
+| [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
+| [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
+| [`src/calendar/series.ts`](../src/calendar/series.ts)           | Moves a series when one of its occurrences is edited.                                |
+| [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
+| [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
+| [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
+| [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
+| [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
+| [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
+| [`src/calendars/`](../src/calendars)                            | The sheet that lists, adds, hides and deletes calendars.                             |
+| [`scripts/icon.ts`](../scripts/icon.ts)                         | Draws the icon and splash images in `assets/`.                                       |
+
+## Repeating events
+
+A series is one row: its first start and `every`, `every_interval` and
+`every_count`. Its occurrences are computed for the days on screen and never
+stored. Each has a number, counted from 0, and `occurrence_marks` keeps what the
+person did to one of them by that number: `done` for a finished task, `skipped`
+for a day removed from the series. The marks survive a change of time and are
+dropped when the rhythm changes. When the repeat ends, the occurrence the person
+opened is the one that stays.
+
+An edit applies to the whole series. When the person moves one occurrence,
+`onSeries` in [`series.ts`](../src/calendar/series.ts) moves the first start so
+that the occurrence lands on the chosen date. In a series by month, a date the
+first month does not have, such as the 31st, becomes that month's last.
+
+An event that lasts all day is stored as UTC midnights, so it keeps its dates
+when the phone changes time zone.
+
+## Reminders
+
+The provider replaces every pending reminder whenever the agenda changes and
+whenever the app comes to the foreground. It schedules the next ones that fit
+the system's limit: 60 on iOS, which keeps at most 64 pending notifications, and
+144 on Android. Android 14 and later hold back exact alarms, which keep a
+reminder on its minute. The first event saved with a reminder opens the system's
+screen for them, once: Android does not report a refusal.

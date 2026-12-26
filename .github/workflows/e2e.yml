@@ -4,6 +4,7 @@ on:
   push:
     branches: [master]
     paths:
+      - 'apps/agenda/**'
       - 'apps/atomic/**'
       - 'apps/foco/**'
       - 'apps/segment/**'
@@ -14,6 +15,7 @@ on:
       - '.github/workflows/e2e.yml'
   pull_request:
     paths:
+      - 'apps/agenda/**'
       - 'apps/atomic/**'
       - 'apps/foco/**'
       - 'apps/segment/**'
@@ -37,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [atomic, foco, segment]
+        app: [agenda, atomic, foco, segment]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

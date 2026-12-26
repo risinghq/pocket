@@ -1,10 +1,9 @@
-import { Button, ProgressBar, radii, space, Text, useTheme } from '@rising/ui';
+import { Button, ProgressBar, radii, space, Text, useMinute, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { screenPadding } from '../components/Screen';
 import { useFoco } from '../data/FocoProvider';
 import { chimeTimes, clockTime, elapsed, type Focus } from '../plan';
-import { useMinute } from '../useMinute';
 
 /** The clock at the center, what is running under it, and the one action that fits. */
 export function NowScreen({ onStart, onSwitch }: { onStart: () => void; onSwitch: () => void }) {

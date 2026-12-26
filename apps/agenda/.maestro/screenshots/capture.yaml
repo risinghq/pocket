@@ -1,0 +1,19 @@
+appId: com.risinghq.agenda
+name: Screenshot the month, the week and an event in the ${SCHEME} scheme
+---
+- launchApp:
+    permissions:
+      notifications: allow
+- assertVisible: 'Llamada con el cliente, .*'
+- waitForAnimationToEnd
+- takeScreenshot: mes-${SCHEME}
+
+- tapOn: 'Semana'
+- waitForAnimationToEnd
+- takeScreenshot: semana-${SCHEME}
+
+- tapOn: 'Diseño del proyecto, .*'
+- assertVisible: 'Editar evento'
+- waitForAnimationToEnd
+- takeScreenshot: evento-${SCHEME}
+- tapOn: 'Cerrar'

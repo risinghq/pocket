@@ -1,0 +1,60 @@
+import { radii, space, Text, toneColors, useTheme } from '@rising/ui';
+import { StyleSheet, View } from 'react-native';
+import type { Occurrence } from '../calendar/occurrences';
+import { useTone } from './useTone';
+
+export type EventBlockProps = {
+  occurrence: Occurrence;
+  /** Smaller text, for a column of a week. */
+  narrow: boolean;
+  /** How many lines the title may take, one word on each. */
+  titleLines?: number;
+  /** A line under the title, when the block has the height for it. */
+  detail?: string;
+};
+
+/** An event on its color. It fills the box it is put in. */
+export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: EventBlockProps) {
+  const { scheme } = useTheme();
+  const { event, done } = occurrence;
+  const { wash, ink } = toneColors(useTone(event), scheme);
+
+  // A week's column is too narrow for most words. One word a line, cut at the
+  // edge, reads better than words broken in the middle.
+  const lines = titleLines > 1 ? event.title.split(/\s+/).slice(0, titleLines) : [event.title];
+
+  return (
+    <View style={[styles.block, narrow && styles.narrow, { backgroundColor: wash }]}>
+      {lines.map((line, index) => (
+        <Text
+          // oxlint-disable-next-line no-array-index-key -- a title can hold a word twice.
+          key={index}
+          variant={narrow ? 'caption2' : 'subheadline'}
+          weight="semibold"
+          maxFontSizeMultiplier={1.2}
+          numberOfLines={1}
+          ellipsizeMode={narrow ? 'clip' : 'tail'}
+          style={[{ color: ink }, done && styles.done]}>
+          {line}
+        </Text>
+      ))}
+      {detail ? (
+        <Text variant={narrow ? 'caption2' : 'footnote'} style={{ color: ink }}>
+          {detail}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  block: {
+    flex: 1,
+    overflow: 'hidden',
+    paddingHorizontal: space.md,
+    paddingVertical: 3,
+    borderRadius: radii.md,
+  },
+  narrow: { paddingHorizontal: space.xs, borderRadius: radii.xs },
+  done: { textDecorationLine: 'line-through', opacity: 0.6 },
+});

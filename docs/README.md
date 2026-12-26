@@ -23,4 +23,8 @@ The atomic app has its own manual:
 The foco app's manual is its [architecture](../apps/foco/docs/architecture.md):
 the code map and how chimes are scheduled.
 
+The agenda app's manual is its
+[architecture](../apps/agenda/docs/architecture.md): the code map, how repeating
+events are kept and how reminders are scheduled.
+
 [CONTRIBUTING.md](../.github/CONTRIBUTING.md) covers sending a change.

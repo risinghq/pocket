@@ -1,0 +1,72 @@
+import type { Every, WeekStart } from '@rising/core';
+import type { Tone } from '@rising/ui';
+
+export type { Every, WeekStart };
+
+/** A named color that groups events. */
+export interface Calendar {
+  id: string;
+  name: string;
+  tone: Tone;
+  position: number;
+  /** Its events stay out of every view, and their reminders still sound. */
+  hidden: boolean;
+}
+
+/** The calendar that takes an event nobody placed: the first one shown, if any is. */
+export function defaultCalendar(calendars: readonly Calendar[]): Calendar | undefined {
+  return calendars.find(({ hidden }) => !hidden) ?? calendars[0];
+}
+
+export type EventKind = 'event' | 'task' | 'birthday';
+
+/** Every `interval` days, weeks, months or years, `count` times or without end. */
+export interface Repeat {
+  every: Every;
+  interval: number;
+  count: number | null;
+}
+
+export interface CalendarEvent {
+  id: string;
+  kind: EventKind;
+  title: string;
+  calendarId: string;
+  start: number;
+  /** Exclusive. For an all-day event, the midnight after its last day. */
+  end: number;
+  allDay: boolean;
+  repeat: Repeat | null;
+  /** Minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
+  reminder: number | null;
+  location: string;
+  link: string;
+  notes: string;
+  guests: string[];
+}
+
+export type EventDraft = Omit<CalendarEvent, 'id'>;
+
+/** What the person did to one occurrence: finished a task, or removed it from its series. */
+export type Mark = 'done' | 'skipped';
+
+export interface OccurrenceMark {
+  eventId: string;
+  /** The occurrence's number in its series, from 0. It survives a change of the event's time. */
+  index: number;
+  mark: Mark;
+}
+
+export interface Settings {
+  weekStart: WeekStart;
+  /** Whether Android's screen for exact alarms was opened. It opens once, whatever the answer. */
+  exactAlarmsAsked: boolean;
+}
+
+/** Everything the app shows. A personal calendar fits in memory. */
+export interface Agenda {
+  calendars: Calendar[];
+  events: CalendarEvent[];
+  marks: OccurrenceMark[];
+  settings: Settings;
+}

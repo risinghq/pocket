@@ -1,0 +1,158 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type PressableProps,
+  type ScrollViewInstance,
+} from 'react-native';
+import { haptic } from '../theme/haptics';
+import { radii, space } from '../theme/layout';
+import { useTheme } from '../theme/ThemeProvider';
+import type { IconName } from './Field';
+import { PressableScale } from './PressableScale';
+import { Text } from './Text';
+
+/** `accent` washes a selected chip in the accent; `solid` fills it with the text color. */
+export type ChipTone = 'accent' | 'solid';
+
+/** The surface a chip rests on, which decides its own fill. */
+export type ChipGround = 'page' | 'card';
+
+export type ChipProps = Omit<PressableProps, 'style' | 'children'> & {
+  label: string;
+  selected?: boolean;
+  tone?: ChipTone;
+  on?: ChipGround;
+  /** The color of a dot before the label. */
+  dot?: string;
+  trailingIcon?: IconName;
+};
+
+export function Chip({
+  label,
+  selected = false,
+  tone = 'accent',
+  on = 'page',
+  dot,
+  trailingIcon,
+  ...props
+}: ChipProps) {
+  const { colors } = useTheme();
+
+  const rest = { fill: on === 'page' ? colors.card : colors.surface, ink: colors.text };
+  const chosen = {
+    accent: { fill: colors.accentMuted, ink: colors.onAccentMuted },
+    solid: { fill: colors.text, ink: colors.card },
+  }[tone];
+  const { fill, ink } = selected ? chosen : rest;
+
+  return (
+    <PressableScale
+      accessibilityLabel={label}
+      {...props}
+      style={[styles.chip, { backgroundColor: fill }]}>
+      {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
+      <Text variant="subheadline" weight="medium" style={{ color: ink }}>
+        {label}
+      </Text>
+      {trailingIcon ? <Ionicons name={trailingIcon} size={16} color={ink} /> : null}
+    </PressableScale>
+  );
+}
+
+export type ChipOption<T extends string> = { value: T; label: string; dot?: string };
+
+export type ChipRowProps<T extends string> = {
+  options: readonly ChipOption<T>[];
+  value: T | null;
+  onChange: (value: T) => void;
+  /** What a screen reader announces for the whole row. */
+  label: string;
+  tone?: ChipTone;
+  on?: ChipGround;
+  /** The padding of the container the row bleeds through, so chips scroll to its edges. */
+  bleed?: number;
+  /** A control that scrolls ahead of the options. */
+  leading?: ReactNode;
+};
+
+/** One choice from a row of chips that scrolls sideways and keeps the choice in view. */
+export function ChipRow<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  tone,
+  on,
+  bleed = 0,
+  leading,
+}: ChipRowProps<T>) {
+  const scroller = useRef<ScrollViewInstance>(null);
+  const offsets = useRef(new Map<T, number>());
+
+  const reveal = useCallback((chosen: T | null, animated: boolean) => {
+    const x = chosen === null ? undefined : offsets.current.get(chosen);
+    if (x !== undefined) scroller.current?.scrollTo({ x: Math.max(0, x - PEEK), animated });
+  }, []);
+
+  useEffect(() => reveal(value, true), [reveal, value]);
+
+  return (
+    <ScrollView
+      ref={scroller}
+      horizontal
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      style={{ marginHorizontal: -bleed }}
+      contentContainerStyle={[styles.row, { paddingHorizontal: bleed }]}>
+      {leading}
+      {options.map((option) => {
+        const selected = option.value === value;
+
+        return (
+          <View
+            key={option.value}
+            onLayout={(event) => {
+              offsets.current.set(option.value, event.nativeEvent.layout.x);
+              if (selected) reveal(option.value, false);
+            }}>
+            <Chip
+              accessibilityRole="radio"
+              aria-checked={selected}
+              label={option.label}
+              dot={option.dot}
+              tone={tone}
+              on={on}
+              selected={selected}
+              onPress={() => {
+                if (selected) return;
+                haptic('selection');
+                onChange(option.value);
+              }}
+            />
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+// How much of the row stays visible before the selected chip.
+const PEEK = 120;
+
+const styles = StyleSheet.create({
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 40,
+    paddingHorizontal: space.lg,
+    borderRadius: radii.full,
+  },
+  dot: { width: 9, height: 9, borderRadius: radii.full },
+  row: { gap: space.sm },
+});

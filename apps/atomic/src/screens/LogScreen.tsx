@@ -9,8 +9,8 @@ import {
   Sheet,
   space,
   Text,
-  textStyle,
   TransactionRow,
+  useSheet,
   useTheme,
   useToast,
 } from '@rising/ui';
@@ -21,7 +21,6 @@ import { ScreenTitle, screenPadding } from '../components/Screen';
 import { categoryOf, useData } from '../data/DataProvider';
 import { dayTitle, groupByDay, timeLabel, type Day } from '../format';
 import { search } from '../search';
-import { useSheet } from '../useSheet';
 import { useNow } from '../useNow';
 
 /** Every transaction, newest first, under one header per day, narrowed by a search. */
@@ -32,7 +31,7 @@ export function LogScreen({
   onAdd: () => void;
   onEdit: (transaction: Transaction) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, textStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const { transactions, categories, settings, write } = useData();
   const toast = useToast();

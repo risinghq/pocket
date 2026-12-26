@@ -1,11 +1,25 @@
 # UI
 
-`@rising/ui` holds the theme and components every app shares. The look is quiet
-and rounded: white or pure-black screens, soft grey surfaces, one dark accent
-for the primary action, green for income, and Inter throughout. The palette,
-sizes and motion follow the design of the
+`@rising/ui` holds the theme and components every app shares. An app picks a
+look, and every component takes its colors and typeface from it. Sizes, spacing
+and motion are the same in every look.
+
+## Looks
+
+A `Look` is a light and a dark palette plus a typeface.
+
+| Look        | Import            | Fonts            | Design                                                                                                   |
+| ----------- | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `quietLook` | `@rising/ui`      | `fontAssets`     | The default. White or pure-black screens, grey surfaces, one dark accent, Inter. atomic and foco use it. |
+| `softLook`  | `@rising/ui/soft` | `softFontAssets` | White cards on a blue-grey page, a blue accent, black floating controls, Google Sans. agenda uses it.    |
+
+The quiet palette, the sizes and the motion follow the design of the
 [Dime](https://github.com/rafsoh/dimeApp) iOS app. Dime is GPL-3.0, so this
 package reuses only its design values and none of its code or assets.
+
+A look with fonts of its own has its own import path, so an app bundles only the
+fonts it draws. To add one, write `src/looks/<name>.ts`, give it a path in the
+package's `exports`, and show it in the catalog.
 
 ## Using it
 
@@ -24,8 +38,9 @@ export default function RootLayout() {
 ```
 
 `ThemeProvider` follows the system light or dark setting. Pass `scheme="light"`
-or `scheme="dark"` to force one. `useTheme()` returns the scheme, its `colors`,
-`space` and `radii`.
+or `scheme="dark"` to force one, and `look={softLook}` for a look other than the
+quiet one. `useTheme()` returns the scheme, its `colors`, `textStyle()`, `space`
+and `radii`.
 
 ## Styling
 
@@ -35,25 +50,27 @@ plain style objects.
 
 ## Tokens
 
-| Token         | Source                                                    | Use                                                                                       |
-| ------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `colors`      | [`colors.ts`](../packages/ui/src/theme/colors.ts)         | Semantic colors per scheme. Components never use a hex value.                             |
-| `textStyle()` | [`typography.ts`](../packages/ui/src/theme/typography.ts) | Size, line height, Inter weight and tracking for a text variant.                          |
-| `space`       | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Padding and gaps on a 4-point grid.                                                       |
-| `radii`       | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Corner radii, from 6 for chips to `full` for pills.                                       |
-| `springs`     | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | `snappy` for presses, `smooth` for things moving into place, `gentle` for large surfaces. |
-| `durations`   | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | 150, 200 and 300 ms for timed fades.                                                      |
-| `haptic()`    | [`haptics.ts`](../packages/ui/src/theme/haptics.ts)       | Feedback on a press, a selection or a result.                                             |
+| Token          | Source                                                    | Use                                                                                       |
+| -------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `colors`       | [`colors.ts`](../packages/ui/src/theme/colors.ts)         | Semantic colors per scheme. Components never use a hex value.                             |
+| `toneColors()` | [`tones.ts`](../packages/ui/src/theme/tones.ts)           | A wash, an ink and a dot for a color a person picks, legible in both schemes.             |
+| `textStyle()`  | [`typography.ts`](../packages/ui/src/theme/typography.ts) | From `useTheme()`: size, line height, font and tracking for a text variant.               |
+| `space`        | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Padding and gaps on a 4-point grid.                                                       |
+| `radii`        | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Corner radii, from 6 for chips to `full` for pills.                                       |
+| `springs`      | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | `snappy` for presses, `smooth` for things moving into place, `gentle` for large surfaces. |
+| `durations`    | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | 150, 200 and 300 ms for timed fades.                                                      |
+| `haptic()`     | [`haptics.ts`](../packages/ui/src/theme/haptics.ts)       | Feedback on a press, a selection or a result.                                             |
 
 ### Type
 
-Every platform draws Inter, one family per weight, so a screen looks the same on
-iOS and Android. The text variants follow the iOS Dynamic Type sizes, plus three
-for money: `hero` (65) for the month's total, `display` (56) for the amount
-being typed and `amount` (34) for a total inside a card. Each variant carries
-Inter's [dynamic tracking](https://rsms.me/inter/dynmetrics/) for its size:
-neutral at caption size, tighter as the text grows. Apply `tabularNumbers` to
-any amount so its digits keep the same width.
+Every platform draws the look's own typeface, one family per weight, so a screen
+looks the same on iOS and Android. The text variants follow the iOS Dynamic Type
+sizes, plus three for money: `hero` (65) for the month's total, `display` (56)
+for the amount being typed and `amount` (34) for a total inside a card. A
+typeface also sets the tracking for a size. Inter carries its
+[dynamic tracking](https://rsms.me/inter/dynmetrics/): neutral at caption size,
+tighter as the text grows. Apply `tabularNumbers` to any amount so its digits
+keep the same width.
 
 ### Haptics
 
@@ -84,6 +101,10 @@ track), and `raised` for a control lifted off a surface (the selected segment).
 `track` is the empty part of a toggle or progress bar. `tints` holds the
 category colors an `IconTile` sits on; they are the same in both schemes.
 
+In the soft look `surface` has the page's color, because its controls rest on
+cards. `accentMuted` washes a selected chip or tile. `inverse` fills a control
+that floats over content, such as the floating `SegmentedControl`.
+
 ## Components
 
 | Component                     | Use                                                                                                                                                                |
@@ -95,7 +116,7 @@ category colors an `IconTile` sits on; they are the same in both schemes.
 | `Amount`, `amountParts()`     | Money in the app's currency. At `amount` size and above, the sign and symbol shrink and turn grey beside the number.                                               |
 | `ListSection`, `ListRow`      | A titled grey card of 48-point rows with hairlines between them. A row with `onPress` shows a chevron.                                                             |
 | `TransactionRow`, `DayHeader` | One transaction with its category tile and amount; income shows green with a `+`. A day header shows the day and its total.                                        |
-| `SegmentedControl`            | Two to four choices on a grey track; the selected pill slides on a spring.                                                                                         |
+| `SegmentedControl`            | Two to four choices on a grey track; the selected pill slides on a spring. `variant="floating"` is a dark capsule over a screen's content, as its navigation.      |
 | `Toggle`                      | An on/off switch, green when on.                                                                                                                                   |
 | `NumberPad`, `applyKey()`     | The amount keypad. `applyKey(text, key)` applies one key to the typed text and enforces two decimals and nine whole digits.                                        |
 | `ProgressBar`                 | A budget bar. The fill springs to its new value.                                                                                                                   |
@@ -108,10 +129,26 @@ category colors an `IconTile` sits on; they are the same in both schemes.
 | `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                               |
 | `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data. |
 | `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim closes it; it stays mounted until it has slid away.                                                           |
+| `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                               |
+| `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                          |
+| `FieldRow`                    | One field of a form. Its choices open under it when `expanded`, so a form needs no second sheet.                                                                   |
+| `FieldInput`                  | A form row the person types into, named by its placeholder.                                                                                                        |
+| `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                        |
+| `Wheel`                       | A short column of values that snaps to the one in the middle, for hours and minutes.                                                                               |
+| `Chip`, `ChipRow`             | A pill that acts or holds a choice. A `ChipRow` is one choice from many: it scrolls sideways and keeps the choice in view.                                         |
+| `Badge`                       | A short word on a wash of its tone. `small` fits a cell of a grid.                                                                                                 |
+| `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                           |
+| `PersonChip`                  | One person in a field that lists people, with an optional remove button.                                                                                           |
+| `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                      |
 | `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                   |
 
 `TransactionRow` takes `onLongPress` for the row's actions, such as delete. Rows
 have no swipe actions, so the package needs no gesture library.
+
+`useSheet()` holds a sheet's open state and the record it shows. The record
+outlives the closing slide, and `session` changes on every `show`, so a form
+keyed on it starts fresh. `useMinute(clock)` returns the time, refreshed at each
+turn of the minute while the app is in the foreground.
 
 `withAlpha(color, alpha)` turns a `#RRGGBB` color into `rgba()`. The category
 washes and the chart tracks use it.

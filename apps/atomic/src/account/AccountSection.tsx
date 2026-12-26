@@ -1,6 +1,5 @@
-import { ListRow, ListSection, Sheet, useToast } from '@rising/ui';
+import { ListRow, ListSection, Sheet, useSheet, useToast } from '@rising/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSheet } from '../useSheet';
 import type { Provider } from './api';
 import { useAccount, type SyncStatus } from './AccountProvider';
 import { EmailSignIn } from './EmailSignIn';
