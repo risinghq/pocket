@@ -85,17 +85,21 @@ image, a system image stripped of the apps that tests do not need) and returns
 once it has booted. Stop it with `android emulator stop pocket-e2e`.
 `bun run check` does not run these flows.
 
-The `e2e` of foco and agenda runs the app's own `scripts/e2e.sh`
-([foco](../apps/foco/scripts/e2e.sh), [agenda](../apps/agenda/scripts/e2e.sh)).
-It grants exact alarms with `appops` before the flows, since Android 14 denies
+`e2e` runs [`scripts/e2e.sh`](../scripts/e2e.sh), which installs the APK and
+tries the flows up to three times. foco and agenda have their own
+([foco](../apps/foco/scripts/e2e.sh), [agenda](../apps/agenda/scripts/e2e.sh)):
+it grants exact alarms with `appops` before the flows, since Android 14 denies
 them to a new install, and fails unless `dumpsys alarm` lists the app
-afterwards. With more than one device attached, set `ANDROID_SERIAL` to the one
-these two should use.
+afterwards.
+
+The scripts use the one running emulator and ignore attached phones, because
+they clear app data and move the clock. To run on a phone, or with two emulators
+started, set `ANDROID_SERIAL` to its serial from `adb devices`.
 
 In CI, [`e2e.yml`](../.github/workflows/e2e.yml) runs the same three scripts for
 each app on every change under `apps/atomic`, `apps/foco`, `apps/agenda`,
-`packages` or the emulator script. A failed run uploads Maestro's screenshots
-and logs as the `maestro-<app>` artifact.
+`packages` or `scripts`. A failed run uploads Maestro's screenshots and logs as
+the `maestro-<app>` artifact.
 
 ## Lint and format
 

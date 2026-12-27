@@ -2,6 +2,7 @@ appId: com.risinghq.foco
 name: Start a timeboxed task and see the next chime
 ---
 - launchApp:
+    clearState: true
     permissions:
       notifications: allow
 

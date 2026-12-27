@@ -4,16 +4,16 @@
 set -eu
 
 app=com.risinghq.foco
-adb="$ANDROID_HOME/platform-tools/adb"
+. ../../scripts/target.sh
 
 "$adb" install -r android/app/build/outputs/apk/release/app-release.apk
 
 # Android 14 denies exact alarms to a new install and the app would open the
 # settings screen to ask, which a flow cannot answer.
-"$adb" shell pm clear "$app"
 "$adb" shell appops set "$app" SCHEDULE_EXACT_ALARM allow
 
-maestro ${ANDROID_SERIAL:+--device "$ANDROID_SERIAL"} test .maestro
+# The flow clears the app's data when it starts, so each try begins the same.
+../../scripts/flow.sh .maestro
 
 alarms=$("$adb" shell dumpsys alarm | grep -c "$app" || true)
 echo "$alarms alarm lines for $app"

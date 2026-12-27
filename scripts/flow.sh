@@ -7,11 +7,13 @@
 #   ./scripts/flow.sh -e SCHEME=dark apps/foco/.maestro/screenshots/capture.yaml
 #
 # Maestro does not read ANDROID_SERIAL and would pick any attached phone, so the
-# script passes it on.
+# script names the device.
 set -u
 
+. "$(dirname "$0")/target.sh"
+
 for try in 1 2 3; do
-  maestro ${ANDROID_SERIAL:+--device "$ANDROID_SERIAL"} test "$@" && exit 0
+  maestro --device "$ANDROID_SERIAL" test "$@" && exit 0
   echo "flow.sh: try $try failed" >&2
 done
 exit 1
