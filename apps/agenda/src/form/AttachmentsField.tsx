@@ -3,6 +3,7 @@ import { PressableScale, RoundButton, space, Text, useTheme } from '@rising/ui';
 import { Alert, StyleSheet, View } from 'react-native';
 import type { Attachment } from '../calendar/model';
 import { openAttachment, pickAttachments } from '../files/attachments';
+import { FieldAction } from './FieldAction';
 
 export type AttachmentsFieldProps = {
   attachments: readonly Attachment[];
@@ -12,8 +13,6 @@ export type AttachmentsFieldProps = {
 
 /** The files of an event. */
 export function AttachmentsField({ attachments, onChange }: AttachmentsFieldProps) {
-  const { colors } = useTheme();
-
   async function add() {
     try {
       const picked = await pickAttachments();
@@ -33,16 +32,7 @@ export function AttachmentsField({ attachments, onChange }: AttachmentsFieldProp
         />
       ))}
 
-      <PressableScale
-        accessibilityLabel="Adjuntar archivo"
-        onPress={() => void add()}
-        scaleTo={0.98}
-        style={styles.row}>
-        <Ionicons name="attach" size={iconSize} color={colors.icon} />
-        <Text variant="callout" weight="medium" color="textMuted">
-          Adjuntar archivo
-        </Text>
-      </PressableScale>
+      <FieldAction icon="attach" label="Adjuntar archivo" onPress={() => void add()} />
     </View>
   );
 }
@@ -67,7 +57,7 @@ function AttachmentRow({ attachment, onRemove }: { attachment: Attachment; onRem
         onPress={open}
         scaleTo={0.98}
         style={styles.file}>
-        <Ionicons name="document-outline" size={iconSize} color={colors.icon} />
+        <Ionicons name="document-outline" size={22} color={colors.icon} />
         <Text
           variant="callout"
           weight="medium"
@@ -87,9 +77,6 @@ function AttachmentRow({ attachment, onRemove }: { attachment: Attachment; onRem
     </View>
   );
 }
-
-// The size of the icons of the kit's own field rows.
-const iconSize = 22;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 56 },

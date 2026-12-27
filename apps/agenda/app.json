@@ -34,7 +34,8 @@
         {
           "calendarPermission": "agenda muestra los eventos de tus otros calendarios junto a los tuyos. No los cambia."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

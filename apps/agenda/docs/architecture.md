@@ -27,11 +27,12 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
 | [`src/calendar/series.ts`](../src/calendar/series.ts)           | How far an edit of one occurrence reaches, and what it does to its series.           |
 | [`src/calendar/zones.ts`](../src/calendar/zones.ts)             | What the clock of a time zone reads at a moment, and back.                           |
+| [`src/calendar/invitation.ts`](../src/calendar/invitation.ts)   | Writes an event as an iCalendar file.                                                |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
-| [`src/files/`](../src/files)                                    | Keeps, opens and deletes the files attached to events.                               |
+| [`src/files/`](../src/files)                                    | Keeps, opens and deletes the files attached to events, and shares an invitation.     |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
@@ -106,6 +107,23 @@ that touches them.
 A file is copied when it is picked, before the event is saved, and the days
 split from a series list the same file. So nothing deletes a file along with an
 event. Each start of the app deletes the folders no event lists.
+
+## Invitations
+
+An invitation is the saved event as an iCalendar file (`.ics`), handed to the
+system's share sheet. agenda has no accounts and no server, so it learns nothing
+of who opens it, and the file leaves out the guests, who have no address, and
+the attachments.
+
+[`invitation.ts`](../src/calendar/invitation.ts) writes the whole series as a
+rule, with the skipped days left out. A day that was changed on its own is
+another event, so it is sent on its own. Two rules keep the other calendar on
+the same days as agenda:
+
+- A repeating event gives its times on the clock of its zone, and describes five
+  years of that clock's changes for an app that does not know the zone by name.
+- A date some months do not have, such as the 31st, asks for the last of the
+  dates the month has. iCalendar would skip the month.
 
 ## Reminders
 
