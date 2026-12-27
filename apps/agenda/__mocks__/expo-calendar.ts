@@ -9,6 +9,7 @@ type Native = jest.Mock<(...args: any[]) => Promise<any>>;
 const unasked = { granted: false, canAskAgain: true };
 
 export const EntityTypes = { EVENT: 'event' };
+export const Availability = { FREE: 'free' };
 export const EventStatus = { CANCELED: 'canceled' };
 
 export const getCalendarPermissions: Native = jest.fn(async () => unasked);

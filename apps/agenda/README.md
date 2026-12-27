@@ -52,6 +52,8 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 - **Search.** Find an event by its title, place or guest.
 - **Guests and links.** Keep who is coming, and open a video call from its
   event. Guests are names for you; agenda sends no invitations.
+- **Files.** Attach documents and pictures to an event, and open them from it.
+- **Busy or free.** An event that leaves you free is drawn as an outline.
 - **Local only.** What you add lives in SQLite on the device.
 
 ## Documentation

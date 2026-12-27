@@ -21,6 +21,7 @@ import { defaultCalendar, type EventKind } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
 import { useAgenda } from '../data/AgendaProvider';
+import { AttachmentsField } from './AttachmentsField';
 import { DeleteButton } from './DeleteButton';
 import { fieldsOf, newFields, settle, type Fields } from './fields';
 import { GuestsCard, withGuest } from './GuestsCard';
@@ -191,6 +192,25 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
           value={fields.notes}
           onChangeText={(notes) => setFields({ ...fields, notes })}
         />
+        <AttachmentsField
+          attachments={fields.attachments}
+          onChange={(change) =>
+            setFields((current) => ({ ...current, attachments: change(current.attachments) }))
+          }
+        />
+        {kind === 'event' ? (
+          <FieldRow
+            icon="briefcase-outline"
+            title="Mostrar como ocupado"
+            trailing={
+              <Toggle
+                label="Mostrar como ocupado"
+                value={fields.busy}
+                onChange={(busy) => setFields({ ...fields, busy })}
+              />
+            }
+          />
+        ) : null}
       </FieldGroup>
 
       {editing ? (

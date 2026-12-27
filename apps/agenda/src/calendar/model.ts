@@ -28,6 +28,14 @@ export interface Repeat {
   count: number | null;
 }
 
+/** A file agenda keeps a copy of. Dates split from one series share it. */
+export interface Attachment {
+  id: string;
+  name: string;
+  /** Its MIME type, when the phone knows it. */
+  type: string | null;
+}
+
 export interface CalendarEvent {
   id: string;
   kind: EventKind;
@@ -46,6 +54,9 @@ export interface CalendarEvent {
   link: string;
   notes: string;
   guests: string[];
+  attachments: Attachment[];
+  /** Whether it takes up the person's time. Only an event can leave them free. */
+  busy: boolean;
   /** Its id in the phone's own calendars. agenda shows such an event and never changes it. */
   phoneId?: string;
 }

@@ -22,6 +22,8 @@ const meeting: EventDraft = {
   link: 'https://meet.example/abc',
   notes: 'Llevar el informe',
   guests: ['Ana Ruiz', 'Luis Paz'],
+  attachments: [{ id: 'a', name: 'Informe.pdf', type: 'application/pdf' }],
+  busy: false,
 };
 
 describe('events', () => {

@@ -23,6 +23,8 @@ function eventOf(change: Partial<CalendarEvent>): CalendarEvent {
     link: '',
     notes: '',
     guests: [],
+    attachments: [],
+    busy: true,
     ...change,
   };
 }

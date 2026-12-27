@@ -70,6 +70,10 @@ export const migrations: readonly string[] = [
     ('health', 'Salud', 'red', 3);
   `,
   `ALTER TABLE events ADD COLUMN zone TEXT;`,
+  `
+  ALTER TABLE events ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE events ADD COLUMN busy INTEGER NOT NULL DEFAULT 1;
+  `,
 ];
 
 interface CalendarRow {
@@ -97,6 +101,8 @@ interface EventRow {
   link: string;
   notes: string;
   guests: string;
+  attachments: string;
+  busy: number;
 }
 
 function eventOf(row: EventRow): CalendarEvent {
@@ -121,6 +127,8 @@ function eventOf(row: EventRow): CalendarEvent {
     link: row.link,
     notes: row.notes,
     guests: JSON.parse(row.guests),
+    attachments: JSON.parse(row.attachments),
+    busy: row.busy === 1,
   };
 }
 
@@ -141,6 +149,8 @@ function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, Sql
     link: event.link,
     notes: event.notes,
     guests: JSON.stringify(event.guests),
+    attachments: JSON.stringify(event.attachments),
+    busy: event.busy ? 1 : 0,
   };
 }
 

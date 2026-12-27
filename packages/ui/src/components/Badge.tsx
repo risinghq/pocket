@@ -11,16 +11,28 @@ export type BadgeProps = {
   size?: 'regular' | 'small';
   /** Strikes the label through, for something finished. */
   done?: boolean;
+  /** Draws a line around the label instead of the wash, for something lighter. */
+  outlined?: boolean;
 };
 
 /** A short word on a wash of its color. */
-export function Badge({ label, tone, size = 'regular', done = false }: BadgeProps) {
+export function Badge({
+  label,
+  tone,
+  size = 'regular',
+  done = false,
+  outlined = false,
+}: BadgeProps) {
   const { scheme } = useTheme();
   const { wash, ink } = toneColors(tone, scheme);
   const small = size === 'small';
 
   return (
-    <View style={[small ? styles.small : styles.regular, { backgroundColor: wash }]}>
+    <View
+      style={[
+        small ? styles.small : styles.regular,
+        { borderColor: wash, backgroundColor: outlined ? 'transparent' : wash },
+      ]}>
       <Text
         variant={small ? 'caption2' : 'subheadline'}
         weight="semibold"
@@ -34,13 +46,22 @@ export function Badge({ label, tone, size = 'regular', done = false }: BadgeProp
   );
 }
 
+// Every badge has the line, in the color of its wash, so both looks measure the same.
+const outline = 1.5;
+
 const styles = StyleSheet.create({
   regular: {
     alignSelf: 'flex-start',
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
+    paddingHorizontal: space.md - outline,
+    paddingVertical: space.xs - outline,
+    borderWidth: outline,
     borderRadius: radii.full,
   },
-  small: { paddingHorizontal: space.xs, paddingVertical: 2, borderRadius: radii.xs },
+  small: {
+    paddingHorizontal: space.xs - outline,
+    paddingVertical: 2 - outline,
+    borderWidth: outline,
+    borderRadius: radii.xs,
+  },
   done: { textDecorationLine: 'line-through', opacity: 0.6 },
 });

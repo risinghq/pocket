@@ -80,6 +80,7 @@ function SoftPage() {
           {toneNames.map((tone) => (
             <Badge key={tone} label={toneLabels[tone]} tone={tone} />
           ))}
+          <Badge label="Con borde" tone="blue" outlined />
         </View>
       </Card>
 

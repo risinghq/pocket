@@ -119,8 +119,13 @@ export function whenLabel({ event, start, end }: Occurrence): string {
 
 /** What a screen reader says for an occurrence in a day or a week. */
 export function spokenLabel(occurrence: Occurrence): string {
-  const label = `${occurrence.event.title}, ${whenLabel(occurrence)}`;
-  return occurrence.done ? `${label}, hecha` : label;
+  const { event, done } = occurrence;
+  const parts = [event.title, whenLabel(occurrence)];
+
+  if (done) parts.push('hecha');
+  if (!event.busy) parts.push('libre');
+
+  return parts.join(', ');
 }
 
 /** The last day of an all-day span, whose `end` is the midnight after it. */
