@@ -25,7 +25,7 @@ function marksOf({ marks }: Pick<Agenda, 'marks'>): Marks {
 }
 
 /** An occurrence keeps the time of the first one on the clock of the event's zone. */
-function startOf({ start, repeat, zone }: CalendarEvent, index: number): number {
+export function startOf({ start, repeat, zone }: CalendarEvent, index: number): number {
   if (!repeat || index === 0) return start;
 
   const { day, minutes } = wallTimeAt(zone, start);

@@ -114,6 +114,41 @@ export function momentAt(zone: Zone | null, { day, minutes }: WallTime): number 
   return readsAfter && !readsBefore ? after : before;
 }
 
+/** A moment a zone moves its clock, and how far ahead of UTC it is before and after. */
+export interface ClockChange {
+  at: number;
+  before: number;
+  after: number;
+}
+
+/** How far a zone's clock is ahead of UTC at `from`, and its changes until `to`, in order. */
+export function clockOf(zone: Zone, from: number, to: number) {
+  const changes: ClockChange[] = [];
+
+  for (let at = from; at < to; at += week) {
+    const before = offsetAt(zone, at);
+    const after = offsetAt(zone, at + week);
+    if (before !== after) changes.push({ at: changeWithin(zone, at), before, after });
+  }
+
+  return { offset: offsetAt(zone, from), changes };
+}
+
+/** The minute a zone changes its clock in the week from `from`. */
+function changeWithin(zone: Zone, from: number): number {
+  const before = offsetAt(zone, from);
+  let [last, next] = [Math.floor(from / minute), Math.ceil((from + week) / minute)];
+
+  while (next - last > 1) {
+    const middle = Math.floor((last + next) / 2);
+
+    if (offsetAt(zone, middle * minute) === before) last = middle;
+    else next = middle;
+  }
+
+  return next * minute;
+}
+
 /** The zone the phone is in now. */
 export function phoneZone(): Zone {
   return new Intl.DateTimeFormat().resolvedOptions().timeZone;

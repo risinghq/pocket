@@ -17,6 +17,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, Linking, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayOf } from '../calendar/dates';
+import { webAddress } from '../calendar/invitation';
 import { defaultCalendar, type EventKind } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
@@ -25,6 +26,7 @@ import { AttachmentsField } from './AttachmentsField';
 import { DeleteButton } from './DeleteButton';
 import { fieldsOf, newFields, settle, type Fields } from './fields';
 import { GuestsCard, withGuest } from './GuestsCard';
+import { InvitationAction } from './InvitationAction';
 import { ReminderField } from './ReminderField';
 import { ScopeSheet } from './ScopeSheet';
 import { WhenCard } from './WhenCard';
@@ -167,6 +169,9 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
               saved={initial.link}
               onChange={(link) => setFields({ ...fields, link })}
             />
+            {editing?.event.kind === 'event' ? (
+              <InvitationAction event={editing.event} changed={!unchanged} />
+            ) : null}
           </FieldGroup>
         </>
       ) : null}
@@ -300,10 +305,6 @@ function DoneField({ occurrence }: { occurrence: Occurrence }) {
       />
     </FieldGroup>
   );
-}
-
-function webAddress(link: string): string {
-  return /^https?:\/\//i.test(link) ? link : `https://${link}`;
 }
 
 type LinkFieldProps = {

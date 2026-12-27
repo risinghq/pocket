@@ -15,7 +15,7 @@ export function withGuest(guests: readonly string[], typed: string | null): stri
   return name && !guests.includes(name) ? [...guests, name] : [...guests];
 }
 
-/** Who else comes. The names are notes for the person; nobody is written to. */
+/** Who else comes. The names are notes for the person: an invitation does not carry them. */
 export function GuestsCard({ guests, onChange, typing, onType }: GuestsCardProps) {
   return (
     <Card style={styles.card}>
