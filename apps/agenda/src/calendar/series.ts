@@ -9,7 +9,7 @@ import {
   monthOf,
   type Day,
 } from './dates';
-import type { CalendarEvent, EventDraft } from './model';
+import type { CalendarEvent, EventDraft, Repeat } from './model';
 import type { Occurrence } from './occurrences';
 
 /**
@@ -27,6 +27,43 @@ function firstDay(event: CalendarEvent, { index, start }: Occurrence, day: Day):
 
   const months = index * repeat.interval * (repeat.every === 'year' ? 12 : 1);
   return dayInMonth(day, addMonths(monthOf(day), -months));
+}
+
+/** How much of a series a change reaches from the occurrence it is made on. */
+export type Scope = 'one' | 'following' | 'all';
+
+function hasRhythmOf(a: Repeat | null, b: Repeat | null): boolean {
+  return a?.every === b?.every && a?.interval === b?.interval;
+}
+
+/**
+ * The scopes a person can choose for a change, or for a deletion without a
+ * `draft`. A new repeat cannot belong to a single day, and a birthday is one
+ * date whatever the year.
+ */
+export function scopesOf({ event, index }: Occurrence, draft?: EventDraft): Scope[] {
+  if (!event.repeat || event.kind === 'birthday') return ['all'];
+
+  const sameRepeat =
+    !draft ||
+    (hasRhythmOf(draft.repeat, event.repeat) && draft.repeat?.count === event.repeat.count);
+  const scopes: Scope[] = sameRepeat ? ['one'] : [];
+  if (index > 0) scopes.push('following');
+
+  return [...scopes, 'all'];
+}
+
+/**
+ * The series that starts at occurrence `index` once the ones before it are
+ * apart. A count covers the whole series, so in the same rhythm those before it
+ * are taken off.
+ */
+export function followingDraft(draft: EventDraft, { event, index }: Occurrence): EventDraft {
+  const { repeat } = draft;
+  if (!repeat?.count || !hasRhythmOf(repeat, event.repeat)) return draft;
+
+  const count = repeat.count - index;
+  return { ...draft, repeat: count > 1 ? { ...repeat, count } : null };
 }
 
 /**

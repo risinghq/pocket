@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   ChipRow,
+  ChoiceSheet,
   FieldGroup,
   FieldInput,
   FieldRow,
@@ -56,6 +57,7 @@ function SoftPage() {
   const [month, setMonth] = useState('Ago');
   const [span, setSpan] = useState<'day' | 'week' | 'month'>('month');
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   return (
     <View style={[styles.page, { backgroundColor: colors.background }]}>
@@ -99,6 +101,18 @@ function SoftPage() {
       </View>
 
       <Button label="Abrir formulario" onPress={() => setOpen(true)} />
+      <Button label="Hacer una pregunta" variant="secondary" onPress={() => setAsking(true)} />
+      <ChoiceSheet
+        visible={asking}
+        onClose={() => setAsking(false)}
+        title="¿Qué quieres cambiar?"
+        options={[
+          { value: 'one', label: 'Solo este día' },
+          { value: 'all', label: 'Toda la serie' },
+        ]}
+        onChoose={() => setAsking(false)}
+        bottomInset={insets.bottom}
+      />
       <PageSheet
         visible={open}
         onClose={() => setOpen(false)}

@@ -240,6 +240,63 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     await db.runAsync('DELETE FROM events WHERE id = ?', [id]);
   }
 
+  /** Ends a series before occurrence `index`, which is not the first. A single one left does not repeat. */
+  async function cutSeries(id: string, index: number): Promise<void> {
+    await db.runAsync('DELETE FROM occurrence_marks WHERE event_id = ? AND occurrence >= ?', [
+      id,
+      index,
+    ]);
+    await db.runAsync(
+      `UPDATE events SET every = iif(? > 1, every, NULL), every_count = iif(? > 1, ?, NULL)
+       WHERE id = ?`,
+      [index, index, index, id]
+    );
+  }
+
+  async function endSeries(id: string, index: number): Promise<void> {
+    await db.withTransactionAsync(() => cutSeries(id, index));
+  }
+
+  /** Puts `draft` in the place of one occurrence, as an event of its own. */
+  async function detachOccurrence(id: string, index: number, draft: EventDraft): Promise<void> {
+    await db.withTransactionAsync(async () => {
+      const detachedId = await addEvent({ ...draft, repeat: null });
+
+      if (draft.kind === 'task') {
+        await db.runAsync(
+          `INSERT INTO occurrence_marks (event_id, occurrence, mark)
+           SELECT ?, 0, mark FROM occurrence_marks WHERE event_id = ? AND occurrence = ?`,
+          [detachedId, id, index]
+        );
+      }
+      await markOccurrence(id, index, 'skipped');
+    });
+  }
+
+  /**
+   * Ends a series before occurrence `index` and goes on with `draft` from there.
+   * The marks of the days that follow go along when the rhythm stays.
+   */
+  async function splitSeries(id: string, index: number, draft: EventDraft): Promise<void> {
+    const { every, every_interval: interval } = columnsOf(draft);
+
+    await db.withTransactionAsync(async () => {
+      const followingId = await addEvent(draft);
+
+      await db.runAsync(
+        `INSERT INTO occurrence_marks (event_id, occurrence, mark)
+         SELECT ?, occurrence - ?, mark FROM occurrence_marks
+         WHERE event_id = ? AND occurrence >= ? AND (mark = 'skipped' OR ?) AND (
+           occurrence = ? OR EXISTS (
+             SELECT 1 FROM events WHERE id = ? AND every IS ? AND every_interval IS ?
+           )
+         )`,
+        [followingId, index, id, index, draft.kind === 'task' ? 1 : 0, index, id, every, interval]
+      );
+      await cutSeries(id, index);
+    });
+  }
+
   /** Marks one occurrence, or clears its mark with null. */
   async function markOccurrence(eventId: string, index: number, mark: Mark | null): Promise<void> {
     if (mark === null) {
@@ -305,6 +362,9 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     addEvent,
     updateEvent,
     deleteEvent,
+    endSeries,
+    detachOccurrence,
+    splitSeries,
     markOccurrence,
     addCalendar,
     updateCalendar,
