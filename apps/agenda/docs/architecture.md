@@ -24,7 +24,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
-| [`src/calendar/series.ts`](../src/calendar/series.ts)           | Moves a series when one of its occurrences is edited.                                |
+| [`src/calendar/series.ts`](../src/calendar/series.ts)           | How far an edit of one occurrence reaches, and what it does to its series.           |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
@@ -44,10 +44,18 @@ for a day removed from the series. The marks survive a change of time and are
 dropped when the rhythm changes. When the repeat ends, the occurrence the person
 opened is the one that stays.
 
-An edit applies to the whole series. When the person moves one occurrence,
-`onSeries` in [`series.ts`](../src/calendar/series.ts) moves the first start so
-that the occurrence lands on the chosen date. In a series by month, a date the
-first month does not have, such as the 31st, becomes that month's last.
+The person chooses how far a change or a deletion reaches:
+
+- **Only this day.** The occurrence is marked `skipped`, and a changed one
+  becomes an event of its own. It is no longer tied to the series, so deleting
+  the series leaves it. A change of the repeat itself does not offer this.
+- **This day and the following.** The series ends before the occurrence, and a
+  changed one goes on as a new series from there. The marks of the later days go
+  with it when the rhythm stays.
+- **The whole series.** `onSeries` in [`series.ts`](../src/calendar/series.ts)
+  moves the first start so that the occurrence lands on the chosen date. In a
+  series by month, a date the first month does not have, such as the 31st,
+  becomes that month's last.
 
 An event that lasts all day is stored as UTC midnights, so it keeps its dates
 when the phone changes time zone.

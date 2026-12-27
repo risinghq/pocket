@@ -34,3 +34,13 @@ name: Add an event that repeats, find it, and see it in every view
 - tapOn: 'Mostrar Personal'
 - back
 - assertVisible: 'Tu agenda está libre'
+
+- tapOn: 'Calendarios'
+- tapOn: 'Mostrar Personal'
+- back
+- tapOn: 'Caminata, .*'
+- scrollUntilVisible:
+    element: 'Eliminar'
+- tapOn: 'Eliminar'
+- tapOn: 'Solo este día'
+- assertVisible: 'Caminata, .*'

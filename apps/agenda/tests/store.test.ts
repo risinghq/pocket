@@ -75,6 +75,53 @@ describe('events', () => {
     expect((await store.load()).marks).toEqual([]);
   });
 
+  it('leave a detached task done and its day out of the series', async () => {
+    const store = await openOn();
+    const chore: EventDraft = { ...meeting, kind: 'task' };
+    const id = await store.addEvent(chore);
+    await store.markOccurrence(id, 2, 'done');
+
+    await store.detachOccurrence(id, 2, { ...chore, title: 'Comité' });
+
+    const { events, marks } = await store.load();
+    const detached = events.find(({ title }) => title === 'Comité')!;
+    expect(detached.repeat).toBeNull();
+    expect(marks).toHaveLength(2);
+    expect(marks).toContainEqual({ eventId: id, index: 2, mark: 'skipped' });
+    expect(marks).toContainEqual({ eventId: detached.id, index: 0, mark: 'done' });
+  });
+
+  it('take the later marks along when a series is split in the same rhythm', async () => {
+    const store = await openOn();
+    const id = await store.addEvent(meeting);
+    await store.markOccurrence(id, 0, 'skipped');
+    await store.markOccurrence(id, 3, 'skipped');
+
+    await store.splitSeries(id, 2, { ...meeting, title: 'Comité' });
+
+    const { events, marks } = await store.load();
+    const rest = events.find(({ title }) => title === 'Comité')!;
+    expect(events.find((event) => event.id === id)?.repeat?.count).toBe(2);
+    expect(marks).toHaveLength(2);
+    expect(marks).toContainEqual({ eventId: id, index: 0, mark: 'skipped' });
+    expect(marks).toContainEqual({ eventId: rest.id, index: 1, mark: 'skipped' });
+  });
+
+  it('drop the later marks when a series is split into another rhythm', async () => {
+    const store = await openOn();
+    const id = await store.addEvent(meeting);
+    await store.markOccurrence(id, 3, 'skipped');
+
+    await store.splitSeries(id, 1, {
+      ...meeting,
+      repeat: { every: 'day', interval: 1, count: null },
+    });
+
+    const { events, marks } = await store.load();
+    expect(events.find((event) => event.id === id)?.repeat).toBeNull();
+    expect(marks).toEqual([]);
+  });
+
   it('take their marks with them when deleted', async () => {
     const store = await openOn();
     const id = await store.addEvent(meeting);

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { Alert, AppState } from 'react-native';
 import type { Agenda, EventDraft, Mark, Settings } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
-import { onSeries } from '../calendar/series';
+import { followingDraft, onSeries, type Scope } from '../calendar/series';
 import {
   allowNotifications,
   askExactAlarms,
@@ -13,9 +13,10 @@ import type { CalendarDraft, Store } from './store';
 
 /** Each action resolves to whether the change was kept. The person has been told when it was not. */
 export interface AgendaActions {
-  /** Adds the event, or changes the one `edited` belongs to. */
-  saveEvent: (draft: EventDraft, edited?: Occurrence | null) => Promise<boolean>;
-  deleteEvent: (id: string) => Promise<boolean>;
+  addEvent: (draft: EventDraft) => Promise<boolean>;
+  /** Changes the event `edited` belongs to, as far as `scope` reaches from it. */
+  editEvent: (draft: EventDraft, edited: Occurrence, scope: Scope) => Promise<boolean>;
+  deleteEvent: (occurrence: Occurrence, scope: Scope) => Promise<boolean>;
   markOccurrence: (eventId: string, index: number, mark: Mark | null) => Promise<boolean>;
   saveCalendar: (draft: CalendarDraft, id?: string) => Promise<boolean>;
   hideCalendar: (id: string, hidden: boolean) => Promise<boolean>;
@@ -50,21 +51,33 @@ function actionsOn(store: Store, show: (agenda: Agenda) => void): AgendaActions 
     await askExactAlarms();
   }
 
-  function write(draft: EventDraft, edited?: Occurrence | null) {
-    if (!edited) return store.addEvent(draft);
-
+  function writeEdit(draft: EventDraft, edited: Occurrence, scope: Scope): Promise<void> {
     const { event, index } = edited;
+
+    if (scope === 'one') return store.detachOccurrence(event.id, index, draft);
+    if (scope === 'following') {
+      return store.splitSeries(event.id, index, followingDraft(draft, edited));
+    }
     return store.updateEvent(event.id, onSeries(draft, event, edited), index);
   }
 
-  return {
-    async saveEvent(draft, edited) {
-      const kept = await change(write(draft, edited));
-      if (kept && draft.reminder !== null) void askForReminders();
+  function erase({ event, index }: Occurrence, scope: Scope): Promise<void> {
+    if (scope === 'one') return store.markOccurrence(event.id, index, 'skipped');
+    if (scope === 'following') return store.endSeries(event.id, index);
+    return store.deleteEvent(event.id);
+  }
 
-      return kept;
-    },
-    deleteEvent: (id) => change(store.deleteEvent(id)),
+  async function saved(draft: EventDraft, writing: Promise<unknown>): Promise<boolean> {
+    const kept = await change(writing);
+    if (kept && draft.reminder !== null) void askForReminders();
+
+    return kept;
+  }
+
+  return {
+    addEvent: (draft) => saved(draft, store.addEvent(draft)),
+    editEvent: (draft, edited, scope) => saved(draft, writeEdit(draft, edited, scope)),
+    deleteEvent: (occurrence, scope) => change(erase(occurrence, scope)),
     markOccurrence: (eventId, index, mark) => change(store.markOccurrence(eventId, index, mark)),
     saveCalendar: (draft, id) =>
       change(id ? store.updateCalendar(id, draft) : store.addCalendar(draft)),

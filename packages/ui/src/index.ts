@@ -78,6 +78,7 @@ export {
 export { PeriodPicker, type PeriodPickerProps } from './components/PeriodPicker';
 export { BarChart, showsAverage, type BarChartProps, type ChartBar } from './components/BarChart';
 export { Sheet, type SheetProps } from './components/Sheet';
+export { ChoiceSheet, type ChoiceSheetProps } from './components/ChoiceSheet';
 export { PageSheet, type PageSheetProps } from './components/PageSheet';
 export { Card, FieldGroup } from './components/Card';
 export {

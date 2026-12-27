@@ -129,6 +129,7 @@ that floats over content, such as the floating `SegmentedControl`.
 | `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                               |
 | `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data. |
 | `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim closes it; it stays mounted until it has slid away.                                                           |
+| `ChoiceSheet`                 | A sheet that asks one question with a few answers. `destructive` draws the answers as deletions.                                                                   |
 | `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                               |
 | `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                          |
 | `FieldRow`                    | One field of a form. Its choices open under it when `expanded`, so a form needs no second sheet.                                                                   |
