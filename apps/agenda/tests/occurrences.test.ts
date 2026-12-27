@@ -16,6 +16,7 @@ function eventOf(change: Partial<CalendarEvent>): CalendarEvent {
     start: at(1, 5, 15),
     end: at(1, 5, 16),
     allDay: false,
+    zone: null,
     repeat: null,
     reminder: null,
     location: '',

@@ -15,6 +15,7 @@ const meeting: EventDraft = {
   start: new Date(2026, 7, 12, 15).getTime(),
   end: new Date(2026, 7, 12, 16).getTime(),
   allDay: false,
+  zone: 'Europe/Madrid',
   repeat: { every: 'week', interval: 2, count: 5 },
   reminder: 10,
   location: 'Oficina',

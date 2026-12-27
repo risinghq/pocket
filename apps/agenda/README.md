@@ -40,6 +40,8 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 - **Repeats.** Every so many days, weeks, months or years, without end or a
   number of times. Change or delete a single day, that day and the following, or
   the whole series.
+- **Time zones.** Write an event in the time of another city. The form shows it
+  in your time too, and it repeats at the same hour there all year.
 - **Reminders.** A notification from the start of the event up to a day before.
   They arrive with the app closed.
 - **Calendars.** Name and color your own, and hide the ones you do not want to

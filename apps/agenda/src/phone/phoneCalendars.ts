@@ -55,6 +55,7 @@ function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
     calendarId: calendarIdOf(event.calendarId),
     ...(event.allDay ? allDaySpan(start, end) : { start, end }),
     allDay: event.allDay,
+    zone: null,
     repeat: null,
     reminder: null,
     location: event.location ?? '',

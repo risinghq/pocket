@@ -43,6 +43,26 @@ describe('a new event', () => {
     expect(content).toMatchObject({ title: 'Almuerzo' });
   });
 
+  it('can be written in the time of another city', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.type(screen.getByLabelText('Título'), 'Llamada');
+    await user.press(screen.getByRole('button', { name: 'Hora de Lima' }));
+    await user.type(screen.getByLabelText('Ciudad o país'), 'madrid');
+    await user.press(screen.getByRole('button', { name: 'Madrid, España' }));
+
+    expect(screen.getByText('En tu hora: Mié, 26 de ago, 3:00 – 4:00 a. m.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(async () => {
+      const { events } = await store.load();
+      expect(events).toMatchObject([{ start: at(26, 3), end: at(26, 4), zone: 'Europe/Madrid' }]);
+    });
+  });
+
   it('keeps its length when the start moves, and repeats a number of times', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);

@@ -69,6 +69,7 @@ export const migrations: readonly string[] = [
     ('family', 'Familia', 'green', 2),
     ('health', 'Salud', 'red', 3);
   `,
+  `ALTER TABLE events ADD COLUMN zone TEXT;`,
 ];
 
 interface CalendarRow {
@@ -87,6 +88,7 @@ interface EventRow {
   start_at: number;
   end_at: number;
   all_day: number;
+  zone: string | null;
   every: Every | null;
   every_interval: number;
   every_count: number | null;
@@ -108,6 +110,7 @@ function eventOf(row: EventRow): CalendarEvent {
     start: allDay ? fromUtcDay(row.start_at) : row.start_at,
     end: allDay ? fromUtcDay(row.end_at) : row.end_at,
     allDay,
+    zone: row.zone,
     repeat: row.every && {
       every: row.every,
       interval: row.every_interval,
@@ -129,6 +132,7 @@ function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, Sql
     start_at: event.allDay ? toUtcDay(event.start) : event.start,
     end_at: event.allDay ? toUtcDay(event.end) : event.end,
     all_day: event.allDay ? 1 : 0,
+    zone: event.zone,
     every: event.repeat?.every ?? null,
     every_interval: event.repeat?.interval ?? 1,
     every_count: event.repeat?.count ?? null,

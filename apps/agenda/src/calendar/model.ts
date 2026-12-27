@@ -1,5 +1,6 @@
 import type { Every, WeekStart } from '@rising/core';
 import type { Tone } from '@rising/ui';
+import type { Zone } from './zones';
 
 export type { Every, WeekStart };
 
@@ -36,6 +37,8 @@ export interface CalendarEvent {
   /** Exclusive. For an all-day event, the midnight after its last day. */
   end: number;
   allDay: boolean;
+  /** Whose clock its repeats keep. Null for the phone's, which every all-day event has. */
+  zone: Zone | null;
   repeat: Repeat | null;
   /** Minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
   reminder: number | null;

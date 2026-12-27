@@ -15,6 +15,7 @@ export const meeting: EventDraft = {
   start: at(27, 15),
   end: at(27, 16),
   allDay: false,
+  zone: null,
   repeat: null,
   reminder: 30,
   location: '',
