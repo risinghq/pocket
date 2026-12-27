@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { dayLabel, whenLabel } from './calendar/format';
-import type { Agenda } from './calendar/model';
+import type { StoredAgenda } from './calendar/model';
 import { upcomingReminders, type Reminder } from './calendar/occurrences';
 
 // iOS keeps at most 64 pending notifications per app. Android allows 500 alarms.
@@ -60,7 +60,7 @@ async function schedule({ at, occurrence }: Reminder): Promise<void> {
   });
 }
 
-async function replaceAll(agenda: Agenda, now: number): Promise<void> {
+async function replaceAll(agenda: StoredAgenda, now: number): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 
   for (const reminder of upcomingReminders(agenda, now, windowSize)) {
@@ -75,7 +75,7 @@ let last: Promise<void> = Promise.resolve();
  * Replaces every pending reminder with the next window of them. Calls run one
  * after another: two at once would each cancel, then both schedule.
  */
-export function scheduleReminders(agenda: Agenda, now: number): Promise<void> {
+export function scheduleReminders(agenda: StoredAgenda, now: number): Promise<void> {
   last = last.catch(() => {}).then(() => replaceAll(agenda, now));
   return last;
 }
