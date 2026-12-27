@@ -33,6 +33,8 @@ export function newFields(start: number, calendarId: string): Fields {
     link: '',
     notes: '',
     guests: [],
+    attachments: [],
+    busy: true,
   };
 }
 
@@ -135,5 +137,6 @@ export function settle(fields: Fields): EventDraft {
     link: kind === 'event' ? fields.link.trim() : '',
     guests: birthday || task ? [] : fields.guests,
     notes: fields.notes.trim(),
+    busy: kind !== 'event' || fields.busy,
   };
 }

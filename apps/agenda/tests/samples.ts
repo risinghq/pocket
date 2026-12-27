@@ -22,4 +22,6 @@ export const meeting: EventDraft = {
   link: '',
   notes: '',
   guests: ['Sam'],
+  attachments: [],
+  busy: true,
 };

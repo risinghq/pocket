@@ -137,7 +137,7 @@ that floats over content, such as the floating `SegmentedControl`.
 | `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                        |
 | `Wheel`                       | A short column of values that snaps to the one in the middle, for hours and minutes.                                                                               |
 | `Chip`, `ChipRow`             | A pill that acts or holds a choice. A `ChipRow` is one choice from many: it scrolls sideways and keeps the choice in view.                                         |
-| `Badge`                       | A short word on a wash of its tone. `small` fits a cell of a grid.                                                                                                 |
+| `Badge`                       | A short word on a wash of its tone, or `outlined` for something lighter. `small` fits a cell of a grid.                                                            |
 | `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                           |
 | `PersonChip`                  | One person in a field that lists people, with an optional remove button.                                                                                           |
 | `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                      |

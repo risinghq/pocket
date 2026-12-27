@@ -120,11 +120,11 @@ function DayCell({ day, today, outside, occurrences, onPress }: DayCellProps) {
   );
 }
 
-function EventBadge({ occurrence }: { occurrence: Occurrence }) {
-  const tone = useTone(occurrence.event);
-  const [word = ''] = occurrence.event.title.split(/\s+/);
+function EventBadge({ occurrence: { event, done } }: { occurrence: Occurrence }) {
+  const tone = useTone(event);
+  const [word = ''] = event.title.split(/\s+/);
 
-  return <Badge label={word} tone={tone} size="small" done={occurrence.done} />;
+  return <Badge label={word} tone={tone} size="small" done={done} outlined={!event.busy} />;
 }
 
 const styles = StyleSheet.create({

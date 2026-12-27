@@ -62,6 +62,8 @@ function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
     link: event.url ?? '',
     notes: event.notes ?? '',
     guests: [],
+    attachments: [],
+    busy: event.availability !== Calendar.Availability.FREE,
   };
 }
 

@@ -31,6 +31,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
+| [`src/files/`](../src/files)                                    | Keeps, opens and deletes the files attached to events.                               |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
@@ -93,6 +94,18 @@ to. The search finds the phone's events in those years only.
 
 The calendars are read again on every return to the app. The setting keeps the
 ones turned off, so a new account shows up on its own.
+
+## Attachments
+
+An event lists its files in `attachments`: an id, a name and a type. The files
+are copies in the app's documents, each in a folder named by its id, so a file
+the person moves or deletes elsewhere stays with its event.
+[`src/files/attachments.ts`](../src/files/attachments.ts) is the only module
+that touches them.
+
+A file is copied when it is picked, before the event is saved, and the days
+split from a series list the same file. So nothing deletes a file along with an
+event. Each start of the app deletes the folders no event lists.
 
 ## Reminders
 

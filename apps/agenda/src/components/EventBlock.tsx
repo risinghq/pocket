@@ -13,9 +13,9 @@ export type EventBlockProps = {
   detail?: string;
 };
 
-/** An event on its color. It fills the box it is put in. */
+/** An event on its color, or in a line of it when it leaves the person free. It fills its box. */
 export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: EventBlockProps) {
-  const { scheme } = useTheme();
+  const { colors, scheme } = useTheme();
   const { event, done } = occurrence;
   const { wash, ink } = toneColors(useTone(event), scheme);
 
@@ -24,7 +24,12 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
   const lines = titleLines > 1 ? event.title.split(/\s+/).slice(0, titleLines) : [event.title];
 
   return (
-    <View style={[styles.block, narrow && styles.narrow, { backgroundColor: wash }]}>
+    <View
+      style={[
+        styles.block,
+        narrow && styles.narrow,
+        { borderColor: wash, backgroundColor: event.busy ? wash : colors.card },
+      ]}>
       {lines.map((line, index) => (
         <Text
           // oxlint-disable-next-line no-array-index-key -- a title can hold a word twice.
@@ -47,14 +52,17 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
   );
 }
 
+const outline = 1.5;
+
 const styles = StyleSheet.create({
   block: {
     flex: 1,
     overflow: 'hidden',
-    paddingHorizontal: space.md,
-    paddingVertical: 3,
+    paddingHorizontal: space.md - outline,
+    paddingVertical: 3 - outline,
+    borderWidth: outline,
     borderRadius: radii.md,
   },
-  narrow: { paddingHorizontal: space.xs, borderRadius: radii.xs },
+  narrow: { paddingHorizontal: space.xs - outline, borderRadius: radii.xs },
   done: { textDecorationLine: 'line-through', opacity: 0.6 },
 });
