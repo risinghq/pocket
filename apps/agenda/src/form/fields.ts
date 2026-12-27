@@ -2,13 +2,17 @@ import { addDays, atMinute, dayOf, hour, minuteOfDay, type Day } from '../calend
 import { lastDayOf } from '../calendar/format';
 import type { EventDraft } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
+import { momentAt, phoneZone, wallTimeAt, type Zone } from '../calendar/zones';
 
 /**
  * What the sheet edits. It differs from an event in two ways, so that changing
  * the kind or "all day" and changing back loses nothing: `start` and `end`
  * always keep a time, and `end` falls on the last day instead of after it.
+ *
+ * `start` and `end` are what the clock of `zone` reads, written as if it were
+ * the phone's. So a new zone keeps the time the person chose.
  */
-export type Fields = EventDraft;
+export type Fields = EventDraft & { zone: Zone };
 
 const defaultReminder = 30;
 /** 9:00 on the day itself. */
@@ -22,6 +26,7 @@ export function newFields(start: number, calendarId: string): Fields {
     start,
     end: start + hour,
     allDay: false,
+    zone: phoneZone(),
     repeat: null,
     reminder: defaultReminder,
     location: '',
@@ -31,9 +36,25 @@ export function newFields(start: number, calendarId: string): Fields {
   };
 }
 
+/** A moment as `zone`'s clock reads it, on the phone's clock. */
+function shownIn(zone: Zone, at: number): number {
+  const { day, minutes } = wallTimeAt(zone, at);
+  return atMinute(day, minutes);
+}
+
+/** The moment `zone`'s clock reads a time of the fields. */
+function momentIn(zone: Zone, shown: number): number {
+  return momentAt(zone, { day: dayOf(shown), minutes: minuteOfDay(shown) });
+}
+
 export function fieldsOf({ event, start, end }: Occurrence): Fields {
-  const { id: _, ...fields } = event;
-  if (!event.allDay) return { ...fields, start, end: Math.max(end, start) };
+  const { id: _, ...draft } = event;
+  const fields = { ...draft, zone: event.zone ?? phoneZone() };
+
+  if (!event.allDay) {
+    const shownStart = shownIn(fields.zone, start);
+    return { ...fields, start: shownStart, end: Math.max(shownIn(fields.zone, end), shownStart) };
+  }
 
   const last = lastDayOf({ allDay: true, end });
   return { ...fields, start: atMinute(start, 9 * 60), end: atMinute(last, 10 * 60) };
@@ -81,6 +102,17 @@ function reminderFor({ reminder }: Fields, allDay: boolean): number | null {
   return allDay ? defaultDayReminder : defaultReminder;
 }
 
+type Span = Pick<EventDraft, 'start' | 'end'>;
+
+function daysOf(fields: Fields): Span {
+  return { start: dayOf(fields.start), end: addDays(lastDay(fields), 1) };
+}
+
+function momentsOf({ zone, start, end }: Fields): Span {
+  const from = momentIn(zone, start);
+  return { start: from, end: Math.max(momentIn(zone, end), from) };
+}
+
 /** The event the fields stand for: only what its kind has, and whole days when it lasts all day. */
 export function settle(fields: Fields): EventDraft {
   const { kind } = fields;
@@ -88,16 +120,14 @@ export function settle(fields: Fields): EventDraft {
   const task = kind === 'task';
   const allDay = birthday || fields.allDay;
 
-  const { start } = fields;
-  const end = kind === 'event' ? fields.end : start;
-  const span = allDay
-    ? { start: dayOf(start), end: addDays(lastDay({ ...fields, end }), 1) }
-    : { start, end };
+  const end = kind === 'event' ? fields.end : fields.start;
+  const span = allDay ? daysOf({ ...fields, end }) : momentsOf({ ...fields, end });
 
   return {
     ...fields,
     ...span,
     allDay,
+    zone: allDay ? null : fields.zone,
     title: fields.title.trim(),
     repeat: birthday ? { every: 'year', interval: 1, count: null } : fields.repeat,
     reminder: reminderFor(fields, allDay),

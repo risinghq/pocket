@@ -1,6 +1,8 @@
 import { occurrenceAt, type Every } from '@rising/core';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
+import { plain } from './format';
 import type { Agenda, CalendarEvent, Mark } from './model';
+import { momentAt, wallTimeAt } from './zones';
 
 /** One time an event happens. An event that does not repeat has one, number 0. */
 export interface Occurrence {
@@ -22,12 +24,17 @@ function marksOf({ marks }: Pick<Agenda, 'marks'>): Marks {
   return new Map(marks.map(({ eventId, index, mark }) => [occurrenceKey(eventId, index), mark]));
 }
 
+/** An occurrence keeps the time of the first one on the clock of the event's zone. */
+function startOf({ start, repeat, zone }: CalendarEvent, index: number): number {
+  if (!repeat || index === 0) return start;
+
+  const { day, minutes } = wallTimeAt(zone, start);
+  const next = occurrenceAt(day, repeat.every, index * repeat.interval);
+  return momentAt(zone, { day: dayOf(next), minutes });
+}
+
 function occurrence(event: CalendarEvent, index: number, marks: Marks): Occurrence | null {
-  const { repeat } = event;
-  const at = repeat
-    ? occurrenceAt(event.start, repeat.every, index * repeat.interval)
-    : event.start;
-  const start = event.allDay ? dayOf(at) : at;
+  const start = startOf(event, index);
   const end = event.allDay
     ? addDays(start, daysBetween(event.start, event.end))
     : start + (event.end - event.start);
@@ -117,13 +124,6 @@ export function groupByDay(
   return new Map(
     days.map((day) => [day, occurrences.filter((item) => touches(item, day, addDays(day, 1)))])
   );
-}
-
-function plain(text: string): string {
-  return text
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 }
 
 /**

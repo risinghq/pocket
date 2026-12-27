@@ -26,6 +26,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
 | [`src/calendar/series.ts`](../src/calendar/series.ts)           | How far an edit of one occurrence reaches, and what it does to its series.           |
+| [`src/calendar/zones.ts`](../src/calendar/zones.ts)             | What the clock of a time zone reads at a moment, and back.                           |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
@@ -59,8 +60,23 @@ The person chooses how far a change or a deletion reaches:
   series by month, a date the first month does not have, such as the 31st,
   becomes that month's last.
 
-An event that lasts all day is stored as UTC midnights, so it keeps its dates
-when the phone changes time zone.
+## Time zones
+
+A timed event stores the moments it starts and ends, and in `zone` the time zone
+its clock is in. A new one takes the phone's. Its repeats keep the time of the
+first on that clock, so a class at 9:00 in Madrid moves an hour in Lima when
+Madrid changes its clock. An event from before zones existed has none and
+follows the phone. Every view shows the phone's time.
+
+An event that lasts all day has no zone. It is stored as UTC midnights, so it
+keeps its dates when the phone changes time zone.
+
+[`zones.ts`](../src/calendar/zones.ts) turns a moment into what a zone's clock
+reads and back, with the offsets from `Intl`. It asks for them once for each
+week, because each question is slow on a phone. The form edits what the clock of
+the event's zone reads, so another zone keeps the hour the person chose.
+[`cities.ts`](../src/calendar/cities.ts) names the zones by their cities in
+Spanish; `Intl` has no such list.
 
 ## The phone's calendars
 
