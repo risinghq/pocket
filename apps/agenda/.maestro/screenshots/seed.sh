@@ -4,7 +4,7 @@
 set -eu
 
 flows=$(cd "$(dirname "$0")" && pwd)
-adb="$ANDROID_HOME/platform-tools/adb"
+. "$flows/../../../../scripts/target.sh"
 app=com.risinghq.agenda
 database="/data/data/$app/files/SQLite/agenda.db"
 

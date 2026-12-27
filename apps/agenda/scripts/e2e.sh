@@ -4,7 +4,7 @@
 set -eu
 
 app=com.risinghq.agenda
-adb="$ANDROID_HOME/platform-tools/adb"
+. ../../scripts/target.sh
 
 "$adb" install -r android/app/build/outputs/apk/release/app-release.apk
 

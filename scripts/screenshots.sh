@@ -14,7 +14,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 dir="$root/apps/$app"
 flows="$dir/.maestro/screenshots"
 id=$(sed -n 's/^appId: //p' "$flows/capture.yaml")
-adb="$ANDROID_HOME/platform-tools/adb"
+. "$root/scripts/target.sh"
 out=$(mktemp -d)
 
 demo() { "$adb" shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }

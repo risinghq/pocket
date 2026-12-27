@@ -6,7 +6,7 @@ set -eu
 
 flows=$(cd "$(dirname "$0")" && pwd)
 flow="$flows/../../../../scripts/flow.sh"
-adb="$ANDROID_HOME/platform-tools/adb"
+. "$flows/../../../../scripts/target.sh"
 
 advance() {
   now=$("$adb" shell date +%s | tr -d '\r')
