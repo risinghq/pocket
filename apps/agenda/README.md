@@ -38,16 +38,19 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 - **Events, tasks and birthdays.** A task can be marked done. A birthday lasts
   the whole day and comes back every year.
 - **Repeats.** Every so many days, weeks, months or years, without end or a
-  number of times. Remove a single day or the whole series; an edit changes them
-  all.
+  number of times. Change or delete a single day, that day and the following, or
+  the whole series.
 - **Reminders.** A notification from the start of the event up to a day before.
   They arrive with the app closed.
 - **Calendars.** Name and color your own, and hide the ones you do not want to
   see.
+- **The phone's calendars.** See the events of Google, Outlook and the other
+  accounts on the phone next to your own. agenda only reads them; a tap opens
+  the event in its calendar app. Expo Go does not have them: use a build.
 - **Search.** Find an event by its title, place or guest.
 - **Guests and links.** Keep who is coming, and open a video call from its
   event. Guests are names for you; agenda sends no invitations.
-- **Local only.** Everything lives in SQLite on the device.
+- **Local only.** What you add lives in SQLite on the device.
 
 ## Documentation
 

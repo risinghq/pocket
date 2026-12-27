@@ -1,8 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, AppState } from 'react-native';
-import type { Agenda, EventDraft, Mark, Settings } from '../calendar/model';
+import { dayOf, type Day } from '../calendar/dates';
+import type {
+  Agenda,
+  EventDraft,
+  Mark,
+  PhoneAgenda,
+  Settings,
+  StoredAgenda,
+} from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { followingDraft, onSeries, type Scope } from '../calendar/series';
+import { usePhone } from '../phone/usePhone';
 import {
   allowNotifications,
   askExactAlarms,
@@ -24,11 +33,28 @@ export interface AgendaActions {
   updateSettings: (change: Partial<Settings>) => Promise<boolean>;
 }
 
-type AgendaState = AgendaActions & { agenda: Agenda; now: () => number };
+type AgendaState = AgendaActions & {
+  agenda: Agenda;
+  now: () => number;
+  /** Asks to read the phone's calendars and shows them once allowed. */
+  connectPhone: () => Promise<void>;
+  /** Reads the phone's events around `day`. Those around today are always there. */
+  reachDay: (day: Day) => void;
+};
 
 const AgendaContext = createContext<AgendaState | null>(null);
 
-function actionsOn(store: Store, show: (agenda: Agenda) => void): AgendaActions {
+function withPhone(stored: StoredAgenda, phone: PhoneAgenda): Agenda {
+  const hidden = new Set(stored.settings.hiddenPhoneCalendars);
+  const calendars = phone.calendars.map((calendar) => ({
+    ...calendar,
+    hidden: hidden.has(calendar.id),
+  }));
+
+  return { ...stored, phone: { ...phone, calendars } };
+}
+
+function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaActions {
   async function change(writing: Promise<unknown>): Promise<boolean> {
     try {
       await writing;
@@ -93,14 +119,15 @@ function actionsOn(store: Store, show: (agenda: Agenda) => void): AgendaActions 
  * the events.
  */
 export function AgendaProvider({ store, children }: { store: Store; children: ReactNode }) {
-  const [agenda, setAgenda] = useState<Agenda | null>(null);
-  const actions = useMemo(() => actionsOn(store, setAgenda), [store]);
+  const [stored, setStored] = useState<StoredAgenda | null>(null);
+  const actions = useMemo(() => actionsOn(store, setStored), [store]);
+  const { phone, connect, reach } = usePhone(dayOf(store.now()));
 
   useEffect(() => {
     let current = true;
 
     void store.load().then((loaded) => {
-      if (current) setAgenda(loaded);
+      if (current) setStored(loaded);
     });
 
     return () => {
@@ -109,20 +136,27 @@ export function AgendaProvider({ store, children }: { store: Store; children: Re
   }, [store]);
 
   useEffect(() => {
-    if (!agenda) return;
+    if (!stored) return;
 
-    void scheduleReminders(agenda, store.now());
+    void scheduleReminders(stored, store.now());
 
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void scheduleReminders(agenda, store.now());
+      if (state === 'active') void scheduleReminders(stored, store.now());
     });
 
     return () => subscription.remove();
-  }, [agenda, store]);
+  }, [stored, store]);
 
   const value = useMemo(
-    () => agenda && { ...actions, agenda, now: store.now },
-    [actions, agenda, store]
+    () =>
+      stored && {
+        ...actions,
+        agenda: withPhone(stored, phone),
+        now: store.now,
+        connectPhone: connect,
+        reachDay: reach,
+      },
+    [actions, stored, phone, store, connect, reach]
   );
   if (!value) return null;
 

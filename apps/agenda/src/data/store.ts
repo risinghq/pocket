@@ -2,7 +2,6 @@ import { migrate, type Database, type SqlValue } from '@rising/core';
 import type { Tone } from '@rising/ui';
 import { fromUtcDay, toUtcDay } from '../calendar/dates';
 import type {
-  Agenda,
   Calendar,
   CalendarEvent,
   EventDraft,
@@ -11,9 +10,14 @@ import type {
   Mark,
   OccurrenceMark,
   Settings,
+  StoredAgenda,
 } from '../calendar/model';
 
-export const defaultSettings: Settings = { weekStart: 1, exactAlarmsAsked: false };
+export const defaultSettings: Settings = {
+  weekStart: 1,
+  exactAlarmsAsked: false,
+  hiddenPhoneCalendars: [],
+};
 
 // Each entry moves the schema one version forward. Append; never edit an entry
 // that has shipped, because installed databases have already run it.
@@ -159,7 +163,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     return { ...defaultSettings, ...stored };
   }
 
-  async function load(): Promise<Agenda> {
+  async function load(): Promise<StoredAgenda> {
     const calendars = await db.getAllAsync<CalendarRow>(
       'SELECT id, name, tone, position, hidden FROM calendars ORDER BY position, id',
       []

@@ -101,10 +101,12 @@ export function occurrencesIn(
   return found.sort(byStart);
 }
 
-/** The events whose calendar is shown. */
-export function visibleEvents({ calendars, events }: Agenda): CalendarEvent[] {
-  const hidden = new Set(calendars.filter(({ hidden: off }) => off).map(({ id }) => id));
-  return events.filter(({ calendarId }) => !hidden.has(calendarId));
+/** The events whose calendar is shown, the phone's among them. */
+export function visibleEvents({ calendars, events, phone }: Agenda): CalendarEvent[] {
+  const hidden = new Set(
+    [...calendars, ...phone.calendars].filter(({ hidden: off }) => off).map(({ id }) => id)
+  );
+  return [...events, ...phone.events].filter(({ calendarId }) => !hidden.has(calendarId));
 }
 
 /** The occurrences on each of `days`. One that lasts several days is on each. */

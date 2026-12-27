@@ -1,6 +1,6 @@
 import { RoundButton, SegmentedControl, space, useMinute, useSheet, useTheme } from '@rising/ui';
 import { useEffect, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { Alert, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { atMinute, dayOf, hour, minute, type Day } from './calendar/dates';
 import type { Occurrence } from './calendar/occurrences';
@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { useAgenda } from './data/AgendaProvider';
 import { EventSheet } from './form/EventSheet';
 import { barHeight, pageMargin } from './layout';
+import { openInPhone } from './phone/phoneCalendars';
 import { GridScreen } from './screens/GridScreen';
 import { MonthScreen } from './screens/MonthScreen';
 import { SearchSheet } from './screens/SearchSheet';
@@ -36,7 +37,7 @@ function defaultStart(day: Day, now: number): number {
 export function Shell() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { now: clock } = useAgenda();
+  const { now: clock, reachDay } = useAgenda();
   const now = useMinute(clock);
 
   const [span, setSpan] = useState<Span>('month');
@@ -63,6 +64,17 @@ export function Shell() {
     goTo(day);
     setSpan('day');
   }
+
+  function openEvent(occurrence: Occurrence) {
+    const { phoneId } = occurrence.event;
+    if (!phoneId) return event.show(occurrence);
+
+    openInPhone(phoneId).catch(() =>
+      Alert.alert('No se pudo abrir el evento', 'Búscalo en la app de calendario del teléfono.')
+    );
+  }
+
+  useEffect(() => reachDay(focus.day), [reachDay, focus.day]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -97,7 +109,7 @@ export function Shell() {
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
-          onOpenEvent={event.show}
+          onOpenEvent={openEvent}
         />
       ) : (
         <GridScreen
@@ -107,7 +119,7 @@ export function Shell() {
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
-          onOpenEvent={event.show}
+          onOpenEvent={openEvent}
           onAddAt={event.show}
         />
       )}

@@ -11,7 +11,8 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
                      │      │                ├─► EventSheet
                      │      │                ├─► SearchSheet
                      │      │                └─► CalendarsSheet
-                     │      └─ reminders.ts ─► expo-notifications
+                     │      ├─ reminders.ts ─► expo-notifications
+                     │      └─ phone/ ─► expo-calendar
                      └─ store.ts (expo-sqlite)
 ```
 
@@ -28,6 +29,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
+| [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
@@ -59,6 +61,22 @@ The person chooses how far a change or a deletion reaches:
 
 An event that lasts all day is stored as UTC midnights, so it keeps its dates
 when the phone changes time zone.
+
+## The phone's calendars
+
+[`src/phone/`](../src/phone) reads the calendars the system keeps, such as those
+of a Google account, once the person allows it. agenda asks only to read: the
+Android manifest blocks the permission to write. Nothing it reads is stored, and
+those events get no reminder, since their own app gives it.
+
+`agenda.phone` holds them apart from what agenda stores. `visibleEvents` puts
+both together, so every view and the search show them. The system already gives
+each time a repeating event happens, so these events never repeat here. Whole
+years are read: the ones around today and around every day the person has gone
+to. The search finds the phone's events in those years only.
+
+The calendars are read again on every return to the app. The setting keeps the
+ones turned off, so a new account shows up on its own.
 
 ## Reminders
 

@@ -43,9 +43,11 @@ export interface CalendarEvent {
   link: string;
   notes: string;
   guests: string[];
+  /** Its id in the phone's own calendars. agenda shows such an event and never changes it. */
+  phoneId?: string;
 }
 
-export type EventDraft = Omit<CalendarEvent, 'id'>;
+export type EventDraft = Omit<CalendarEvent, 'id' | 'phoneId'>;
 
 /** What the person did to one occurrence: finished a task, or removed it from its series. */
 export type Mark = 'done' | 'skipped';
@@ -61,12 +63,27 @@ export interface Settings {
   weekStart: WeekStart;
   /** Whether Android's screen for exact alarms was opened. It opens once, whatever the answer. */
   exactAlarmsAsked: boolean;
+  /** The phone's calendars the person turned off, by id. A new one starts shown. */
+  hiddenPhoneCalendars: string[];
 }
 
-/** Everything the app shows. A personal calendar fits in memory. */
-export interface Agenda {
+/** Everything agenda stores. A personal calendar fits in memory. */
+export interface StoredAgenda {
   calendars: Calendar[];
   events: CalendarEvent[];
   marks: OccurrenceMark[];
   settings: Settings;
+}
+
+/** What the phone's own calendars hold around the days on screen. */
+export interface PhoneAgenda {
+  /** Whether the person lets agenda read them. */
+  connected: boolean;
+  calendars: Omit<Calendar, 'position'>[];
+  events: CalendarEvent[];
+}
+
+/** Everything the app shows. */
+export interface Agenda extends StoredAgenda {
+  phone: PhoneAgenda;
 }

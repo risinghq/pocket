@@ -22,6 +22,7 @@
     "@rising/ui": "workspace:*",
     "expo": "^58.1.3",
     "expo-build-properties": "~58.0.12",
+    "expo-calendar": "~58.0.8",
     "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
     "expo-notifications": "~58.1.11",
