@@ -7,6 +7,8 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import { haptic } from '../theme/haptics';
 import { radii } from '../theme/layout';
@@ -21,10 +23,11 @@ export type WheelProps<T extends string> = {
   onChange: (value: T) => void;
   /** What a screen reader announces before the value. */
   label: string;
+  style?: StyleProp<ViewStyle>;
 };
 
 /** A short column of values that snaps to the one in the middle. */
-export function Wheel<T extends string>({ options, value, onChange, label }: WheelProps<T>) {
+export function Wheel<T extends string>({ options, value, onChange, label, style }: WheelProps<T>) {
   const { colors } = useTheme();
   const scroller = useRef<ScrollViewInstance>(null);
   const index = Math.max(
@@ -65,7 +68,7 @@ export function Wheel<T extends string>({ options, value, onChange, label }: Whe
       onAccessibilityAction={({ nativeEvent }) =>
         choose(index + (nativeEvent.actionName === 'increment' ? 1 : -1))
       }
-      style={styles.wheel}>
+      style={[styles.wheel, style]}>
       <View pointerEvents="none" style={[styles.band, { backgroundColor: colors.surface }]} />
       <ScrollView
         ref={scroller}
@@ -99,7 +102,7 @@ const ROW = 40;
 const VISIBLE_ROWS = 3;
 
 const styles = StyleSheet.create({
-  wheel: { flex: 1, height: ROW * VISIBLE_ROWS },
+  wheel: { height: ROW * VISIBLE_ROWS },
   band: {
     position: 'absolute',
     top: ROW * ((VISIBLE_ROWS - 1) / 2),

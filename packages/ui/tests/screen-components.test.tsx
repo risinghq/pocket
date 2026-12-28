@@ -9,17 +9,14 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import {
   BarChart,
-  BudgetCard,
-  BudgetMeter,
-  CategoryPicker,
   EmptyState,
   PeriodPicker,
   Sheet,
   showsAverage,
-  TransactionRow,
   withAlpha,
   type ChartBar,
 } from '../src';
+import { BudgetCard, BudgetMeter, CategoryPicker, TransactionRow } from '../src/money';
 
 describe('withAlpha', () => {
   it('turns a hex color into rgba', () => {

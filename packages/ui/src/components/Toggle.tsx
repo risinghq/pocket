@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { haptic } from '../theme/haptics';
 import { springs } from '../theme/motion';
+import { shadows } from '../theme/shadows';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type ToggleProps = {
@@ -57,7 +58,7 @@ export function Toggle({ value, onChange, label, disabled = false }: ToggleProps
       }}
       style={disabled && styles.disabled}>
       <Animated.View style={[styles.track, trackStyle]}>
-        <Animated.View style={[styles.knob, knobStyle]} />
+        <Animated.View style={[styles.knob, { backgroundColor: colors.knob }, knobStyle]} />
       </Animated.View>
     </Pressable>
   );
@@ -69,11 +70,7 @@ const styles = StyleSheet.create({
     width: KNOB,
     height: KNOB,
     borderRadius: KNOB / 2,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 2 },
+    boxShadow: shadows.medium,
   },
   disabled: { opacity: 0.4 },
 });

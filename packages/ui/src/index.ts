@@ -16,6 +16,7 @@ export {
 export { type Look, type Typeface } from './theme/look';
 export { quietLook } from './looks/quiet';
 export { minTouchTarget, radii, space } from './theme/layout';
+export { shadows } from './theme/shadows';
 export {
   durations,
   easings,
@@ -31,28 +32,15 @@ export { Text, type ColorName, type TextProps } from './components/Text';
 export { PressableScale, type PressableScaleProps } from './components/PressableScale';
 export { Button, type ButtonProps, type ButtonVariant } from './components/Button';
 export { IconTile, type IconTileProps } from './components/IconTile';
-export {
-  amountParts,
-  type AmountFormat,
-  type AmountParts,
-  type SignDisplay,
-} from './components/amountParts';
-export { Amount, type AmountProps, type AmountTone } from './components/Amount';
+export { type IconName } from './components/iconName';
+export { SeparatedRows, type SeparatedRowsProps } from './components/SeparatedRows';
 export { ListRow, ListSection, type ListRowProps, type ListSectionProps } from './components/List';
-export {
-  DayHeader,
-  TransactionRow,
-  type DayHeaderProps,
-  type TransactionRowProps,
-} from './components/TransactionRow';
 export {
   SegmentedControl,
   type Segment,
   type SegmentedControlProps,
 } from './components/SegmentedControl';
 export { Toggle, type ToggleProps } from './components/Toggle';
-export { amountValue, applyKey, type PadKey } from './components/amountInput';
-export { NumberPad, type NumberPadProps } from './components/NumberPad';
 export { ProgressBar, type ProgressBarProps } from './components/ProgressBar';
 export {
   TOAST_DURATION,
@@ -62,18 +50,6 @@ export {
   type ToastTone,
 } from './components/Toast';
 export { TabBar, type Tab, type TabBarProps } from './components/TabBar';
-export {
-  CategoryPicker,
-  type CategoryOption,
-  type CategoryPickerProps,
-} from './components/CategoryPicker';
-export { BudgetMeter, type BudgetMeterProps, type MeterSegment } from './components/BudgetMeter';
-export {
-  BudgetCard,
-  BudgetSummaryCard,
-  type BudgetCardProps,
-  type BudgetSummaryCardProps,
-} from './components/BudgetCard';
 export { PeriodPicker, type PeriodPickerProps } from './components/PeriodPicker';
 export { BarChart, showsAverage, type BarChartProps, type ChartBar } from './components/BarChart';
 export { Sheet, type SheetProps } from './components/Sheet';
@@ -87,7 +63,6 @@ export {
   type FieldInputProps,
   type FieldProps,
   type FieldRowProps,
-  type IconName,
 } from './components/Field';
 export {
   Chip,

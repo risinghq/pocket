@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text as NativeText, View } from 'react-native';
 import { radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
+import { PressableScale } from '../components/PressableScale';
+import { Text } from '../components/Text';
 import type { AmountFormat } from './amountParts';
 import { Amount } from './Amount';
 import { BudgetMeter, type MeterSegment } from './BudgetMeter';
-import { PressableScale } from './PressableScale';
-import { Text } from './Text';
 
 type ResultWords = {
   /** The word after the difference while money is left. */

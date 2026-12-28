@@ -51,6 +51,8 @@ export const softLook: Look = {
       danger: '#B3261E',
       dangerMuted: '#FAE1DF',
       overBudget: '#D9574E',
+      knob: '#FFFFFF',
+      scrim: 'rgba(0, 0, 0, 0.3)',
     },
     dark: {
       background: '#0E1013',
@@ -78,6 +80,8 @@ export const softLook: Look = {
       danger: '#FFB4AB',
       dangerMuted: '#4A1D1A',
       overBudget: '#F17879',
+      knob: '#FFFFFF',
+      scrim: 'rgba(0, 0, 0, 0.6)',
     },
   },
 };

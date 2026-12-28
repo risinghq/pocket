@@ -1,17 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  type PressableProps,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { haptic } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
-import type { IconName } from './Field';
-import { PressableScale } from './PressableScale';
+import type { IconName } from './iconName';
+import { PressableScale, type PressableScaleProps } from './PressableScale';
 import { Text } from './Text';
 
 /** `accent` washes a selected chip in the accent; `solid` fills it with the text color. */
@@ -20,7 +14,7 @@ export type ChipTone = 'accent' | 'solid';
 /** The surface a chip rests on, which decides its own fill. */
 export type ChipGround = 'page' | 'card';
 
-export type ChipProps = Omit<PressableProps, 'style' | 'children'> & {
+export type ChipProps = Omit<PressableScaleProps, 'children'> & {
   label: string;
   selected?: boolean;
   tone?: ChipTone;
@@ -37,6 +31,7 @@ export function Chip({
   on = 'page',
   dot,
   trailingIcon,
+  style,
   ...props
 }: ChipProps) {
   const { colors } = useTheme();
@@ -52,7 +47,7 @@ export function Chip({
     <PressableScale
       accessibilityLabel={label}
       {...props}
-      style={[styles.chip, { backgroundColor: fill }]}>
+      style={[styles.chip, { backgroundColor: fill }, style]}>
       {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
       <Text variant="subheadline" weight="medium" style={{ color: ink }}>
         {label}

@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { PressableScale, space, Text, useTheme } from '@rising/ui';
-import type { ComponentProps } from 'react';
+import { PressableScale, space, Text, useTheme, type IconName } from '@rising/ui';
 import { StyleSheet } from 'react-native';
 
+/** The width of what leads a row in a list of calendars, so icons and dots share a center. */
+export const leadingWidth = 20;
+
 export type ActionRowProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   onPress: () => void;
 };
@@ -15,7 +17,7 @@ export function ActionRow({ icon, label, onPress }: ActionRowProps) {
 
   return (
     <PressableScale accessibilityLabel={label} onPress={onPress} scaleTo={0.98} style={styles.row}>
-      <Ionicons name={icon} size={20} color={colors.accent} style={styles.icon} />
+      <Ionicons name={icon} size={leadingWidth} color={colors.accent} />
       <Text variant="callout" weight="medium" color="accent">
         {label}
       </Text>
@@ -24,7 +26,5 @@ export function ActionRow({ icon, label, onPress }: ActionRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },
-  // Centers the icon on the dots of the calendars above it.
-  icon: { marginLeft: -3, marginRight: space.md - 3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
 });

@@ -12,7 +12,6 @@ import {
   type PeriodKind,
 } from '@rising/core';
 import {
-  Amount,
   BarChart,
   EmptyState,
   IconTile,
@@ -25,6 +24,7 @@ import {
   useTheme,
   type ChartBar,
 } from '@rising/ui';
+import { Amount } from '@rising/ui/money';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { categoryOf, useData } from '../data/DataProvider';

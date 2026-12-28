@@ -57,5 +57,5 @@ export function DeleteButton({ occurrence, onDeleted }: DeleteButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  button: { alignSelf: 'center', padding: space.md, marginTop: space.sm },
+  button: { padding: space.md },
 });

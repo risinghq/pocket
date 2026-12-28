@@ -1,5 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Card, durations, FieldRow, space, Toggle, useTheme, ValueTile } from '@rising/ui';
+import {
+  Card,
+  durations,
+  FieldRow,
+  SeparatedRows,
+  space,
+  Toggle,
+  useTheme,
+  ValueTile,
+} from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -50,6 +59,7 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
         }
         selected={open === edge}
         onPress={() => setEditing(open === edge ? null : edge)}
+        style={styles.tile}
       />
     );
   }
@@ -80,7 +90,7 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
       ) : null}
 
       {kind === 'birthday' ? null : (
-        <View>
+        <SeparatedRows>
           <FieldRow
             icon="sunny-outline"
             title="Todo el día"
@@ -92,19 +102,15 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
               />
             }
           />
-          <View style={[styles.hairline, { backgroundColor: colors.border }]} />
           {allDay ? null : (
-            <>
-              <ZoneField
-                value={fields.zone}
-                span={{ start, end }}
-                onChange={(zone) => onChange({ ...fields, zone })}
-              />
-              <View style={[styles.hairline, { backgroundColor: colors.border }]} />
-            </>
+            <ZoneField
+              value={fields.zone}
+              span={{ start, end }}
+              onChange={(zone) => onChange({ ...fields, zone })}
+            />
           )}
           <RepeatField value={repeat} onChange={(next) => onChange({ ...fields, repeat: next })} />
-        </View>
+        </SeparatedRows>
       )}
     </Card>
   );
@@ -149,6 +155,6 @@ const styles = StyleSheet.create({
     paddingBottom: space.xs,
   },
   tiles: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  tile: { flex: 1 },
   picker: { gap: space.md, paddingVertical: space.sm },
-  hairline: { height: 1 },
 });

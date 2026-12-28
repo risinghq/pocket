@@ -6,7 +6,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ComponentProps,
   type ReactNode,
 } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -21,6 +20,7 @@ import { haptic, type HapticKind } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
 import { durations, springs } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
+import type { IconName } from './iconName';
 import { Text } from './Text';
 
 export type ToastTone = 'neutral' | 'success' | 'error';
@@ -34,7 +34,7 @@ const ToastContext = createContext<ShowToast | null>(null);
 /** The default milliseconds a toast stays before it leaves on its own. */
 export const TOAST_DURATION = 2500;
 
-const icons: Record<ToastTone, ComponentProps<typeof Ionicons>['name'] | null> = {
+const icons: Record<ToastTone, IconName | null> = {
   neutral: null,
   success: 'checkmark-circle',
   error: 'alert-circle',

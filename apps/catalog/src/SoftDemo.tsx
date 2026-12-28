@@ -85,19 +85,18 @@ function SoftPage() {
       </Card>
 
       <View style={styles.header}>
-        <View style={styles.fill}>
-          <SegmentedControl
-            variant="floating"
-            label="Vista"
-            segments={[
-              { value: 'day', label: 'Día' },
-              { value: 'week', label: 'Semana' },
-              { value: 'month', label: 'Mes' },
-            ]}
-            value={span}
-            onChange={setSpan}
-          />
-        </View>
+        <SegmentedControl
+          variant="floating"
+          label="Vista"
+          segments={[
+            { value: 'day', label: 'Día' },
+            { value: 'week', label: 'Semana' },
+            { value: 'month', label: 'Mes' },
+          ]}
+          value={span}
+          onChange={setSpan}
+          style={styles.fill}
+        />
         <RoundButton icon="add" label="Nuevo evento" fill="accent" size={56} />
       </View>
 
@@ -151,12 +150,14 @@ function FormDemo() {
             detail="mar, 12 de agosto"
             selected={editing}
             onPress={() => setEditing(!editing)}
+            style={styles.fill}
           />
           <ValueTile
             label="Termina"
             value="4:00 p. m."
             detail="mar, 12 de agosto"
             onPress={() => {}}
+            style={styles.fill}
           />
         </View>
         {editing ? <Wheel label="Hora" options={hours} value={hour} onChange={setHour} /> : null}

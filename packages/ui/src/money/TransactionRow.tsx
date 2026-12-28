@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 import { space } from '../theme/layout';
+import { IconTile } from '../components/IconTile';
+import { PressableScale } from '../components/PressableScale';
+import { Text } from '../components/Text';
 import type { AmountFormat } from './amountParts';
 import { Amount } from './Amount';
-import { IconTile } from './IconTile';
-import { PressableScale } from './PressableScale';
-import { Text } from './Text';
 
 export type TransactionRowProps = {
   title: string;

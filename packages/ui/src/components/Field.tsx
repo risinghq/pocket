@@ -1,14 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ComponentRef, ReactNode, Ref } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { space } from '../theme/layout';
 import { durations } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
+import type { IconName } from './iconName';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
-
-export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export type FieldProps = { label: string; children: ReactNode };
 
