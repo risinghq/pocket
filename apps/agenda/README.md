@@ -45,8 +45,9 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
   series.
 - **Time zones.** Write an event in the time of another city. The form shows it
   in your time too, and it repeats at the same hour there all year.
-- **Reminders.** A notification from the start of the event up to a day before.
-  They arrive with the app closed.
+- **Reminders.** One or several notifications for each event, from its start up
+  to a day before, or a week before one that lasts all day. They arrive with the
+  app closed.
 - **Calendars.** Name and color your own, and hide the ones you do not want to
   see.
 - **The phone's calendars.** See the events of Google, Outlook and the other

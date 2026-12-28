@@ -58,7 +58,7 @@ function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
     allDay: event.allDay,
     zone: null,
     repeat: null,
-    reminder: null,
+    reminders: [],
     location: event.location ?? '',
     link: event.url ?? '',
     notes: event.notes ?? '',

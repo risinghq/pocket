@@ -39,6 +39,17 @@ describe('the end of an event', () => {
   });
 });
 
+describe('the reminders of an event that becomes all-day', () => {
+  it.each([
+    ['turn into the usual one', [10, 60], [-540]],
+    ['stay when they suit it', [-540, 900], [-540, 900]],
+    ['stay off', [], []],
+  ])('%s', (_, reminders, settled) => {
+    const fields = { ...newFields(at(26, 10), 'work'), reminders, allDay: true };
+    expect(settle(fields).reminders).toEqual(settled);
+  });
+});
+
 function day([year, month, date]: number[], hours = 15): number {
   return new Date(year!, month!, date, hours).getTime();
 }
@@ -99,7 +110,7 @@ describe('a clock that changes', () => {
       allDay: true,
       start: change,
       end: addDays(change, 1),
-      reminder: -540,
+      reminders: [-540],
     };
 
     const [reminder] = upcomingReminders({ events: [event], marks: [] }, change, 1);

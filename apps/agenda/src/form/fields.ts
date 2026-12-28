@@ -30,7 +30,7 @@ export function newFields(start: number, calendarId: string): Fields {
     allDay: false,
     zone: phoneZone(),
     repeat: null,
-    reminder: defaultReminder,
+    reminders: [defaultReminder],
     location: '',
     link: '',
     notes: '',
@@ -106,14 +106,19 @@ export function withEndTime(fields: Fields, minutes: number): Fields {
   return { ...fields, end: sameDay >= start ? sameDay : atMinute(addDays(day, 1), minutes) };
 }
 
-export const timedReminders = [null, 0, 5, 10, 30, 60, 24 * 60];
-export const dayReminders = [null, defaultDayReminder, 15 * 60];
+export const timedReminders = [0, 5, 10, 15, 30, 60, 2 * 60, 24 * 60];
+/** At 9:00 on the day itself, the day before and a week before. */
+export const dayReminders = [defaultDayReminder, 15 * 60, (7 * 24 - 9) * 60];
 
-function reminderFor({ reminder }: Fields, allDay: boolean): number | null {
+/** The reminders that suit the event. When none of them does, the usual one takes their place. */
+function remindersFor({ reminders }: Fields, allDay: boolean): number[] {
+  if (reminders.length === 0) return [];
+
   const choices = allDay ? dayReminders : timedReminders;
-  if (choices.includes(reminder)) return reminder;
+  const kept = choices.filter((choice) => reminders.includes(choice));
+  if (kept.length > 0) return kept;
 
-  return allDay ? defaultDayReminder : defaultReminder;
+  return [allDay ? defaultDayReminder : defaultReminder];
 }
 
 type Span = Pick<EventDraft, 'start' | 'end'>;
@@ -147,7 +152,7 @@ export function settle(fields: Fields): EventDraft {
     repeat: birthday
       ? repeating('year')
       : fields.repeat && settledRepeat(fields.repeat, dayOf(fields.start)),
-    reminder: reminderFor(fields, allDay),
+    reminders: remindersFor(fields, allDay),
     location: kind === 'event' ? fields.location.trim() : '',
     link: kind === 'event' ? fields.link.trim() : '',
     guests: birthday || task ? [] : fields.guests,

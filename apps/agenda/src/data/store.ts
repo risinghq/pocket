@@ -86,6 +86,11 @@ export const migrations: readonly string[] = [
   -- A date, kept as its UTC midnight.
   ALTER TABLE events ADD COLUMN every_until INTEGER;
   `,
+  `
+  ALTER TABLE events ADD COLUMN reminders TEXT NOT NULL DEFAULT '[]';
+  UPDATE events SET reminders = json_array(reminder) WHERE reminder IS NOT NULL;
+  ALTER TABLE events DROP COLUMN reminder;
+  `,
 ];
 
 interface CalendarRow {
@@ -111,7 +116,7 @@ interface EventRow {
   every_weekdays: string;
   every_count: number | null;
   every_until: number | null;
-  reminder: number | null;
+  reminders: string;
   location: string;
   link: string;
   notes: string;
@@ -140,7 +145,7 @@ function eventOf(row: EventRow): CalendarEvent {
       count: row.every_count,
       until: row.every_until === null ? null : fromUtcDay(row.every_until),
     },
-    reminder: row.reminder,
+    reminders: JSON.parse(row.reminders),
     location: row.location,
     link: row.link,
     notes: row.notes,
@@ -167,7 +172,7 @@ function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, Sql
     every_weekdays: JSON.stringify(event.repeat?.weekdays ?? []),
     every_count: event.repeat?.count ?? null,
     every_until: until === null ? null : toUtcDay(until),
-    reminder: event.reminder,
+    reminders: JSON.stringify(event.reminders),
     location: event.location,
     link: event.link,
     notes: event.notes,

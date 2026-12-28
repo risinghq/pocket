@@ -22,18 +22,18 @@ INSERT INTO timed VALUES
 
 INSERT INTO events (
   id, kind, title, calendar_id, start_at, end_at, all_day,
-  every, every_interval, every_count, reminder, location, link, guests
+  every, every_interval, every_count, reminders, location, link, guests
 )
 SELECT
   id, 'event', title, calendar,
   strftime('%s', day || ' ' || starts, 'utc') * 1000,
   strftime('%s', day || ' ' || ends, 'utc') * 1000,
-  0, every, interval, count, 30, location, link, guests
+  0, every, interval, count, '[30]', location, link, guests
 FROM timed;
 
-INSERT INTO events (id, kind, title, calendar_id, start_at, end_at, all_day, every, reminder)
+INSERT INTO events (id, kind, title, calendar_id, start_at, end_at, all_day, every, reminders)
 VALUES
   ('trip', 'event', 'Viaje a Cusco', 'family',
-    strftime('%s', '2026-08-18') * 1000, strftime('%s', '2026-08-21') * 1000, 1, NULL, NULL),
+    strftime('%s', '2026-08-18') * 1000, strftime('%s', '2026-08-21') * 1000, 1, NULL, '[]'),
   ('jane', 'birthday', 'Juana', 'family',
-    strftime('%s', '2026-08-27') * 1000, strftime('%s', '2026-08-28') * 1000, 1, 'year', -540);
+    strftime('%s', '2026-08-27') * 1000, strftime('%s', '2026-08-28') * 1000, 1, 'year', '[-540]');

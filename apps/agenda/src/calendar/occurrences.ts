@@ -182,9 +182,13 @@ export interface Reminder {
 const horizon = 400;
 
 /** An all-day event counts from midnight on the clock, so 9:00 stays 9:00 when the clock changes. */
-function soundsAt({ event, start }: Occurrence): number {
-  const before = event.reminder ?? 0;
-  return event.allDay ? atMinute(start, -before) : start - before * minute;
+function remindersOf(item: Occurrence): Reminder[] {
+  const { event, start } = item;
+
+  return event.reminders.map((before) => ({
+    at: event.allDay ? atMinute(start, -before) : start - before * minute,
+    occurrence: item,
+  }));
 }
 
 /** The next `limit` reminders after `now`, in order. A finished task has none. */
@@ -193,12 +197,12 @@ export function upcomingReminders(
   now: number,
   limit: number
 ): Reminder[] {
-  const reminded = agenda.events.filter(({ reminder }) => reminder !== null);
+  const reminded = agenda.events.filter(({ reminders }) => reminders.length > 0);
   const from = addDays(dayOf(now), -1);
 
   return occurrencesIn({ events: reminded, marks: agenda.marks }, from, addDays(from, horizon))
     .filter(({ done }) => !done)
-    .map((item) => ({ at: soundsAt(item), occurrence: item }))
+    .flatMap(remindersOf)
     .filter(({ at }) => at > now)
     .sort((a, b) => a.at - b.at)
     .slice(0, limit);

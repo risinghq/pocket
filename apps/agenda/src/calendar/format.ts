@@ -33,6 +33,12 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** "lun, mié y vie". */
+function listed(items: readonly string[]): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
+}
+
 export function monthName(at: number): string {
   return months[new Date(at).getMonth()] ?? '';
 }
@@ -165,7 +171,7 @@ function rhythmLabel(repeat: Repeat): string {
   if (interval === 1 && days.join() === workingDays.join()) return 'De lunes a viernes';
 
   const names = days.map((day) => weekdayNameOf(day).slice(0, 3));
-  return `${paceLabel(repeat)}: ${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+  return `${paceLabel(repeat)}: ${listed(names)}`;
 }
 
 /** "Cada 2 semanas, 5 veces", or "Cada día, hasta el 12 de ago de 2026". */
@@ -185,15 +191,22 @@ export function shortDateLabel(at: number): string {
   return `${new Date(at).getDate()} de ${monthName(at).slice(0, 3)}`;
 }
 
-const reminders = new Map<number | null, string>([
-  [null, 'Sin aviso'],
+const reminderNames = new Map([
   [0, 'A la hora'],
   [60, '1 hora antes'],
+  [2 * 60, '2 horas antes'],
   [24 * 60, '1 día antes'],
   [-9 * 60, 'Ese día a las 9:00 a. m.'],
   [15 * 60, 'El día anterior a las 9:00 a. m.'],
+  [(7 * 24 - 9) * 60, 'Una semana antes a las 9:00 a. m.'],
 ]);
 
-export function reminderLabel(reminder: number | null): string {
-  return reminders.get(reminder) ?? `${reminder} minutos antes`;
+export function reminderLabel(reminder: number): string {
+  return reminderNames.get(reminder) ?? `${reminder} minutos antes`;
+}
+
+/** "10 minutos antes y 1 día antes". */
+export function remindersLabel(reminders: readonly number[]): string {
+  if (reminders.length === 0) return 'Sin aviso';
+  return capitalize(listed(reminders.map((each) => reminderLabel(each).toLowerCase())));
 }

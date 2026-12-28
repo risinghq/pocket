@@ -188,9 +188,9 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
           />
         ) : null}
         <ReminderField
-          value={draft.reminder}
+          value={draft.reminders}
           allDay={draft.allDay}
-          onChange={(reminder) => setFields({ ...fields, reminder })}
+          onChange={(reminders) => setFields({ ...fields, reminders })}
         />
         <FieldInput
           icon="reorder-three-outline"

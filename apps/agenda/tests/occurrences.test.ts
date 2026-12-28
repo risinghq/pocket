@@ -20,7 +20,7 @@ function eventOf(change: Partial<CalendarEvent>): CalendarEvent {
     allDay: false,
     zone: null,
     repeat: null,
-    reminder: null,
+    reminders: [],
     location: '',
     link: '',
     notes: '',
@@ -113,14 +113,14 @@ describe('search', () => {
 
 describe('upcomingReminders', () => {
   it('lists the next ones by the moment they sound', () => {
-    const meeting = eventOf({ id: 'meeting', reminder: 10 });
-    const early = eventOf({ id: 'early', start: at(1, 7, 8), end: at(1, 7, 9), reminder: 2880 });
+    const meeting = eventOf({ id: 'meeting', reminders: [10, 60] });
+    const early = eventOf({ id: 'early', start: at(1, 7, 8), end: at(1, 7, 9), reminders: [2880] });
     const birthday = eventOf({
       id: 'birthday',
       allDay: true,
       start: at(1, 5),
       end: at(1, 6),
-      reminder: -540,
+      reminders: [-540],
     });
     const quiet = eventOf({ id: 'quiet' });
     const events = [meeting, early, birthday, quiet];
@@ -132,13 +132,14 @@ describe('upcomingReminders', () => {
 
     expect(list(at(1, 5, 8, 30))).toEqual([
       ['birthday', at(1, 5, 9)],
+      ['meeting', at(1, 5, 14)],
       ['meeting', at(1, 5, 14, 50)],
     ]);
     expect(list(at(1, 5, 7), 1)).toEqual([['early', at(1, 5, 8)]]);
   });
 
   it('stays quiet about a finished task', () => {
-    const task = eventOf({ kind: 'task', reminder: 0 });
+    const task = eventOf({ kind: 'task', reminders: [0] });
     const marks: OccurrenceMark[] = [{ eventId: 'e', index: 0, mark: 'done' }];
 
     expect(upcomingReminders(agendaOf([task], marks), at(1, 5), 10)).toEqual([]);

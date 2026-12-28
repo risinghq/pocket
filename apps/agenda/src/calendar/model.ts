@@ -58,8 +58,8 @@ export interface CalendarEvent {
   /** Whose clock its repeats keep. Null for the phone's, which every all-day event has. */
   zone: Zone | null;
   repeat: Repeat | null;
-  /** Minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
-  reminder: number | null;
+  /** Each in minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
+  reminders: number[];
   location: string;
   link: string;
   notes: string;

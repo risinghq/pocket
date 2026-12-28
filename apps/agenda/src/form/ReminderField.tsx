@@ -1,37 +1,50 @@
-import { ChipRow, FieldRow, space } from '@rising/ui';
+import { Chip, FieldRow, haptic, space } from '@rising/ui';
 import { useState } from 'react';
-import { reminderLabel } from '../calendar/format';
+import { StyleSheet, View } from 'react-native';
+import { reminderLabel, remindersLabel } from '../calendar/format';
 import { dayReminders, timedReminders } from './fields';
 
 export type ReminderFieldProps = {
-  value: number | null;
+  value: readonly number[];
   allDay: boolean;
-  onChange: (reminder: number | null) => void;
+  onChange: (reminders: number[]) => void;
 };
 
+/** When the event reminds: as many times as the person marks, or none. */
 export function ReminderField({ value, allDay, onChange }: ReminderFieldProps) {
   const [open, setOpen] = useState(false);
 
-  const options = (allDay ? dayReminders : timedReminders).map((reminder) => ({
-    value: String(reminder),
-    label: reminderLabel(reminder),
-  }));
+  function toggle(reminder: number) {
+    haptic('selection');
+    onChange(
+      value.includes(reminder) ? value.filter((each) => each !== reminder) : [...value, reminder]
+    );
+  }
 
   return (
     <FieldRow
       icon="notifications-outline"
-      title={reminderLabel(value)}
-      empty={value === null}
+      title={remindersLabel(value)}
+      empty={value.length === 0}
       expanded={open}
       onPress={() => setOpen(!open)}>
-      <ChipRow
-        label="Aviso"
-        on="card"
-        bleed={space.lg}
-        options={options}
-        value={String(value)}
-        onChange={(chosen) => onChange(chosen === 'null' ? null : Number(chosen))}
-      />
+      <View style={styles.choices}>
+        {(allDay ? dayReminders : timedReminders).map((reminder) => (
+          <Chip
+            key={reminder}
+            accessibilityRole="checkbox"
+            aria-checked={value.includes(reminder)}
+            label={reminderLabel(reminder)}
+            on="card"
+            selected={value.includes(reminder)}
+            onPress={() => toggle(reminder)}
+          />
+        ))}
+      </View>
     </FieldRow>
   );
 }
+
+const styles = StyleSheet.create({
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+});

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
+import { prepareDatabase } from '@rising/store';
 import { memoryDatabase } from '@rising/store/testing';
 import type { EventDraft } from '../src/calendar/model';
 import { repeating } from '../src/calendar/repeat';
-import { openStore } from '../src/data/store';
+import { migrations, openStore } from '../src/data/store';
 
 function openOn(db = memoryDatabase()) {
   let next = 0;
@@ -19,7 +20,7 @@ const meeting: EventDraft = {
   allDay: false,
   zone: 'Europe/Madrid',
   repeat: repeating('week', { interval: 2, weekdays: [1, 3], count: 5 }),
-  reminder: 10,
+  reminders: [10, 1440],
   location: 'Oficina',
   link: 'https://meet.example/abc',
   notes: 'Llevar el informe',
@@ -41,6 +42,23 @@ describe('events', () => {
       'Trabajo',
       'Familia',
       'Salud',
+    ]);
+  });
+
+  it('keep their reminder from before an event could have several', async () => {
+    const db = memoryDatabase();
+    await prepareDatabase(db, migrations.slice(0, 5));
+    await db.execAsync(`
+      INSERT INTO events (id, kind, title, calendar_id, start_at, end_at, all_day, reminder)
+      VALUES ('a', 'event', 'Reunión', 'work', 0, 1, 0, 30),
+        ('b', 'event', 'Reunión', 'work', 0, 1, 0, NULL);
+    `);
+
+    const { events } = await (await openOn(db)).load();
+
+    expect(events.map(({ id, reminders }) => [id, reminders])).toEqual([
+      ['a', [30]],
+      ['b', []],
     ]);
   });
 
