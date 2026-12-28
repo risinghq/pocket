@@ -14,21 +14,31 @@ export type SheetProps = SheetFrameProps & {
 export function Sheet({ title, bottomInset = 0, children, ...frame }: SheetProps) {
   const { colors } = useTheme();
 
-  return (
-    <SheetFrame {...frame} panelStyle={[styles.panel, { paddingBottom: bottomInset + space.lg }]}>
+  const handle = (
+    <View style={styles.handle}>
       <View style={[styles.grabber, { backgroundColor: colors.track }]} />
       {title ? (
         <Text variant="headline" style={styles.title}>
           {title}
         </Text>
       ) : null}
+    </View>
+  );
+
+  return (
+    <SheetFrame
+      {...frame}
+      handle={handle}
+      panelStyle={[styles.panel, { paddingBottom: bottomInset + space.lg }]}>
       {children}
     </SheetFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { paddingHorizontal: space.xl, paddingTop: space.sm, gap: space.md },
+  panel: { paddingHorizontal: space.xl, gap: space.md },
+  // The handle owns the space over the grabber, so a finger there drags too.
+  handle: { paddingTop: space.sm, gap: space.md },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3 },
   title: { textAlign: 'center' },
 });

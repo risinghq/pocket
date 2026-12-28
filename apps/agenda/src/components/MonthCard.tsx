@@ -1,7 +1,6 @@
-import { Badge, Card, durations, radii, space, Text, useSwipe, useTheme } from '@rising/ui';
+import { Badge, Card, Enter, radii, space, Text, useSwipe, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
@@ -32,8 +31,6 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
     return groupByDay(occurrencesIn(shown, first, addDays(first, days.length)), days);
   }, [agenda, month, weeks]);
 
-  const entering = (forward ? FadeInRight : FadeInLeft).duration(durations.slow);
-
   return (
     <Card style={styles.card} {...swipe}>
       <View style={styles.week}>
@@ -48,7 +45,7 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
           </Text>
         ))}
       </View>
-      <Animated.View key={month} entering={entering}>
+      <Enter key={month} from={forward ? 'right' : 'left'}>
         {weeks.map((days) => (
           <View key={days[0]} style={[styles.week, styles.ruled, { borderColor: colors.border }]}>
             {days.map((day) => (
@@ -63,7 +60,7 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
             ))}
           </View>
         ))}
-      </Animated.View>
+      </Enter>
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import type { TextVariant } from '../theme/typography';
 import { textVariants } from '../theme/typography';
+import { RollingNumber } from '../components/RollingNumber';
 import { Text, type ColorName } from '../components/Text';
 import { amountParts, type AmountFormat } from './amountParts';
 
@@ -10,6 +11,8 @@ export type AmountProps = AmountFormat & {
   value: number;
   variant?: TextVariant;
   tone?: AmountTone;
+  /** Rolls a large amount's digits when the value changes. */
+  rolling?: boolean;
 };
 
 const toneColor: Record<AmountTone, ColorName> = {
@@ -23,7 +26,13 @@ const toneColor: Record<AmountTone, ColorName> = {
  * A money value. At `amount` size and above, the sign and symbol are drawn
  * small and grey before the digits; smaller sizes keep them inline.
  */
-export function Amount({ value, variant = 'body', tone = 'default', ...format }: AmountProps) {
+export function Amount({
+  value,
+  variant = 'body',
+  tone = 'default',
+  rolling = false,
+  ...format
+}: AmountProps) {
   const { sign, symbol, number } = amountParts(value, format);
   const color = toneColor[tone];
   const label = `${sign}${symbol} ${number}`;
@@ -44,9 +53,15 @@ export function Amount({ value, variant = 'body', tone = 'default', ...format }:
       <Text variant={prefixVariant} color={tone === 'default' ? 'textMuted' : color} tabular>
         {`${sign}${symbol}`}
       </Text>
-      <Text variant={variant} color={color} tabular>
-        {number}
-      </Text>
+      {rolling ? (
+        <RollingNumber variant={variant} color={color}>
+          {number}
+        </RollingNumber>
+      ) : (
+        <Text variant={variant} color={color} tabular>
+          {number}
+        </Text>
+      )}
     </View>
   );
 }

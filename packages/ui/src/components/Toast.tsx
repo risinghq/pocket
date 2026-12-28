@@ -10,12 +10,14 @@ import {
 } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  runOnJS,
+  ReduceMotion,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, type HapticKind } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
 import { durations, springs } from '../theme/motion';
@@ -108,22 +110,27 @@ function ToastView({
   const icon = icons[tone];
 
   useEffect(() => {
-    shown.value = withSpring(1, springs.smooth);
+    const always = { reduceMotion: ReduceMotion.Never };
+
+    shown.value = withSpring(1, { ...springs.smooth, ...always });
     const timer = setTimeout(() => {
-      shown.value = withTiming(0, { duration: durations.base }, (finished) => {
-        if (finished) runOnJS(onHidden)();
+      shown.value = withTiming(0, { duration: durations.base, ...always }, (finished) => {
+        if (finished) scheduleOnRN(onHidden);
       });
     }, duration);
     return () => clearTimeout(timer);
   }, [shown, duration, onHidden]);
 
-  const style = useAnimatedStyle(
-    () => ({
+  // With reduced motion the toast fades in place.
+  const distance = useReducedMotion() ? 0 : 1;
+  const style = useAnimatedStyle(() => {
+    const away = (1 - shown.value) * distance;
+
+    return {
       opacity: shown.value,
-      transform: [{ translateY: (1 - shown.value) * 24 }, { scale: 0.96 + shown.value * 0.04 }],
-    }),
-    [shown]
-  );
+      transform: [{ translateY: away * 24 }, { scale: 1 - away * 0.04 }],
+    };
+  }, [shown, distance]);
 
   return (
     <View pointerEvents="none" style={[styles.layer, { bottom: bottomOffset }]}>

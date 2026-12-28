@@ -5,16 +5,20 @@ import {
   Pressable,
   StyleSheet,
   useWindowDimensions,
+  View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import Animated, {
-  runOnJS,
+  ReduceMotion,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { useDragToClose } from '../hooks/useDragToClose';
 import { radii } from '../theme/layout';
 import { durations, easings, springs } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
@@ -30,8 +34,9 @@ export type SheetFrameProps = {
 
 /**
  * The dimmed screen and the panel that slides up over it, which `Sheet` and
- * `PageSheet` fill. Tapping the dim closes it. It stays mounted through its
- * exit so it can slide away.
+ * `PageSheet` fill. Tapping the dim closes it, and so does dragging its handle
+ * down. It stays mounted through its exit so it can slide away. With reduced
+ * motion it fades in place.
  */
 export function SheetFrame({
   visible,
@@ -39,10 +44,13 @@ export function SheetFrame({
   closeLabel = 'Cerrar',
   onShown,
   panelStyle,
+  handle,
   hasCloseButton = false,
   children,
 }: SheetFrameProps & {
   panelStyle: StyleProp<ViewStyle>;
+  /** The top of the panel, which drags it down to close it. */
+  handle?: ReactNode;
   /** Whether the panel has a close button, so a screen reader need not meet a second one in the dim. */
   hasCloseButton?: boolean;
 }) {
@@ -51,31 +59,38 @@ export function SheetFrame({
 
   const [mounted, setMounted] = useState(visible);
   const shown = useSharedValue(0);
+  const drag = useDragToClose(shown, height, onClose);
 
   const onShownRef = useRef(onShown);
   onShownRef.current = onShown;
 
   useEffect(() => {
+    const always = { reduceMotion: ReduceMotion.Never };
+
     if (visible) {
       setMounted(true);
 
       const settle = () => onShownRef.current?.();
-      shown.value = withSpring(1, springs.smooth, (finished) => {
-        if (finished) runOnJS(settle)();
+      shown.value = withSpring(1, { ...springs.smooth, ...always }, (finished) => {
+        if (finished) scheduleOnRN(settle);
       });
 
       return undefined;
     }
 
-    shown.value = withTiming(0, { duration: durations.base, easing: easings.exit });
+    shown.value = withTiming(0, { duration: durations.base, easing: easings.exit, ...always });
     const timer = setTimeout(() => setMounted(false), durations.base);
     return () => clearTimeout(timer);
   }, [visible, shown]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value) }), [shown]);
-  const slideStyle = useAnimatedStyle(
-    () => ({ transform: [{ translateY: (1 - shown.value) * height }] }),
-    [shown, height]
+  const reduced = useReducedMotion();
+  const arrivalStyle = useAnimatedStyle(
+    () =>
+      reduced
+        ? { opacity: Math.min(1, shown.value) }
+        : { transform: [{ translateY: (1 - shown.value) * height }] },
+    [shown, height, reduced]
   );
 
   return (
@@ -96,7 +111,8 @@ export function SheetFrame({
           accessibilityViewIsModal
           aria-modal
           onAccessibilityEscape={onClose}
-          style={[styles.panel, { backgroundColor: colors.background }, panelStyle, slideStyle]}>
+          style={[styles.panel, { backgroundColor: colors.background }, panelStyle, arrivalStyle]}>
+          {handle ? <View {...drag}>{handle}</View> : null}
           {children}
         </Animated.View>
       </KeyboardAvoidingView>

@@ -20,9 +20,11 @@ export { shadows } from './theme/shadows';
 export {
   durations,
   easings,
+  fillTransition,
   pressScale,
   spring,
   springs,
+  staggerDelay,
   type PhysicsSpring,
 } from './theme/motion';
 export { haptic, setHapticLevel, type HapticKind, type HapticLevel } from './theme/haptics';
@@ -80,6 +82,11 @@ export { ValueTile, type ValueTileProps } from './components/ValueTile';
 export { Wheel, type WheelOption, type WheelProps } from './components/Wheel';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { EdgeFade, type EdgeFadeProps } from './components/EdgeFade';
+
+export { Enter, type EnterFrom, type EnterProps } from './components/Enter';
+export { Expand, type ExpandProps } from './components/Expand';
+export { RollingNumber, type RollingNumberProps } from './components/RollingNumber';
+export { HoldButton, type HoldButtonProps } from './components/HoldButton';
 
 export { useSheet, type SheetState } from './hooks/useSheet';
 export { useMinute } from './hooks/useMinute';

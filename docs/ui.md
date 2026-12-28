@@ -105,6 +105,31 @@ A spring is written as a response, the seconds one undamped oscillation takes,
 and a damping fraction. `spring(response, fraction)` converts that to the mass,
 stiffness and damping Reanimated's `withSpring` takes.
 
+### Motion
+
+An app builds its motion from these parts, and writes no animation of its own
+until none of them fits:
+
+| The motion                                  | Use                                            |
+| ------------------------------------------- | ---------------------------------------------- |
+| Content arrives, alone or one after another | `Enter`, with `from` and `order`               |
+| A page turns to the next or the previous    | `Enter` with a new `key`, `from` right or left |
+| A section opens under what was pressed      | `Expand`                                       |
+| A total changes after an action             | `RollingNumber`, or `rolling` on an `Amount`   |
+| A press starts work that takes a while      | `busy` on the `Button`                         |
+| An action cannot be undone                  | `HoldButton`                                   |
+| A control changes its fill with its state   | `fillTransition` in its style                  |
+
+Motion explains a change or answers a press. What a person does all day, such as
+switching tabs or typing an amount, does not wait for one.
+
+Animate `transform` and `opacity`. `Expand` animates a height because it pushes
+what follows it, and `BudgetMeter` a width because its segments share a row.
+
+Reanimated skips an animation when the phone asks for less motion. A part whose
+fade still helps sets `ReduceMotion.Never` on it and drops only the movement:
+`Enter` and the sheets fade in place.
+
 ### Surfaces
 
 Four greys stack in this order: `background` for the screen, `card` for a
@@ -124,7 +149,11 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Text`                        | Any text. Takes a `variant`, `weight`, color name and `tabular`.                                                                                                   |
 | `PressableScale`              | The base of every tappable control: shrinks on a spring while held. `feedback` adds a haptic on press.                                                             |
-| `Button`                      | `primary` (dark accent), `secondary` (grey) or `plain`, in `regular` or `small` (pill) size.                                                                       |
+| `Button`                      | `primary` (dark accent), `secondary` (grey) or `plain`, in `regular` or `small` (pill) size. `busy` shows a spinner and ignores presses.                           |
+| `HoldButton`                  | Confirms what cannot be undone: it fills while held for a second and drains when let go. A screen reader acts with its double tap.                                 |
+| `Enter`                       | Content that fades in as it mounts, from its place, below or a side.                                                                                               |
+| `Expand`                      | Content that opens under what was pressed and pushes the rest down.                                                                                                |
+| `RollingNumber`               | A number whose digits roll to the new value.                                                                                                                       |
 | `IconTile`                    | A rounded square with an emoji or icon on a tint, for categories and settings rows.                                                                                |
 | `Amount`, `amountParts()`     | Money in the app's currency. At `amount` size and above, the sign and symbol shrink and turn grey beside the number.                                               |
 | `ListSection`, `ListRow`      | A titled grey card of 48-point rows with hairlines between them. A row with `onPress` shows a chevron.                                                             |
@@ -141,7 +170,7 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | `BudgetSummaryCard`           | The overall budget: the large amount left or over, and a meter split by category. Pressable like `BudgetCard`.                                                     |
 | `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                               |
 | `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data. |
-| `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim closes it; it stays mounted until it has slid away.                                                           |
+| `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim or dragging its title down closes it; it stays mounted until it has slid away.                                |
 | `ChoiceSheet`                 | A sheet that asks one question with a few answers. `destructive` draws the answers as deletions.                                                                   |
 | `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                               |
 | `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                          |
@@ -160,7 +189,8 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                   |
 
 `TransactionRow` takes `onLongPress` for the row's actions, such as delete. Rows
-have no swipe actions, so the package needs no gesture library.
+have no swipe actions, and React Native's `PanResponder` drags the sheets, so
+the package needs no gesture library.
 
 `useSheet()` holds a sheet's open state and the record it shows. The record
 outlives the closing slide, and `session` changes on every `show`, so a form

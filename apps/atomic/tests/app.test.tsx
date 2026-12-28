@@ -5,7 +5,7 @@ import { File } from 'expo-file-system';
 // so this is the call the OS share sheet would receive.
 import nativeSharing from 'expo-sharing/build/SharingNativeModule';
 import { Root } from '../src/Root';
-import { freshStore, renderWith } from './render';
+import { confirmHeld, freshStore, renderWith } from './render';
 
 async function typeAmount(user: ReturnType<typeof userEvent.setup>, digits: string) {
   // A user presses the keys one after another; the pad reads them in order.
@@ -185,7 +185,7 @@ describe('settings', () => {
 
     await user.press(await screen.findByRole('tab', { name: 'Ajustes' }));
     await user.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
-    await user.press(await screen.findByRole('button', { name: 'Borrar todo' }));
+    await confirmHeld('Mantén presionado para borrar');
 
     expect(await screen.findByRole('button', { name: 'Empezar' })).toBeOnTheScreen();
     expect(await store.transactions()).toEqual([]);

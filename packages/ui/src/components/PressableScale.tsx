@@ -4,6 +4,7 @@ import {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  type CSSTransitionProperties,
 } from 'react-native-reanimated';
 import { haptic, type HapticKind } from '../theme/haptics';
 import { pressScale, springs } from '../theme/motion';
@@ -11,7 +12,7 @@ import { pressScale, springs } from '../theme/motion';
 const AnimatedPressable = createAnimatedComponent(Pressable);
 
 export type PressableScaleProps = Omit<PressableProps, 'style'> & {
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle | CSSTransitionProperties>;
   /**
    * The haptic played on press. A plain press plays none; a haptic marks a
    * commit such as saving or switching tabs.

@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   Card,
-  durations,
+  Enter,
+  Expand,
   FieldRow,
   SeparatedRows,
   space,
@@ -11,7 +12,6 @@ import {
 } from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { capitalize, shortDateLabel, shortWeekday, timeLabel } from '../calendar/format';
 import type { EventKind, WeekStart } from '../calendar/model';
@@ -76,18 +76,20 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
         ) : null}
       </View>
 
-      {open ? (
-        <Animated.View key={open} entering={FadeIn.duration(durations.base)} style={styles.picker}>
-          <EdgePicker
-            edge={open}
-            fields={fields}
-            timed={!allDay}
-            onChange={onChange}
-            today={today}
-            weekStart={weekStart}
-          />
-        </Animated.View>
-      ) : null}
+      <Expand open={open !== null}>
+        {open ? (
+          <Enter key={open} style={styles.picker}>
+            <EdgePicker
+              edge={open}
+              fields={fields}
+              timed={!allDay}
+              onChange={onChange}
+              today={today}
+              weekStart={weekStart}
+            />
+          </Enter>
+        ) : null}
+      </Expand>
 
       {kind === 'birthday' ? null : (
         <SeparatedRows>

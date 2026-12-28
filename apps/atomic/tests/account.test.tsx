@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Root } from '../src/Root';
 import { FakeCloud } from './cloud';
-import { freshStore, renderWith } from './render';
+import { confirmHeld, freshStore, renderWith } from './render';
 
 const ANA = 'ana@example.com';
 
@@ -315,7 +315,7 @@ describe('leaving', () => {
     await screen.findByText('Sincronizado');
 
     await user.press(screen.getByRole('button', { name: 'Eliminar cuenta' }));
-    await user.press((await screen.findAllByRole('button', { name: 'Eliminar cuenta' })).at(-1)!);
+    await confirmHeld('Mantén presionado para eliminar');
 
     expect(await screen.findByRole('button', { name: 'Continuar con Google' })).toBeOnTheScreen();
     expect(cloud.accounts.has(ANA)).toBe(false);
@@ -330,7 +330,7 @@ describe('leaving', () => {
     await screen.findByText('Sincronizado');
 
     await user.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
-    await user.press(await screen.findByRole('button', { name: 'Borrar todo' }));
+    await confirmHeld('Mantén presionado para borrar');
 
     expect(await screen.findByRole('button', { name: 'Empezar' })).toBeOnTheScreen();
     expect(cloud.held(ANA).transactions).toEqual([]);
@@ -346,7 +346,7 @@ describe('leaving', () => {
     cloud.online = false;
 
     await user.press(screen.getByRole('button', { name: 'Borrar todos los datos' }));
-    await user.press(await screen.findByRole('button', { name: 'Borrar todo' }));
+    await confirmHeld('Mantén presionado para borrar');
 
     expect(await screen.findByText('No se pudo borrar. Revisa tu conexión.')).toBeOnTheScreen();
     expect(await store.transactions()).toHaveLength(1);

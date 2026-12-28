@@ -2,10 +2,12 @@ import { currencies, currencyChoice, hapticLevels, weekStartOf, weekStarts } fro
 import { Screen } from '@rising/app';
 import {
   Field,
+  HoldButton,
   ListRow,
   ListSection,
   SegmentedControl,
   Sheet,
+  Text,
   Toggle,
   useSheet,
   useToast,
@@ -175,14 +177,12 @@ export function SettingsScreen() {
         onClose={confirmErase.hide}
         title="¿Borrar todos los datos?"
         bottomInset={insets.bottom}>
-        <ListSection
-          footer={
-            signedIn
-              ? 'Se borran los movimientos, los recurrentes, los presupuestos y los ajustes de este dispositivo y de tu cuenta. No se puede deshacer.'
-              : 'Se borran los movimientos, los recurrentes, los presupuestos y los ajustes. No se puede deshacer.'
-          }>
-          <ListRow title="Borrar todo" destructive onPress={() => void eraseAll()} />
-        </ListSection>
+        <Text variant="subheadline" color="textMuted">
+          {signedIn
+            ? 'Se borran los movimientos, los recurrentes, los presupuestos y los ajustes de este dispositivo y de tu cuenta. No se puede deshacer.'
+            : 'Se borran los movimientos, los recurrentes, los presupuestos y los ajustes. No se puede deshacer.'}
+        </Text>
+        <HoldButton label="Mantén presionado para borrar" onConfirm={() => void eraseAll()} />
       </Sheet>
     </Screen>
   );
