@@ -44,7 +44,11 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
         </Text>
       ))}
       {detail ? (
-        <Text variant={narrow ? 'caption2' : 'footnote'} style={{ color: ink }}>
+        <Text
+          variant={narrow ? 'caption2' : 'footnote'}
+          maxFontSizeMultiplier={1.2}
+          numberOfLines={1}
+          style={{ color: ink }}>
           {detail}
         </Text>
       ) : null}

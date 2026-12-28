@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { placeInColumns, type Placed } from '../calendar/columns';
 import { addDays, atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
-import { dateLabel, spokenLabel, whenLabel } from '../calendar/format';
+import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
 import { hourHeight } from '../layout';
 import { EventBlock } from './EventBlock';
@@ -69,7 +69,8 @@ function TimedEvent({ placed, day, narrow, onPress }: TimedEventProps) {
 
   const height = (length / 60) * hourHeight;
 
-  const when = whenLabel(occurrence);
+  // Beside another event the full range does not fit, and the height shows the end.
+  const when = columns > 1 ? timeLabel(start) : whenLabel(occurrence);
 
   return (
     <PressableScale
