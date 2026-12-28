@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { space } from '../theme/layout';
+import { EdgeFade } from './EdgeFade';
 import { RoundButton } from './RoundButton';
 import { SheetFrame, type SheetFrameProps } from './SheetFrame';
 import { Text } from './Text';
@@ -44,6 +45,7 @@ export function PageSheet({
         contentContainerStyle={[styles.content, { paddingBottom: bottomInset + space.xxl }]}>
         {children}
       </ScrollView>
+      <EdgeFade edge="bottom" height={bottomInset + space.xxl} />
     </SheetFrame>
   );
 }
