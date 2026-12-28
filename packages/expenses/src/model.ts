@@ -1,3 +1,4 @@
+import type { Every, WeekStart } from '@rising/dates';
 import type { Cents } from './money';
 
 export type Kind = 'expense' | 'income';
@@ -26,8 +27,6 @@ export type Transaction = {
   at: number;
 };
 
-export type Every = 'day' | 'week' | 'month' | 'year';
-
 /**
  * A transaction that repeats. Its first occurrence falls at `start` and each
  * later one `every` interval after it; the store records the ones that are due.
@@ -52,9 +51,6 @@ export type Budget = {
   amount: Cents;
   period: BudgetPeriod;
 };
-
-/** The first day of a week, as `Date.getDay()` numbers it: 0 Sunday, 1 Monday. */
-export type WeekStart = 0 | 1;
 
 /** Which haptics play: none, only the outcome of an action (a save, an error), or also every switch and press. */
 export type HapticLevel = 'off' | 'essential' | 'all';

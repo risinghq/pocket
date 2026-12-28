@@ -2,12 +2,11 @@ import {
   contains,
   periodOf,
   shiftPeriod,
-  type Category,
   type Period,
   type Span,
-  type Transaction,
   type WeekStart,
-} from '@rising/core';
+} from '@rising/dates';
+import type { Category, Transaction } from '@rising/expenses';
 import { periodTitle } from '../format';
 import { categoryOf } from './DataProvider';
 

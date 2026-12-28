@@ -1,5 +1,5 @@
-import { openStore, type Store } from '@rising/core';
-import { memoryDatabase } from '@rising/core/testing';
+import { openStore, type Store } from '@rising/expenses';
+import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider, ToastProvider } from '@rising/ui';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';

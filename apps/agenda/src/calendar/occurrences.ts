@@ -1,4 +1,4 @@
-import { occurrenceAt, type Every } from '@rising/core';
+import { occurrenceAt, type Every } from '@rising/dates';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
 import { plain } from './format';
 import type { Agenda, CalendarEvent, Mark } from './model';

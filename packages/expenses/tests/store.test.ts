@@ -1,6 +1,7 @@
+import { periodOf } from '@rising/dates';
+import { memoryDatabase } from '@rising/store/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defaultCategories, migrations, openStore, periodOf, type Store } from '../src';
-import { memoryDatabase } from '../testing/memory-database';
+import { defaultCategories, migrations, openStore, type Store } from '../src';
 
 let store: Store;
 let db: ReturnType<typeof memoryDatabase>;

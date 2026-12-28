@@ -6,8 +6,8 @@
    [`openAppStore`](../src/data/openAppStore.ts).
 2. `openAppStore` opens `atomic.db` with expo-sqlite and runs the migrations. It
    then imports what the AsyncStorage version of the app left
-   ([Core](../../../docs/core.md#the-asyncstorage-import)) and seeds the default
-   categories on a new install.
+   ([Expenses](../../../docs/expenses.md#the-asyncstorage-import)) and seeds the
+   default categories on a new install.
 3. [`DataProvider`](../src/data/DataProvider.tsx) records the recurring
    transactions that came due, then loads the snapshot: every category (archived
    ones included), the transactions, the budgets, the recurring rules and the
@@ -86,7 +86,7 @@ month's net gives way to the count and the net of what was found.
 **Repetir** on the entry form's category step offers Semanal, Mensual and Anual
 for a new entry. Picking the category then saves with `addRecurring`, which
 records the first transaction at once
-([Core](../../../docs/core.md#recurring-transactions)).
+([Expenses](../../../docs/expenses.md#recurring-transactions)).
 
 Every snapshot load runs `applyRecurring` first, so the occurrences that came
 due while the app was closed appear when it opens, after a write and after a
@@ -169,8 +169,8 @@ write ─► writes + 1 ─► sync ─► POST /sync ─► completeSync ─►
    at a time; a request made during a sync runs one more after it.
    [`syncStore`](../src/account/syncStore.ts) sends the pending changes and
    applies the reply, page by page while the Worker reports more
-   ([Core](../../../docs/core.md#sync)). When records arrive, `reload` refreshes
-   the snapshot.
+   ([Expenses](../../../docs/expenses.md#sync)). When records arrive, `reload`
+   refreshes the snapshot.
 4. A failed sync sets the status to offline, which Ajustes shows under the
    email; the changes stay pending for the next one. A 401 means the session
    ended elsewhere: the device signs out and keeps its data.

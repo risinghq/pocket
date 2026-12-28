@@ -1,13 +1,13 @@
-import {
-  nextOccurrence,
-  type Budget,
-  type Category,
-  type Kind,
-  type Recurring,
-  type Settings,
-  type Store,
-  type Transaction,
-} from '@rising/core';
+import { nextOccurrence } from '@rising/dates';
+import type {
+  Budget,
+  Category,
+  Kind,
+  Recurring,
+  Settings,
+  Store,
+  Transaction,
+} from '@rising/expenses';
 import {
   createContext,
   useCallback,

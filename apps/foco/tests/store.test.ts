@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { memoryDatabase } from '@rising/core/testing';
+import { memoryDatabase } from '@rising/store/testing';
 import { defaultSettings, openStore } from '../src/data/store';
 
 async function fresh(clock = { at: 1_000 }) {

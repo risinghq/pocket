@@ -1,4 +1,4 @@
-import { fromCents, parseCents, type Budget, type BudgetPeriod } from '@rising/core';
+import { fromCents, parseCents, type Budget, type BudgetPeriod } from '@rising/expenses';
 import { SegmentedControl, space, Text, tints, useToast } from '@rising/ui';
 import { Amount, applyKey, CategoryPicker, NumberPad, type CategoryOption } from '@rising/ui/money';
 import { useState } from 'react';

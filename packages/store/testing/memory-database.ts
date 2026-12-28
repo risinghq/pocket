@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import type { Database, SqlValue } from '../src/storage/database';
+import type { Database, SqlValue } from '../src/database';
 
 function bind(params: SqlValue[]): SQLInputValue[] {
   return params;

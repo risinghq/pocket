@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
-import { memoryDatabase } from '@rising/core/testing';
+import { memoryDatabase } from '@rising/store/testing';
 import type { EventDraft } from '../src/calendar/model';
 import { openStore } from '../src/data/store';
 

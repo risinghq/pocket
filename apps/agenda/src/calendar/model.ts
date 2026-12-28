@@ -1,4 +1,4 @@
-import type { Every, WeekStart } from '@rising/core';
+import type { Every, WeekStart } from '@rising/dates';
 import type { Tone } from '@rising/ui';
 import type { Zone } from './zones';
 

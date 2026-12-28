@@ -1,5 +1,6 @@
 import { screenPadding, ScreenTitle } from '@rising/app';
-import { fromCents, periodOf, totalIn, type Transaction } from '@rising/core';
+import { periodOf } from '@rising/dates';
+import { fromCents, totalIn, type Transaction } from '@rising/expenses';
 import {
   EmptyState,
   ListRow,

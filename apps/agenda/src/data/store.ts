@@ -1,4 +1,10 @@
-import { migrate, type Database, type SqlValue } from '@rising/core';
+import {
+  prepareDatabase,
+  readSettings,
+  writeSettings,
+  type Database,
+  type SqlValue,
+} from '@rising/store';
 import type { Tone } from '@rising/ui';
 import { fromUtcDay, toUtcDay } from '../calendar/dates';
 import type {
@@ -162,20 +168,7 @@ export interface StoreOptions {
 }
 
 export async function openStore(db: Database, { newId, now = Date.now }: StoreOptions) {
-  await db.execAsync(
-    'PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL'
-  );
-  await migrate(db, migrations);
-
-  async function settings(): Promise<Settings> {
-    const rows = await db.getAllAsync<{ key: string; value: string }>(
-      'SELECT key, value FROM settings',
-      []
-    );
-    const stored = Object.fromEntries(rows.map((row) => [row.key, JSON.parse(row.value)]));
-
-    return { ...defaultSettings, ...stored };
-  }
+  await prepareDatabase(db, migrations);
 
   async function load(): Promise<StoredAgenda> {
     const calendars = await db.getAllAsync<CalendarRow>(
@@ -198,7 +191,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
       })),
       events: events.map(eventOf),
       marks,
-      settings: await settings(),
+      settings: await readSettings(db, defaultSettings),
     };
   }
 
@@ -363,15 +356,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
   }
 
   async function updateSettings(change: Partial<Settings>): Promise<void> {
-    await db.withTransactionAsync(async () => {
-      for (const [key, value] of Object.entries(change)) {
-        // oxlint-disable-next-line no-await-in-loop -- the writes share one transaction.
-        await db.runAsync(
-          'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-          [key, JSON.stringify(value)]
-        );
-      }
-    });
+    await writeSettings(db, change);
   }
 
   return {

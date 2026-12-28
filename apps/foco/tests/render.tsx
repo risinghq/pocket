@@ -1,4 +1,4 @@
-import { memoryDatabase } from '@rising/core/testing';
+import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider } from '@rising/ui';
 import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';

@@ -1,4 +1,4 @@
-import type { Store } from '@rising/core';
+import type { Store } from '@rising/expenses';
 import { tints } from '@rising/ui';
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';

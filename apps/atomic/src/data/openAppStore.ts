@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { importLegacy, openStore, type Store } from '@rising/core';
+import { importLegacy, openStore, type Store } from '@rising/expenses';
 import { randomUUID } from 'expo-crypto';
 import { openDatabaseAsync } from 'expo-sqlite';
 

@@ -1,4 +1,4 @@
-import type { WeekStart } from '@rising/core';
+import type { WeekStart } from '@rising/dates';
 import { addDays, dayOf, daysBetween, hour, minuteOfDay, type Day } from './dates';
 import type { CalendarEvent, Repeat } from './model';
 import type { Occurrence } from './occurrences';

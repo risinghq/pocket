@@ -1,20 +1,22 @@
 # Repository layout
 
-atomic is a [bun workspace](https://bun.sh/docs/install/workspaces). Each app
+pocket is a [bun workspace](https://bun.sh/docs/install/workspaces). Each app
 under `apps/` is an Expo app, except `apps/api`, a Cloudflare Worker. Code that
 more than one app uses lives in a package under `packages/`.
 
-| Workspace                               | Package        | Owns                                                               |
-| --------------------------------------- | -------------- | ------------------------------------------------------------------ |
-| [`apps/atomic`](../apps/atomic)         | `atomic`       | The expense tracker. Its manual is in `apps/atomic/docs/`.         |
-| [`apps/agenda`](../apps/agenda)         | `agenda`       | The calendar: events, tasks and birthdays, kept on the phone.      |
-| [`apps/foco`](../apps/foco)             | `foco`         | The focus timer: what you are doing, and a chime as time passes.   |
-| [`apps/catalog`](../apps/catalog)       | `catalog`      | A gallery of every shared component. See [UI](ui.md#catalog).      |
-| [`apps/segment`](../apps/segment)       | `segment`      | Offline image segmentation on the phone, to compare models.        |
-| [`apps/api`](../apps/api/src)           | `api`          | Sign-in and sync on Cloudflare. See [API](api.md).                 |
-| [`packages/app`](../packages/app/src)   | `@rising/app`  | The frame of an app: its start, its screens and Android's back.    |
-| [`packages/ui`](../packages/ui/src)     | `@rising/ui`   | The theme and components the apps share. See [UI](ui.md).          |
-| [`packages/core`](../packages/core/src) | `@rising/core` | The data model, period math and SQLite store. See [Core](core.md). |
+| Workspace                                       | Package            | Owns                                                              |
+| ----------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| [`apps/atomic`](../apps/atomic)                 | `atomic`           | The expense tracker. Its manual is in `apps/atomic/docs/`.        |
+| [`apps/agenda`](../apps/agenda)                 | `agenda`           | The calendar: events, tasks and birthdays, kept on the phone.     |
+| [`apps/foco`](../apps/foco)                     | `foco`             | The focus timer: what you are doing, and a chime as time passes.  |
+| [`apps/catalog`](../apps/catalog)               | `catalog`          | A gallery of every shared component. See [UI](ui.md#catalog).     |
+| [`apps/segment`](../apps/segment)               | `segment`          | Offline image segmentation on the phone, to compare models.       |
+| [`apps/api`](../apps/api/src)                   | `api`              | Sign-in and sync on Cloudflare. See [API](api.md).                |
+| [`packages/app`](../packages/app/src)           | `@rising/app`      | The frame of an app: its start, its screens and Android's back.   |
+| [`packages/ui`](../packages/ui/src)             | `@rising/ui`       | The theme and components the apps share. See [UI](ui.md).         |
+| [`packages/store`](../packages/store/src)       | `@rising/store`    | What every app's SQLite store starts from. See [Store](store.md). |
+| [`packages/dates`](../packages/dates/src)       | `@rising/dates`    | Periods and repeats. See [Dates](dates.md).                       |
+| [`packages/expenses`](../packages/expenses/src) | `@rising/expenses` | The expense model, totals and store. See [Expenses](expenses.md). |
 
 ## Starting an app
 

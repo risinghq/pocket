@@ -1,6 +1,6 @@
+import { memoryDatabase } from '@rising/store/testing';
 import { describe, expect, it } from 'vitest';
 import { countChanges, migrations, noChanges, openStore, type Changes, type Store } from '../src';
-import { memoryDatabase } from '../testing/memory-database';
 
 type Kept = { table: keyof Changes; key: string; record: { updatedAt: number }; seq: number };
 

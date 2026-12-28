@@ -1,5 +1,5 @@
 import { Screen } from '@rising/app';
-import { budgetStatus, fromCents, totalsByCategory, type Budget } from '@rising/core';
+import { budgetStatus, fromCents, totalsByCategory, type Budget } from '@rising/expenses';
 import { Button, EmptyState, ListRow, ListSection, Sheet, space, useSheet } from '@rising/ui';
 import { BudgetCard, BudgetSummaryCard, type MeterSegment } from '@rising/ui/money';
 import { StyleSheet, View } from 'react-native';

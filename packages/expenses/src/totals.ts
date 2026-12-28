@@ -1,6 +1,13 @@
+import {
+  contains,
+  elapsedShare,
+  periodOf,
+  type Period,
+  type Span,
+  type WeekStart,
+} from '@rising/dates';
 import type { Cents } from './money';
-import type { Budget, Kind, Transaction, WeekStart } from './model';
-import { contains, elapsedShare, periodOf, type Period, type Span } from './period';
+import type { Budget, Kind, Transaction } from './model';
 
 /** The sum of one kind of transaction inside the span. */
 export function totalIn(

@@ -1,4 +1,5 @@
-import { periodOf, shiftPeriod, type Transaction } from '@rising/core';
+import { periodOf, shiftPeriod } from '@rising/dates';
+import type { Transaction } from '@rising/expenses';
 import { describe, expect, it } from '@jest/globals';
 import { budgetLine, dayTitle, daysLeft, groupByDay, periodTitle } from '../src/format';
 
