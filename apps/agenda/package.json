@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@rising/app": "workspace:*",
-    "@rising/core": "workspace:*",
+    "@rising/dates": "workspace:*",
+    "@rising/store": "workspace:*",
     "@rising/ui": "workspace:*",
     "expo": "^58.1.3",
     "expo-build-properties": "~58.0.12",

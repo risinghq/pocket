@@ -1,9 +1,9 @@
 # Architecture
 
-agenda is one state-driven shell over `@rising/ui`, in its soft look, and
-`@rising/core`. The whole calendar is read into memory from a small SQLite
-store, every view derives the days it shows from it, and reminders are local
-notifications the system holds.
+agenda is one state-driven shell over `@rising/ui`, in its soft look,
+`@rising/store` and `@rising/dates`. The whole calendar is read into memory from
+a small SQLite store, every view derives the days it shows from it, and
+reminders are local notifications the system holds.
 
 ```text
 index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen

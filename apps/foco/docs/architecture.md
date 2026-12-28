@@ -1,6 +1,6 @@
 # Architecture
 
-foco is one state-driven shell over `@rising/ui` and `@rising/core`. It keeps
+foco is one state-driven shell over `@rising/ui` and `@rising/store`. It keeps
 its own small store: the chime settings and a log of start, switch and stop
 events. The chimes themselves are local notifications the system holds, so they
 arrive with the app closed.

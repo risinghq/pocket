@@ -1,4 +1,5 @@
-import type { WeekStart } from './model';
+/** The first day of a week, as `Date.getDay()` numbers it: 0 Sunday, 1 Monday. */
+export type WeekStart = 0 | 1;
 
 /** A half-open time range: `start` is inside it, `end` is not. */
 export type Span = { start: Date; end: Date };

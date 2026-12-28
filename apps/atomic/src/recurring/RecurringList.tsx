@@ -1,4 +1,5 @@
-import { nextOccurrence, type Recurring } from '@rising/core';
+import { nextOccurrence } from '@rising/dates';
+import type { Recurring } from '@rising/expenses';
 import { IconTile, ListRow, ListSection } from '@rising/ui';
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';

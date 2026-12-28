@@ -1,13 +1,6 @@
+import { bucketsOf, periodOf } from '@rising/dates';
 import { describe, expect, it } from 'vitest';
-import {
-  budgetStatus,
-  bucketsOf,
-  periodOf,
-  totalIn,
-  totalsByBucket,
-  totalsByCategory,
-  type Transaction,
-} from '../src';
+import { budgetStatus, totalIn, totalsByBucket, totalsByCategory, type Transaction } from '../src';
 
 const at = (day: number, hour = 12) => new Date(2026, 2, day, hour).getTime();
 

@@ -1,15 +1,12 @@
 import {
   bucketsOf,
-  fromCents,
   periodOf,
   samePeriod,
-  type BudgetStatus,
-  type Cents,
   type Period,
   type Span,
-  type Transaction,
   type WeekStart,
-} from '@rising/core';
+} from '@rising/dates';
+import { fromCents, type BudgetStatus, type Cents, type Transaction } from '@rising/expenses';
 
 const locale = 'es-PE';
 

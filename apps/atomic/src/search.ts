@@ -1,4 +1,4 @@
-import { fromCents, type Transaction } from '@rising/core';
+import { fromCents, type Transaction } from '@rising/expenses';
 
 /** Lowercase, without accents, so "cafe" finds "Café". */
 function fold(text: string): string {

@@ -1,16 +1,6 @@
 import { Screen } from '@rising/app';
-import {
-  bucketsOf,
-  fromCents,
-  periodOf,
-  samePeriod,
-  shiftPeriod,
-  totalIn,
-  totalsByBucket,
-  totalsByCategory,
-  type Kind,
-  type PeriodKind,
-} from '@rising/core';
+import { bucketsOf, periodOf, samePeriod, shiftPeriod, type PeriodKind } from '@rising/dates';
+import { fromCents, totalIn, totalsByBucket, totalsByCategory, type Kind } from '@rising/expenses';
 import {
   BarChart,
   EmptyState,

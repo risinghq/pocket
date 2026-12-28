@@ -8,9 +8,12 @@
    how the tests are laid out.
 4. [UI](ui.md): the shared theme and components in `@rising/ui`, and the catalog
    app that shows them.
-5. [Core](core.md): the data model, money and period math, and the SQLite store
-   in `@rising/core`, with its migrations and the AsyncStorage import.
-6. [API](api.md): the Worker that signs people in and syncs their records, and
+5. [Store](store.md): what every app's SQLite store starts from: migrations,
+   settings and the test database.
+6. [Dates](dates.md): weeks, months and years, and the days a repeat falls on.
+7. [Expenses](expenses.md): the expense model, its totals and its store, with
+   sync and the AsyncStorage import.
+8. [API](api.md): the Worker that signs people in and syncs their records, and
    how it deploys.
 
 The atomic app has its own manual:

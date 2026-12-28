@@ -1,4 +1,5 @@
-import type { Every, HapticLevel, WeekStart } from '@rising/core';
+import type { Every, WeekStart } from '@rising/dates';
+import type { HapticLevel } from '@rising/expenses';
 
 /** How often a new transaction repeats. Daily repeats are left out: nobody pays rent daily. */
 export const repeats = [

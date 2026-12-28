@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { Database } from '../src/storage/database';
+import type { Database } from '../src/database';
 
 // Fails the typecheck when expo-sqlite's database stops fitting the interface
 // the store is written against.

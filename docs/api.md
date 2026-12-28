@@ -106,9 +106,9 @@ cursor:
 }
 ```
 
-The app passes the reply to `completeSync` (see [Core](core.md#sync)). When
-`more` is true the reply holds the first 2,000 records, and the app syncs again
-for the rest.
+The app passes the reply to `completeSync` (see [Expenses](expenses.md#sync)).
+When `more` is true the reply holds the first 2,000 records, and the app syncs
+again for the rest.
 
 The Worker stores each record as the app sent it and reads only its id (a
 setting's `key`) and `updatedAt`. It keeps the copy with the newer `updatedAt`.
@@ -127,10 +127,11 @@ new numbered file; never edit one that has run. Apply them locally with
 
 ## Deploy
 
-A push to `master` that touches `apps/api`, `packages/core` or `bun.lock` runs
-[`deploy-api.yml`](../.github/workflows/deploy-api.yml): typecheck, tests, the
-remote migrations, then `wrangler deploy`. It reads the repository secret
-`CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`.
+A push to `master` that touches `apps/api`, `packages/expenses`, a package it
+uses or `bun.lock` runs [`deploy-api.yml`](../.github/workflows/deploy-api.yml):
+typecheck, tests, the remote migrations, then `wrangler deploy`. It reads the
+repository secret `CLOUDFLARE_API_TOKEN` and the variable
+`CLOUDFLARE_ACCOUNT_ID`.
 
 The OAuth clients are set once as Worker secrets:
 

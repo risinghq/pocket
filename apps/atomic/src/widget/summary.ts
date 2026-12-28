@@ -1,12 +1,12 @@
+import { periodOf } from '@rising/dates';
 import {
   budgetStatus,
-  periodOf,
   totalIn,
   type Budget,
   type Settings,
   type Store,
   type Transaction,
-} from '@rising/core';
+} from '@rising/expenses';
 import { budgetLine, formatMoney, periodTitle } from '../format';
 
 /** The three lines the home-screen widget shows. */

@@ -15,16 +15,16 @@ bun run check
 
 `bun run test` runs each workspace's `test` script and exits non-zero if a test
 fails. `apps/atomic` and `packages/ui` run Jest with the `jest-expo` preset
-([`jest.config.js`](../apps/atomic/jest.config.js)). `packages/core` holds no
-React Native code and runs Vitest. `apps/api` runs Vitest inside workerd against
-a local D1; its tests replace only the Google, GitHub and Resend servers (see
-[API](api.md)).
+([`jest.config.js`](../apps/atomic/jest.config.js)). `packages/store`,
+`packages/dates` and `packages/expenses` hold no React Native code and run
+Vitest. `apps/api` runs Vitest inside workerd against a local D1; its tests
+replace only the Google, GitHub and Resend servers (see [API](api.md)).
 
 One workspace, one file or one directory:
 
 ```bash
 bun run --cwd apps/atomic test
-cd packages/core && bunx vitest run tests/period.test.ts
+cd packages/dates && bunx vitest run tests/period.test.ts
 cd apps/atomic && TZ=America/Lima bunx jest tests/app.test.tsx
 ```
 
@@ -54,7 +54,7 @@ Layout in the atomic app:
   `dropsAfterSignIn`, `pageSize`, `signingInAs` or `providersSetUp` to shape
   what the app meets.
 - [`tests/render.tsx`](../apps/atomic/tests/render.tsx) opens a real store on
-  `memoryDatabase` from `@rising/core/testing` and wraps a screen in the theme,
+  `memoryDatabase` from `@rising/store/testing` and wraps a screen in the theme,
   toast, data and account providers.
 - The `test` script pins `TZ=America/Lima`, because day and period labels depend
   on the local time zone.

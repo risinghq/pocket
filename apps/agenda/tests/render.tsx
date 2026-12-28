@@ -1,4 +1,4 @@
-import { memoryDatabase } from '@rising/core/testing';
+import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider } from '@rising/ui';
 import { softLook } from '@rising/ui/soft';
 import { render } from '@testing-library/react-native';

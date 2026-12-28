@@ -1,4 +1,4 @@
-import type { Category, Kind } from '@rising/core';
+import type { Category, Kind } from '@rising/expenses';
 import {
   Button,
   Field,

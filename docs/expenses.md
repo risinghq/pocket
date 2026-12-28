@@ -1,8 +1,10 @@
-# Core
+# Expenses
 
-`@rising/core` holds the data model, the money and period math, and the SQLite
-store that every app shares. It is plain TypeScript and imports nothing from
-Expo or React Native, so its tests run in Node.
+`@rising/expenses` holds the expense model, its totals and its SQLite store.
+atomic keeps its data in it, and the Worker takes the sync types from it. It is
+plain TypeScript and imports nothing from Expo or React Native, so its tests run
+in Node. Periods and repeats come from [`@rising/dates`](dates.md), and the
+database from [`@rising/store`](store.md).
 
 ## Model
 
@@ -22,17 +24,6 @@ only to convert old float amounts.
 ones the old AsyncStorage app stored, so imported transactions keep their
 category.
 
-## Periods
-
-A `Period` is a week, month or year in local time, with an inclusive `start` and
-an exclusive `end`. `periodOf(kind, date, weekStart)` finds the one around a
-date, and `shiftPeriod` steps back or forward. `bucketsOf` splits a period into
-the chart's bars: days for a week or month, months for a year.
-
-Periods are built from calendar fields, never by adding milliseconds, so a day
-is still a calendar day across a daylight-saving change. The tests run in
-`America/New_York` to cross one.
-
 ## Totals
 
 `totalIn`, `totalsByCategory` and `totalsByBucket` sum transactions inside a
@@ -41,17 +32,11 @@ its current period, which the budget meter draws as its pace tick.
 
 ## Recurring transactions
 
-`occurrenceAt(start, every, index)` is the time of a rule's occurrence number
-`index`, built from calendar fields like a period. A monthly or yearly rule
-keeps the start's day of the month, or takes the last day of a shorter month: a
-rule that starts on January 31 falls on February 28, then March 31. `dueIndexes`
-lists the occurrences due by a moment, and `nextOccurrence` gives the first one
-after it ([`recurring.ts`](../packages/core/src/recurring.ts)).
-
-`addRecurring` saves a rule and records the occurrences already due, so a rule
-that starts now records its first transaction at once. `applyRecurring` records
-every occurrence due by `now` and returns how many it recorded. The app calls it
-before each snapshot load.
+A rule's occurrences fall on the days [`@rising/dates`](dates.md#repeats) gives
+for its `start` and `every`. `addRecurring` saves a rule and records the
+occurrences already due, so a rule that starts now records its first transaction
+at once. `applyRecurring` records every occurrence due by `now` and returns how
+many it recorded. The app calls it before each snapshot load.
 
 - An occurrence is a plain transaction with the id
   `occurrenceId(ruleId, index)`. Two devices that record the same occurrence
@@ -66,27 +51,26 @@ before each snapshot load.
 
 ## Store
 
-`openStore(db, { newId })` turns on foreign keys, sets WAL journaling with
-`synchronous = NORMAL`, runs the migrations and returns the reads and writes.
-The app passes an `expo-sqlite` database and `expo-crypto`'s `randomUUID`:
+`openStore(db, { newId })` prepares the database and returns the reads and
+writes. The app passes an `expo-sqlite` database and `expo-crypto`'s
+`randomUUID`:
 
 ```ts
 import { openDatabaseAsync } from 'expo-sqlite';
 import { randomUUID } from 'expo-crypto';
-import { openStore } from '@rising/core';
+import { openStore } from '@rising/expenses';
 
 const store = await openStore(await openDatabaseAsync('atomic.db'), {
   newId: randomUUID,
 });
 ```
 
-The store depends only on the `Database` interface, the five methods it calls on
-expo-sqlite's `SQLiteDatabase`. A type test fails the typecheck if expo-sqlite's
-database stops fitting it. The tests pass an in-memory `node:sqlite` database
-behind the same methods, so they run real SQL. The package exports it as
-`memoryDatabase` from `@rising/core/testing`
-([`testing/memory-database.ts`](../packages/core/testing/memory-database.ts))
-for the apps' tests. It needs Node, so app code never imports it.
+Each subject has its own file in [`storage/`](../packages/expenses/src/storage):
+categories, transactions, budgets, recurring rules, settings and sync. The
+records that sync share
+[`syncedTable.ts`](../packages/expenses/src/storage/syncedTable.ts), which owns
+the columns described under [Sync](#sync), and `store.ts` puts the parts
+together.
 
 The schema enforces what the types promise: a positive amount, a known category
 and one budget per category plus one overall. `setBudget` replaces the budget
@@ -100,7 +84,7 @@ it. Records also carry `deleted`: a deletion keeps the row as a tombstone, so it
 reaches the other devices, and every read skips it. `now` in the store options
 sets the clock; it defaults to `Date.now`.
 
-A sync runs three calls ([`sync.ts`](../packages/core/src/sync.ts) holds the
+A sync runs three calls ([`sync.ts`](../packages/expenses/src/sync.ts) holds the
 types):
 
 ```ts
@@ -125,10 +109,9 @@ await store.completeSync({ pushed, pulled, cursor });
 
 ### Migrations
 
-[`migrations.ts`](../packages/core/src/storage/migrations.ts) lists one SQL
-script per schema version, and SQLite's `user_version` records how many have
-run. Add a change as a new entry at the end. Never edit one that has shipped:
-installed databases have already run it.
+[`migrations.ts`](../packages/expenses/src/storage/migrations.ts) lists the
+schema's versions. See [how migrations run](store.md#migrations) before you add
+one.
 
 ### The AsyncStorage import
 

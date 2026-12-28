@@ -5,7 +5,9 @@ on:
     branches: [master]
     paths:
       - 'apps/api/**'
-      - 'packages/core/**'
+      - 'packages/dates/**'
+      - 'packages/expenses/**'
+      - 'packages/store/**'
       - 'bun.lock'
       - '.github/workflows/deploy-api.yml'
   workflow_dispatch:

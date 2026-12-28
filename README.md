@@ -25,8 +25,8 @@ one on-device store. Their interfaces are in Spanish.
 | [agenda](apps/agenda/README.md) | A calendar for events, tasks and birthdays, with repeats and reminders, kept on the phone.     |
 
 Each app's README lists its features. The apps share their components through
-`@rising/ui`, shown in the `apps/catalog` gallery, and their data model and
-store through `@rising/core`. See [Repository layout](docs/architecture.md).
+`@rising/ui`, shown in the `apps/catalog` gallery, and the base of their SQLite
+stores through `@rising/store`. See [Repository layout](docs/architecture.md).
 
 ## Get started
 

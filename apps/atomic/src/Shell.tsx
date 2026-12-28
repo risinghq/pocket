@@ -1,5 +1,5 @@
 import { useBackToHome } from '@rising/app';
-import type { Transaction } from '@rising/core';
+import type { Transaction } from '@rising/expenses';
 import { Sheet, TabBar, useSheet, useTheme, type Tab } from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';

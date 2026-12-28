@@ -1,4 +1,4 @@
-import { countChanges, type Store } from '@rising/core';
+import { countChanges, type Store } from '@rising/expenses';
 import { exchangeChanges } from './api';
 
 /**

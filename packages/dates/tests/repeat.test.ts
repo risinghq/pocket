@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueIndexes, nextOccurrence, occurrenceAt } from '../src';
+import { occurrencesDue, nextOccurrence, occurrenceAt } from '../src';
 
 const at = (year: number, month: number, date: number, hour = 9) =>
   new Date(year, month, date, hour).getTime();
@@ -26,13 +26,13 @@ describe('occurrenceAt', () => {
   });
 });
 
-describe('dueIndexes', () => {
+describe('occurrencesDue', () => {
   it('lists the occurrences from an index up to now, the moment included', () => {
     const rule = { start: at(2026, 0, 10), every: 'month' as const };
 
-    expect(dueIndexes(rule, 0, at(2026, 2, 10))).toEqual([0, 1, 2]);
-    expect(dueIndexes(rule, 2, at(2026, 2, 10))).toEqual([2]);
-    expect(dueIndexes(rule, 0, at(2026, 0, 9))).toEqual([]);
+    expect(occurrencesDue(rule, 0, at(2026, 2, 10))).toEqual([0, 1, 2]);
+    expect(occurrencesDue(rule, 2, at(2026, 2, 10))).toEqual([2]);
+    expect(occurrencesDue(rule, 0, at(2026, 0, 9))).toEqual([]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { migrate, type Database } from '@rising/core';
+import { prepareDatabase, readSettings, writeSettings, type Database } from '@rising/store';
 import type { Focus, Plan } from '../plan';
 
 export type EventKind = 'start' | 'stop' | 'switch';
@@ -56,29 +56,14 @@ export interface StoreOptions {
 }
 
 export async function openStore(db: Database, { newId, now = Date.now }: StoreOptions) {
-  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL');
-  await migrate(db, migrations);
+  await prepareDatabase(db, migrations);
 
-  async function settings(): Promise<Settings> {
-    const rows = await db.getAllAsync<{ key: string; value: string }>(
-      'SELECT key, value FROM settings',
-      []
-    );
-    const stored = Object.fromEntries(rows.map((row) => [row.key, JSON.parse(row.value)]));
-
-    return { ...defaultSettings, ...stored };
+  function settings(): Promise<Settings> {
+    return readSettings(db, defaultSettings);
   }
 
   async function updateSettings(change: Partial<Settings>): Promise<Settings> {
-    await db.withTransactionAsync(async () => {
-      for (const [key, value] of Object.entries(change)) {
-        // oxlint-disable-next-line no-await-in-loop -- the writes share one transaction.
-        await db.runAsync(
-          'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-          [key, JSON.stringify(value ?? null)]
-        );
-      }
-    });
+    await writeSettings(db, change);
 
     return settings();
   }

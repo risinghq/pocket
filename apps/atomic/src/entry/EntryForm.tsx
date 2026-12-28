@@ -1,4 +1,4 @@
-import { fromCents, parseCents, type Kind, type Transaction } from '@rising/core';
+import { fromCents, parseCents, type Kind, type Transaction } from '@rising/expenses';
 import { Button, Field, radii, SegmentedControl, space, useTheme, useToast } from '@rising/ui';
 import { Amount, applyKey, CategoryPicker, NumberPad } from '@rising/ui/money';
 import Ionicons from '@expo/vector-icons/Ionicons';
