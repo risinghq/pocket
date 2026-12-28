@@ -1,4 +1,4 @@
-import { ListRow, ListSection, Sheet, useSheet, useToast } from '@rising/ui';
+import { HoldButton, ListRow, ListSection, Sheet, Text, useSheet, useToast } from '@rising/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Provider } from './api';
 import { useAccount, type SyncStatus } from './AccountProvider';
@@ -78,9 +78,14 @@ export function AccountSection() {
         onClose={confirmDelete.hide}
         title="¿Eliminar tu cuenta?"
         bottomInset={insets.bottom}>
-        <ListSection footer="Se borran tus datos de la nube y se cierra la sesión en todos tus dispositivos. Los datos de este dispositivo se quedan.">
-          <ListRow title="Eliminar cuenta" destructive onPress={() => void deleteAccount()} />
-        </ListSection>
+        <Text variant="subheadline" color="textMuted">
+          Se borran tus datos de la nube y se cierra la sesión en todos tus dispositivos. Los datos
+          de este dispositivo se quedan.
+        </Text>
+        <HoldButton
+          label="Mantén presionado para eliminar"
+          onConfirm={() => void deleteAccount()}
+        />
       </Sheet>
     </>
   );

@@ -57,11 +57,11 @@ function CodeForm({ emailField, onSignedIn }: FormProps) {
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState<'send' | 'enter' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function attempt(task: () => Promise<void>) {
-    setBusy(true);
+  async function attempt(name: 'send' | 'enter', task: () => Promise<void>) {
+    setRunning(name);
     setError(null);
 
     try {
@@ -69,12 +69,12 @@ function CodeForm({ emailField, onSignedIn }: FormProps) {
     } catch (failure) {
       setError(codeError(failure));
     } finally {
-      setBusy(false);
+      setRunning(null);
     }
   }
 
   function send(address: string) {
-    void attempt(async () => {
+    void attempt('send', async () => {
       await account.sendCode(address);
       setSentTo(address);
       setCode('');
@@ -82,7 +82,7 @@ function CodeForm({ emailField, onSignedIn }: FormProps) {
   }
 
   function enter(address: string) {
-    void attempt(async () => onSignedIn(await account.signInWithCode(address, code)));
+    void attempt('enter', async () => onSignedIn(await account.signInWithCode(address, code)));
   }
 
   const input = [
@@ -119,7 +119,12 @@ function CodeForm({ emailField, onSignedIn }: FormProps) {
           style={input}
         />
         {message}
-        <Button label="Enviar código" onPress={() => send(address)} disabled={busy || !address} />
+        <Button
+          label="Enviar código"
+          onPress={() => send(address)}
+          busy={running === 'send'}
+          disabled={!address}
+        />
       </View>
     );
   }
@@ -146,13 +151,15 @@ function CodeForm({ emailField, onSignedIn }: FormProps) {
       <Button
         label="Entrar"
         onPress={() => enter(sentTo)}
-        disabled={busy || code.length !== CODE_LENGTH}
+        busy={running === 'enter'}
+        disabled={running !== null || code.length !== CODE_LENGTH}
       />
       <Button
         label="Enviar otro código"
         variant="secondary"
         onPress={() => send(sentTo)}
-        disabled={busy}
+        busy={running === 'send'}
+        disabled={running !== null}
       />
     </View>
   );

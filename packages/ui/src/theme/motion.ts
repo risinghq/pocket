@@ -39,3 +39,18 @@ export const easings = {
 
 /** Scale of a pressed control. */
 export const pressScale = 0.96;
+
+/** Style for a control whose fill changes with its state, such as a chip that gets selected. */
+export const fillTransition = {
+  transitionProperty: 'backgroundColor',
+  transitionDuration: durations.fast,
+} as const;
+
+const STAGGER_STEP = 50;
+// Later items arrive with this one, so a long list does not keep the person waiting.
+const STAGGER_LIMIT = 8;
+
+/** The milliseconds an item waits so a group arrives one after another. */
+export function staggerDelay(order: number): number {
+  return Math.min(order, STAGGER_LIMIT) * STAGGER_STEP;
+}

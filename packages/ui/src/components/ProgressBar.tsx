@@ -22,7 +22,11 @@ export function ProgressBar({ progress, color, height = 8, label }: ProgressBarP
     fill.value = withSpring(clamped, springs.gentle);
   }, [fill, clamped]);
 
-  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }), [fill]);
+  // The fill is as wide as the track and slides in, so no frame needs a layout.
+  const fillStyle = useAnimatedStyle(
+    () => ({ transform: [{ translateX: `${(fill.value - 1) * 100}%` }] }),
+    [fill]
+  );
 
   return (
     <View

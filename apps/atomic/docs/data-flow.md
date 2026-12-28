@@ -124,7 +124,7 @@ the note and the amount with a dot decimal. The file starts with a UTF-8 byte
 order mark so Excel reads the accents. [`shareCsv`](../src/data/shareCsv.ts)
 writes it to the cache and opens the share sheet.
 
-**Borrar todos los datos** asks for confirmation, then calls `eraseAll` and
+**Borrar todos los datos** asks for a held button, then calls `eraseAll` and
 seeds the default categories again in one `write`. Erasing clears the settings,
 so `onboarded` is false and `Root` shows onboarding. When signed in, it first
 erases the account's copy with `DELETE /data`; if that fails, it erases nothing,
@@ -177,5 +177,5 @@ write ─► writes + 1 ─► sync ─► POST /sync ─► completeSync ─►
 
 **Cerrar sesión** ends the session at the Worker, deletes it from the keystore
 and calls `forgetSync`, so the data stays on the device and reaches the next
-account in full. **Eliminar cuenta** asks for confirmation, deletes the account
+account in full. **Eliminar cuenta** asks for a held button, deletes the account
 at the Worker and signs out the same way.

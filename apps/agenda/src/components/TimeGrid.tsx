@@ -1,7 +1,6 @@
-import { space, Text, useTheme } from '@rising/ui';
-import { useState, type ComponentProps } from 'react';
+import { Enter, space, Text, useTheme, type EnterFrom } from '@rising/ui';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { hourLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
@@ -14,7 +13,7 @@ export type TimeGridProps = {
   byDay: ReadonlyMap<Day, readonly Occurrence[]>;
   now: number;
   /** How the columns come in when the days change. The hours stay in place. */
-  entering: ComponentProps<typeof Animated.View>['entering'];
+  enterFrom: EnterFrom;
   /** Room under the last hour for the bar that floats over it. */
   bottomPadding: number;
   onOpen: (occurrence: Occurrence) => void;
@@ -34,7 +33,7 @@ export function TimeGrid({
   days,
   byDay,
   now,
-  entering,
+  enterFrom,
   bottomPadding,
   onOpen,
   onAddAt,
@@ -52,7 +51,7 @@ export function TimeGrid({
       contentContainerStyle={{ paddingTop: space.md, paddingBottom: bottomPadding }}>
       <View style={styles.grid}>
         <HourLines />
-        <Animated.View key={`${first} ${days.length}`} entering={entering} style={styles.days}>
+        <Enter key={`${first} ${days.length}`} from={enterFrom} style={styles.days}>
           {days.map((day, index) => (
             <View
               key={day}
@@ -67,7 +66,7 @@ export function TimeGrid({
               />
             </View>
           ))}
-        </Animated.View>
+        </Enter>
       </View>
     </ScrollView>
   );

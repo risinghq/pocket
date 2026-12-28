@@ -42,6 +42,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MotionDemo } from './MotionDemo';
 import { SoftDemo } from './SoftDemo';
 
 export function App() {
@@ -100,6 +101,7 @@ function Catalog({
           />
         </View>
         <SoftDemo scheme={scheme} />
+        <MotionDemo />
         <LogDemo />
         <EntryDemo />
         <CategoryDemo />

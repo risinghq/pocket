@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import {
@@ -71,7 +71,8 @@ describe('FieldRow', () => {
     expect(screen.getByText('Cada semana')).toBeOnTheScreen();
 
     await user.press(row);
-    expect(screen.queryByText('Cada semana')).toBeNull();
+    expect(row).toBeCollapsed();
+    await waitFor(() => expect(screen.queryByText('Cada semana')).toBeNull());
   });
 });
 

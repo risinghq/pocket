@@ -97,6 +97,7 @@ export function InsightsScreen() {
           currency={settings.currency}
           variant="amount"
           sign="never"
+          rolling
         />
       </View>
 

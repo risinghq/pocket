@@ -1,7 +1,6 @@
-import { Card, durations, radii, space, useSwipe } from '@rising/ui';
+import { Card, Enter, radii, space, useSwipe } from '@rising/ui';
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayOf, daysFrom, weekOf, type Day } from '../calendar/dates';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
@@ -57,7 +56,7 @@ export function GridScreen({
     };
   }, [agenda, days, first, length]);
 
-  const entering = (focus.forward ? FadeInRight : FadeInLeft).duration(durations.slow);
+  const from = focus.forward ? 'right' : 'left';
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + space.sm }]}>
@@ -70,14 +69,14 @@ export function GridScreen({
         onSelect={onOpenDay}
       />
       <Card style={styles.card} {...swipe}>
-        <Animated.View key={`all day ${first} ${span}`} entering={entering}>
+        <Enter key={`all day ${first} ${span}`} from={from}>
           <AllDayRow days={days} byDay={allDay} onOpen={onOpenEvent} />
-        </Animated.View>
+        </Enter>
         <TimeGrid
           days={days}
           byDay={timed}
           now={now}
-          entering={entering}
+          enterFrom={from}
           bottomPadding={insets.bottom + barHeight + space.xxl}
           onOpen={onOpenEvent}
           onAddAt={onAddAt}

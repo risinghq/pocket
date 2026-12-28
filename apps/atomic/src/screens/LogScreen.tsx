@@ -114,6 +114,7 @@ export function LogScreen({
             currency={settings.currency}
             variant="hero"
             sign="always"
+            rolling={!searching}
           />
         </View>
       )}

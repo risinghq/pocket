@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { radii, space } from '../theme/layout';
+import { fillTransition } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
 import { Text } from './Text';
@@ -30,6 +31,7 @@ export function ValueTile({
       {...props}
       style={[
         styles.tile,
+        fillTransition,
         { backgroundColor: selected ? colors.accentMuted : colors.surface },
         style,
       ]}>

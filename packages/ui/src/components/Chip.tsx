@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { haptic } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
+import { fillTransition } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
 import type { IconName } from './iconName';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
@@ -47,7 +48,7 @@ export function Chip({
     <PressableScale
       accessibilityLabel={label}
       {...props}
-      style={[styles.chip, { backgroundColor: fill }, style]}>
+      style={[styles.chip, fillTransition, { backgroundColor: fill }, style]}>
       {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
       <Text variant="subheadline" weight="medium" style={{ color: ink }}>
         {label}

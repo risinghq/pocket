@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { space } from '../theme/layout';
 import { durations } from '../theme/motion';
 import { useTheme } from '../theme/ThemeProvider';
+import { Expand } from './Expand';
 import type { IconName } from './iconName';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -65,11 +66,9 @@ export function FieldRow({
       </View>
       {trailing ??
         (onPress ? (
-          <Ionicons
-            name={expanded ? 'chevron-up' : 'chevron-down'}
-            size={18}
-            color={colors.iconMuted}
-          />
+          <Animated.View style={[turn, { transform: [{ rotate: expanded ? '180deg' : '0deg' }] }]}>
+            <Ionicons name="chevron-down" size={18} color={colors.iconMuted} />
+          </Animated.View>
         ) : null)}
     </>
   );
@@ -88,11 +87,9 @@ export function FieldRow({
       ) : (
         <View style={styles.row}>{content}</View>
       )}
-      {expanded ? (
-        <Animated.View entering={FadeIn.duration(durations.base)} style={styles.choices}>
-          {children}
-        </Animated.View>
-      ) : null}
+      <Expand open={expanded} style={styles.choices}>
+        {children}
+      </Expand>
     </View>
   );
 }
@@ -124,6 +121,8 @@ export function FieldInput({ icon, placeholder, multiline, ...props }: FieldInpu
 }
 
 const ICON = 22;
+
+const turn = { transitionProperty: 'transform', transitionDuration: durations.base } as const;
 
 const styles = StyleSheet.create({
   field: { gap: space.sm },

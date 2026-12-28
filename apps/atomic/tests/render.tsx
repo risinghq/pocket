@@ -1,7 +1,7 @@
 import { openStore, type Store } from '@rising/core';
 import { memoryDatabase } from '@rising/core/testing';
 import { ThemeProvider, ToastProvider } from '@rising/ui';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccountProvider } from '../src/account/AccountProvider';
@@ -30,6 +30,13 @@ export async function freshStore({
   if (onboarded) await store.updateSettings({ onboarded, currency: 'PEN', weekStart: 1 });
 
   return store;
+}
+
+/** Confirms with a held button the way a screen reader does, so a test does not wait out the hold. */
+export async function confirmHeld(name: string) {
+  await fireEvent(await screen.findByRole('button', { name }), 'accessibilityAction', {
+    nativeEvent: { actionName: 'activate' },
+  });
 }
 
 /** Renders `ui` with the app's providers over `store`. */

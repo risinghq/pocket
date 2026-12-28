@@ -1,5 +1,6 @@
 import {
   Button,
+  Enter,
   Field,
   SegmentedControl,
   space,
@@ -37,7 +38,7 @@ export function Onboarding() {
 
   const [currency, setCurrency] = useState(currencyChoice(settings.currency));
   const [weekStart, setWeekStart] = useState(String(settings.weekStart) as '0' | '1');
-  const [busy, setBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState<Provider | null>(null);
   const emailSignIn = useSheet();
 
   function start() {
@@ -53,18 +54,19 @@ export function Onboarding() {
   }
 
   async function signIn(provider: Provider) {
-    setBusy(true);
+    setSigningIn(provider);
 
     try {
       await finish(await account.signIn(provider));
     } catch (error) {
       toast({ text: signInError(error), tone: 'error' });
     } finally {
-      setBusy(false);
+      setSigningIn(null);
     }
   }
 
   const offerSignIn = account.email === null;
+  const waiting = signingIn !== null;
 
   return (
     <ScrollView
@@ -74,7 +76,7 @@ export function Onboarding() {
         styles.screen,
         { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xl },
       ]}>
-      <View style={styles.intro}>
+      <Enter from="below" style={styles.intro}>
         <Text style={styles.emoji}>🪙</Text>
         <Text variant="largeTitle" weight="bold" style={styles.centered}>
           Bienvenido a Atomic
@@ -82,17 +84,17 @@ export function Onboarding() {
         <Text variant="body" color="textMuted" style={styles.centered}>
           Una forma simple de llevar tus gastos.
         </Text>
-      </View>
+      </Enter>
 
       <View style={styles.points}>
-        {points.map((point) => (
-          <Text key={point} variant="body">
-            {`·  ${point}`}
-          </Text>
+        {points.map((point, index) => (
+          <Enter key={point} from="below" order={index + 1}>
+            <Text variant="body">{`·  ${point}`}</Text>
+          </Enter>
         ))}
       </View>
 
-      <View style={styles.choices}>
+      <Enter from="below" order={points.length + 1} style={styles.choices}>
         <Field label="Moneda">
           <SegmentedControl segments={currencies} value={currency} onChange={setCurrency} />
         </Field>
@@ -100,10 +102,10 @@ export function Onboarding() {
         <Field label="La semana empieza el">
           <SegmentedControl segments={weekStarts} value={weekStart} onChange={setWeekStart} />
         </Field>
-      </View>
+      </Enter>
 
-      <View style={styles.actions}>
-        <Button label="Empezar" onPress={start} disabled={busy} />
+      <Enter from="below" order={points.length + 2} style={styles.actions}>
+        <Button label="Empezar" onPress={start} disabled={waiting} />
 
         {offerSignIn ? (
           <>
@@ -114,23 +116,25 @@ export function Onboarding() {
               label="Continuar con Google"
               variant="secondary"
               onPress={() => void signIn('google')}
-              disabled={busy}
+              busy={signingIn === 'google'}
+              disabled={waiting}
             />
             <Button
               label="Continuar con GitHub"
               variant="secondary"
               onPress={() => void signIn('github')}
-              disabled={busy}
+              busy={signingIn === 'github'}
+              disabled={waiting}
             />
             <Button
               label="Continuar con correo"
               variant="secondary"
               onPress={() => emailSignIn.show()}
-              disabled={busy}
+              disabled={waiting}
             />
           </>
         ) : null}
-      </View>
+      </Enter>
 
       <EmailSignIn sheet={emailSignIn} onSignedIn={(result) => void finish(result)} />
     </ScrollView>

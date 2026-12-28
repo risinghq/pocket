@@ -40,8 +40,8 @@ export function SegmentedControl<T extends string>({
     0,
     segments.findIndex((segment) => segment.value === value)
   );
-  // The pill animates the selected index and is placed in percentages of the
-  // track, so it needs no layout measurement and starts under its segment.
+  // The pill is as wide as a segment and moves in percentages of itself, so it
+  // needs no layout measurement and starts under its segment.
   const position = useSharedValue(index);
 
   useEffect(() => {
@@ -49,8 +49,8 @@ export function SegmentedControl<T extends string>({
   }, [position, index]);
 
   const pillStyle = useAnimatedStyle(
-    () => ({ left: `${(position.value * 100) / count}%` }),
-    [position, count]
+    () => ({ transform: [{ translateX: `${position.value * 100}%` }] }),
+    [position]
   );
 
   const shape = shapes[variant];
@@ -117,6 +117,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     boxShadow: shadows.low,
   },
   segment: {

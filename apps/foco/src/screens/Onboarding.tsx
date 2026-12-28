@@ -1,5 +1,6 @@
 import {
   Button,
+  Enter,
   Field,
   ListRow,
   SegmentedControl,
@@ -47,7 +48,7 @@ export function Onboarding() {
         styles.screen,
         { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xl },
       ]}>
-      <View style={styles.intro}>
+      <Enter from="below" style={styles.intro}>
         <Text style={styles.emoji}>💡</Text>
         <Text variant="largeTitle" weight="bold" style={styles.centered}>
           Bienvenido a Foco
@@ -55,17 +56,17 @@ export function Onboarding() {
         <Text variant="body" color="textMuted" style={styles.centered}>
           Avisos suaves que te devuelven a lo que querías hacer.
         </Text>
-      </View>
+      </Enter>
 
       <View style={styles.points}>
-        {points.map((point) => (
-          <Text key={point} variant="body">
-            {`·  ${point}`}
-          </Text>
+        {points.map((point, index) => (
+          <Enter key={point} from="below" order={index + 1}>
+            <Text variant="body">{`·  ${point}`}</Text>
+          </Enter>
         ))}
       </View>
 
-      <View style={styles.choices}>
+      <Enter from="below" order={points.length + 1} style={styles.choices}>
         <Field label="Avisar cada">
           <SegmentedControl label="Cada" segments={intervals} value={every} onChange={setEvery} />
         </Field>
@@ -77,14 +78,14 @@ export function Onboarding() {
             trailing={<Toggle label="Voz" value={voice} onChange={setVoice} />}
           />
         )}
-      </View>
+      </Enter>
 
-      <View style={styles.actions}>
-        <Button label="Continuar" onPress={() => void finish()} disabled={busy} />
+      <Enter from="below" order={points.length + 2} style={styles.actions}>
+        <Button label="Continuar" onPress={() => void finish()} busy={busy} />
         <Text variant="footnote" color="textMuted" style={styles.centered}>
           Foco te pedirá permiso para mostrar avisos. Puedes cambiar todo en Ajustes.
         </Text>
-      </View>
+      </Enter>
     </ScrollView>
   );
 }
