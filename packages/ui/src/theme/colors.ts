@@ -3,7 +3,7 @@ export type ColorScheme = 'light' | 'dark';
 export type Colors = {
   /** Screen background. Dark mode is pure black. */
   background: string;
-  /** Cards, keys and filled controls on `background`. */
+  /** Keys and filled controls. It shows on `background` and on `card`. */
   surface: string;
   /** Grouped list sections and cards that sit on `background`. */
   card: string;
@@ -43,7 +43,7 @@ export type Colors = {
 export const palettes: Record<ColorScheme, Colors> = {
   light: {
     background: '#FFFFFF',
-    surface: '#F6F6F6',
+    surface: '#EFEFF1',
     card: '#F7F7F7',
     text: '#010101',
     textMuted: '#A6A6A6',
