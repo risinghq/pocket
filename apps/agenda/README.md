@@ -64,6 +64,9 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 - **Files.** Attach documents and pictures to an event, and open them from it.
 - **Busy or free.** An event that leaves you free is drawn as an outline.
 - **Local only.** What you add lives in SQLite on the device.
+- **Backup.** Save your events, calendars and files as one file, wherever you
+  choose, and restore it on this phone or another. A restore replaces what
+  agenda holds. No copy is made on its own.
 
 ## Documentation
 

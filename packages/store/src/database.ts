@@ -1,4 +1,4 @@
-export type SqlValue = string | number | null;
+export type SqlValue = string | number | null | Uint8Array;
 
 /**
  * The part of expo-sqlite's `SQLiteDatabase` the store uses. The app passes

@@ -22,6 +22,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`src/App.tsx`](../src/App.tsx)                                 | Loads the fonts, opens the store and registers the notification channel.             |
 | [`src/data/store.ts`](../src/data/store.ts)                     | The schema and every read and write of `agenda.db`.                                  |
+| [`src/data/backup.ts`](../src/data/backup.ts)                   | What a backup file holds.                                                            |
 | [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
@@ -35,11 +36,11 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
-| [`src/files/`](../src/files)                                    | Keeps, opens and deletes the files attached to events, and shares an invitation.     |
+| [`src/files/`](../src/files)                                    | The files attached to events, the invitations and the backups.                       |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
-| [`src/calendars/`](../src/calendars)                            | The sheet that lists, adds, hides and deletes calendars.                             |
+| [`src/calendars/`](../src/calendars)                            | The sheet of the calendars, the settings and the backup.                             |
 | [`scripts/icon.ts`](../scripts/icon.ts)                         | Draws the icon and splash images in `assets/`.                                       |
 
 ## Repeating events
@@ -135,6 +136,22 @@ that touches them.
 A file is copied when it is picked, before the event is saved, and the days
 split from a series list the same file. So nothing deletes a file along with an
 event. Each start of the app deletes the folders no event lists.
+
+## Backup
+
+A backup is a SQLite file with the schema of `agenda.db` and one more table,
+`backup_files`, with the content of every attachment.
+[`backup.ts`](../src/data/backup.ts) writes and reads it, and
+[`backupFile.ts`](../src/files/backupFile.ts) shares and picks the file. The
+migrations bring an older backup up to date as they do the app's own database. A
+backup from a later version is refused, and so is any file without agenda's
+`application_id`.
+
+Restoring replaces everything stored, in one transaction, after the person has
+seen what the file holds. The attachments are written before it, so a failure
+there leaves the events as they were. Of the settings only the start of the week
+is restored. The others, such as the hidden calendars of the phone, belong to
+the phone they were set on.
 
 ## Invitations
 

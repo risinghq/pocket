@@ -31,6 +31,8 @@ export interface AgendaActions {
   hideCalendar: (id: string, hidden: boolean) => Promise<boolean>;
   deleteCalendar: (id: string, heirId: string) => Promise<boolean>;
   updateSettings: (change: Partial<Settings>) => Promise<boolean>;
+  /** Puts the agenda of a backup in place of everything stored. */
+  replaceAll: (agenda: StoredAgenda) => Promise<boolean>;
 }
 
 type AgendaState = AgendaActions & {
@@ -93,16 +95,16 @@ function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaAc
     return store.deleteEvent(event.id);
   }
 
-  async function saved(draft: EventDraft, writing: Promise<unknown>): Promise<boolean> {
+  async function saved(drafts: EventDraft[], writing: Promise<unknown>): Promise<boolean> {
     const kept = await change(writing);
-    if (kept && draft.reminders.length > 0) void askForReminders();
+    if (kept && drafts.some(({ reminders }) => reminders.length > 0)) void askForReminders();
 
     return kept;
   }
 
   return {
-    addEvent: (draft) => saved(draft, store.addEvent(draft)),
-    editEvent: (draft, edited, scope) => saved(draft, writeEdit(draft, edited, scope)),
+    addEvent: (draft) => saved([draft], store.addEvent(draft)),
+    editEvent: (draft, edited, scope) => saved([draft], writeEdit(draft, edited, scope)),
     deleteEvent: (occurrence, scope) => change(erase(occurrence, scope)),
     markOccurrence: (eventId, index, mark) => change(store.markOccurrence(eventId, index, mark)),
     saveCalendar: (draft, id) =>
@@ -110,6 +112,7 @@ function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaAc
     hideCalendar: (id, hidden) => change(store.hideCalendar(id, hidden)),
     deleteCalendar: (id, heirId) => change(store.deleteCalendar(id, heirId)),
     updateSettings: (settings) => change(store.updateSettings(settings)),
+    replaceAll: (agenda) => saved(agenda.events, store.replaceAll(agenda)),
   };
 }
 
