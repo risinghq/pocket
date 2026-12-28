@@ -11,12 +11,29 @@ more than one app uses lives in a package under `packages/`.
 | [`apps/foco`](../apps/foco)                     | `foco`             | The focus timer: what you are doing, and a chime as time passes.  |
 | [`apps/catalog`](../apps/catalog)               | `catalog`          | A gallery of every shared component. See [UI](ui.md#catalog).     |
 | [`apps/segment`](../apps/segment)               | `segment`          | Offline image segmentation on the phone, to compare models.       |
+| [`apps/starter`](../apps/starter)               | `starter`          | The app a new one is copied from.                                 |
 | [`apps/api`](../apps/api/src)                   | `api`              | Sign-in and sync on Cloudflare. See [API](api.md).                |
 | [`packages/app`](../packages/app/src)           | `@rising/app`      | The frame of an app: its start, its screens and Android's back.   |
 | [`packages/ui`](../packages/ui/src)             | `@rising/ui`       | The theme and components the apps share. See [UI](ui.md).         |
 | [`packages/store`](../packages/store/src)       | `@rising/store`    | What every app's SQLite store starts from. See [Store](store.md). |
 | [`packages/dates`](../packages/dates/src)       | `@rising/dates`    | Periods and repeats. See [Dates](dates.md).                       |
 | [`packages/expenses`](../packages/expenses/src) | `@rising/expenses` | The expense model, totals and store. See [Expenses](expenses.md). |
+
+## Creating an app
+
+```bash
+bun run new-app habits
+```
+
+[`new-app`](../scripts/new-app.ts) copies [`apps/starter`](../apps/starter) to
+`apps/habits`, puts the new name in place of `starter`, and installs the
+workspace. The copy runs at once: it has a screen, a form, a store with one
+table, a test, a Maestro flow and icons. The command ends with what to replace.
+CI finds the new app by itself.
+
+The starter is a workspace that CI checks and builds, so a change to the kit
+that breaks it also fails there. Change it when every new app should start
+differently.
 
 ## Starting an app
 
