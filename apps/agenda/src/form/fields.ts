@@ -1,5 +1,6 @@
 import { addDays, atMinute, dayOf, hour, minuteOfDay, type Day } from '../calendar/dates';
 import { lastDayOf } from '../calendar/format';
+import type { Span } from '../calendar/drag';
 import type { EventDraft, Weekday } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { firstOn, inWeekOrder, movedRepeat, repeating, settledRepeat } from '../calendar/repeat';
@@ -121,8 +122,6 @@ function remindersFor({ reminders }: Fields, allDay: boolean): number[] {
   return [allDay ? defaultDayReminder : defaultReminder];
 }
 
-type Span = Pick<EventDraft, 'start' | 'end'>;
-
 function daysOf(fields: Fields): Span {
   return { start: dayOf(fields.start), end: addDays(lastDay(fields), 1) };
 }
@@ -159,4 +158,12 @@ export function settle(fields: Fields): EventDraft {
     notes: fields.notes.trim(),
     busy: kind !== 'event' || fields.busy,
   };
+}
+
+/** An occurrence with its times moved to `span`. It keeps its time zone and moves its repeat along. */
+export function movedDraft(occurrence: Occurrence, { start, end }: Span): EventDraft {
+  const fields = fieldsOf(occurrence);
+  const moved = withStart(fields, shownIn(fields.zone, start));
+
+  return settle({ ...moved, end: shownIn(fields.zone, end) });
 }

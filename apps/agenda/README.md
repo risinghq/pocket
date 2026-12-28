@@ -34,6 +34,8 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 
 - **Mes, Semana, Día.** Swipe to the next or the previous one. Tap an empty hour
   to add an event there.
+- **Move and resize.** In Semana and Día, hold an event to lift it. Drag it to
+  another hour or day, or drag one of its ends to change how long it lasts.
 - **Short names.** Mes and Semana show an event by a short word that fits.
   agenda makes it from the title, and you can write your own.
 - **Próximos.** Cards with what comes next, above the month.

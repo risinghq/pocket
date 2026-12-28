@@ -96,6 +96,11 @@ function clock(minutes: number): { time: string; half: string } {
   return { time, half: hours < 12 ? 'a. m.' : 'p. m.' };
 }
 
+/** "3:00", where the half of the day is plain from what is around it. */
+export function clockLabel(at: number): string {
+  return clock(minuteOfDay(at)).time;
+}
+
 /** "3:00 p. m." */
 export function timeLabel(at: number): string {
   const { time, half } = clock(minuteOfDay(at));

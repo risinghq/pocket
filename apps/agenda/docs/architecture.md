@@ -30,6 +30,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/zones.ts`](../src/calendar/zones.ts)             | What the clock of a time zone reads at a moment, and back.                           |
 | [`src/calendar/invitation.ts`](../src/calendar/invitation.ts)   | Writes an event as an iCalendar file.                                                |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
+| [`src/calendar/drag.ts`](../src/calendar/drag.ts)               | Where an event lands when it is dragged, whole or by one end.                        |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
@@ -70,6 +71,24 @@ The person chooses how far a change or a deletion reaches:
   moves the first start so that the occurrence lands on the chosen date. In a
   series by month, a date the first month does not have, such as the 31st,
   becomes that month's last.
+
+## Dragging
+
+Holding an event of the hour grid lifts it: a copy with a handle on each end is
+drawn over the columns, and the event stays faint in its place. The touch that
+lifted it can go on as a drag. Times land on quarters of an hour, and each end
+stays within its day. The phone's events cannot be lifted.
+
+One responder on the grid, [`useEventDrag`](../src/components/useEventDrag.ts),
+follows every drag. The event and its handles only name the part a touch began
+on, so the drag goes on when the views under the finger change. Near the top or
+bottom edge [`useEdgeScroll`](../src/components/useEdgeScroll.ts) scrolls the
+grid, and the distance scrolled counts as distance dragged.
+
+Letting go saves the event as the form would:
+[`movedDraft`](../src/form/fields.ts) builds the same draft, and a series asks
+how far the change reaches. The copy waits at the new time until the change is
+saved or the question is closed.
 
 ## Time zones
 

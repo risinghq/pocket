@@ -8,6 +8,8 @@ import { AllDayRow, isAllDay } from '../components/AllDayRow';
 import { TimeGrid } from '../components/TimeGrid';
 import { WeekStrip } from '../components/WeekStrip';
 import { useAgenda } from '../data/AgendaProvider';
+import { ScopeSheet } from '../form/ScopeSheet';
+import { useMoveEvent } from '../form/useMoveEvent';
 import { barHeight, pageMargin } from '../layout';
 import type { Focus } from './focus';
 
@@ -36,6 +38,7 @@ export function GridScreen({
 }: GridScreenProps) {
   const insets = useSafeAreaInsets();
   const { agenda } = useAgenda();
+  const { moveEvent, question } = useMoveEvent();
   const week = weekOf(focus.day, agenda.settings.weekStart);
   const first = span === 'week' ? week : focus.day;
   const length = span === 'week' ? 7 : 1;
@@ -80,8 +83,10 @@ export function GridScreen({
           bottomPadding={insets.bottom + barHeight + space.xxl}
           onOpen={onOpenEvent}
           onAddAt={onAddAt}
+          onMove={moveEvent}
         />
       </Card>
+      <ScopeSheet {...question} />
     </View>
   );
 }

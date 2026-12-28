@@ -1,11 +1,15 @@
 import { Enter, space, Text, useTheme, type EnterFrom } from '@rising/ui';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { dayOf, minuteOfDay, type Day } from '../calendar/dates';
+import type { Span } from '../calendar/drag';
 import { hourLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
 import { hourHeight, hoursWidth } from '../layout';
 import { DayColumn } from './DayColumn';
+import { LiftedEvent } from './LiftedEvent';
+import { useEdgeScroll } from './useEdgeScroll';
+import { useEventDrag } from './useEventDrag';
 
 export type TimeGridProps = {
   days: readonly Day[];
@@ -18,6 +22,8 @@ export type TimeGridProps = {
   bottomPadding: number;
   onOpen: (occurrence: Occurrence) => void;
   onAddAt: (start: number) => void;
+  /** Saves the time an event was dragged to. The event waits there until it resolves. */
+  onMove: (occurrence: Occurrence, span: Span) => Promise<unknown>;
 };
 
 const usualFirstHour = 7;
@@ -37,6 +43,7 @@ export function TimeGrid({
   bottomPadding,
   onOpen,
   onAddAt,
+  onMove,
 }: TimeGridProps) {
   const { colors } = useTheme();
   const [first] = days;
@@ -44,12 +51,25 @@ export function TimeGrid({
   // Kept from the first render: a new offset would scroll the grid under the reader.
   const [opening] = useState(() => ({ x: 0, y: openingHour(days, now) * hourHeight }));
 
+  const { scroller, edge } = useEdgeScroll({
+    opening: opening.y,
+    contentHeight: space.md + 24 * hourHeight + bottomPadding,
+    covered: bottomPadding,
+  });
+  const drag = useEventDrag({ days, edge, onMove });
+
   return (
     <ScrollView
+      testID="hours"
+      ref={scroller}
+      scrollEnabled={!drag.held}
+      onLayout={edge.onLayout}
+      onScroll={edge.onScroll}
+      scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       contentOffset={opening}
       contentContainerStyle={{ paddingTop: space.md, paddingBottom: bottomPadding }}>
-      <View style={styles.grid}>
+      <View testID="time-grid" style={styles.grid} {...drag.handlers}>
         <HourLines />
         <Enter key={`${first} ${days.length}`} from={enterFrom} style={styles.days}>
           {days.map((day, index) => (
@@ -61,12 +81,32 @@ export function TimeGrid({
                 occurrences={byDay.get(day) ?? []}
                 now={now}
                 narrow={days.length > 1}
+                liftedKey={drag.lifted?.occurrence.key ?? null}
                 onOpen={onOpen}
+                onHold={drag.lift}
+                onLetGo={drag.letGo}
                 onAddAt={onAddAt}
               />
             </View>
           ))}
         </Enter>
+        <View
+          testID="day-columns"
+          pointerEvents="box-none"
+          onLayout={({ nativeEvent }) => drag.onColumnsLayout(nativeEvent.layout.width)}
+          style={styles.days}>
+          {drag.lifted ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Dejar de mover"
+                onPress={drag.putDown}
+                style={StyleSheet.absoluteFill}
+              />
+              <LiftedEvent lifted={drag.lifted} days={days} onGrab={drag.grab} />
+            </>
+          ) : null}
+        </View>
       </View>
     </ScrollView>
   );

@@ -2,10 +2,11 @@ import { PressableScale, radii, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { placeInColumns, type Placed } from '../calendar/columns';
-import { addDays, atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
+import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
 import { hourHeight } from '../layout';
+import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
 
 export type DayColumnProps = {
@@ -14,18 +15,34 @@ export type DayColumnProps = {
   now: number;
   /** Whether the column is one of a week, too thin for a time under each title. */
   narrow: boolean;
+  /** The occurrence that is off the grid, which leaves a faint copy in its place. */
+  liftedKey: string | null;
   onOpen: (occurrence: Occurrence) => void;
+  /** Holding an event of the agenda's own. The phone's events cannot move. */
+  onHold: (occurrence: Occurrence) => void;
+  /** The end of a touch on an event. */
+  onLetGo: () => void;
   onAddAt: (start: number) => void;
 };
 
 const minutesInDay = 24 * 60;
-const shortestMinutes = 30;
 const minutesForDetail = 45;
+const holdMs = 350;
 /** The height of a title line in a week's column. */
 const narrowLine = 14;
 
 /** The events of one day, each at its hour. A tap on free time adds one there. */
-export function DayColumn({ day, occurrences, now, narrow, onOpen, onAddAt }: DayColumnProps) {
+export function DayColumn({
+  day,
+  occurrences,
+  now,
+  narrow,
+  liftedKey,
+  onOpen,
+  onHold,
+  onLetGo,
+  onAddAt,
+}: DayColumnProps) {
   const placed = useMemo(() => placeInColumns(occurrences), [occurrences]);
 
   function addAt(y: number) {
@@ -47,7 +64,10 @@ export function DayColumn({ day, occurrences, now, narrow, onOpen, onAddAt }: Da
           placed={item}
           day={day}
           narrow={narrow}
+          lifted={item.occurrence.key === liftedKey}
           onPress={() => onOpen(item.occurrence)}
+          onHold={item.occurrence.event.phoneId ? undefined : () => onHold(item.occurrence)}
+          onLetGo={onLetGo}
         />
       ))}
       {day === dayOf(now) ? <NowLine now={now} /> : null}
@@ -55,43 +75,48 @@ export function DayColumn({ day, occurrences, now, narrow, onOpen, onAddAt }: Da
   );
 }
 
-type TimedEventProps = { placed: Placed; day: Day; narrow: boolean; onPress: () => void };
+type TimedEventProps = {
+  placed: Placed;
+  day: Day;
+  narrow: boolean;
+  lifted: boolean;
+  onPress: () => void;
+  onHold?: () => void;
+  onLetGo: () => void;
+};
 
-function TimedEvent({ placed, day, narrow, onPress }: TimedEventProps) {
+function TimedEvent({ placed, day, narrow, lifted, onPress, onHold, onLetGo }: TimedEventProps) {
   const { colors } = useTheme();
   const { occurrence, column, columns } = placed;
-  const { start, end } = occurrence;
-
-  // One that crosses midnight shows on each day only the part inside it.
-  const from = start < day ? 0 : minuteOfDay(start);
-  const to = end >= addDays(day, 1) ? minutesInDay : minuteOfDay(end);
-  const length = Math.max(to - from, shortestMinutes);
-
-  const height = (length / 60) * hourHeight;
+  const { top, height, minutes } = blockFrame(day, occurrence);
 
   // Beside another event the full range does not fit, and the height shows the end.
-  const when = columns > 1 ? timeLabel(start) : whenLabel(occurrence);
+  const when = columns > 1 ? timeLabel(occurrence.start) : whenLabel(occurrence);
 
   return (
     <PressableScale
       accessibilityLabel={spokenLabel(occurrence)}
       onPress={onPress}
+      onLongPress={onHold}
+      delayLongPress={holdMs}
+      onPressOut={onLetGo}
       scaleTo={0.98}
       style={[
         styles.event,
         {
-          top: (from / 60) * hourHeight,
+          top,
           height,
           left: `${(column / columns) * 100}%`,
           width: `${100 / columns}%`,
           borderColor: colors.card,
+          opacity: lifted ? 0.4 : 1,
         },
       ]}>
       <EventBlock
         occurrence={occurrence}
         narrow={narrow}
         titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
-        detail={!narrow && length >= minutesForDetail ? when : undefined}
+        detail={!narrow && minutes >= minutesForDetail ? when : undefined}
       />
     </PressableScale>
   );
