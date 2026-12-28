@@ -15,16 +15,15 @@ export function ScreenTitle({ title, trailing }: { title: string; trailing?: Rea
   );
 }
 
-/** A scrolling tab screen under the status bar, its title first. */
-export function Screen({
-  title,
-  trailing,
-  children,
-}: {
+export type ScreenProps = {
   title: string;
+  /** A control beside the title. */
   trailing?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+/** A scrolling tab screen under the status bar, its title first. */
+export function Screen({ title, trailing, children }: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 

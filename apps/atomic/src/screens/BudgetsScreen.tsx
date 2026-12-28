@@ -1,3 +1,4 @@
+import { Screen } from '@rising/app';
 import { budgetStatus, fromCents, totalsByCategory, type Budget } from '@rising/core';
 import {
   BudgetCard,
@@ -14,7 +15,6 @@ import {
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BudgetForm } from '../budgets/BudgetForm';
-import { Screen } from '../components/Screen';
 import { categoryOf, useData } from '../data/DataProvider';
 import { budgetLine, daysLeft, formatMoney } from '../format';
 import { useNow } from '../useNow';

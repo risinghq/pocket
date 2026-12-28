@@ -8,11 +8,39 @@ more than one app uses lives in a package under `packages/`.
 | --------------------------------------- | -------------- | ------------------------------------------------------------------ |
 | [`apps/atomic`](../apps/atomic)         | `atomic`       | The expense tracker. Its manual is in `apps/atomic/docs/`.         |
 | [`apps/agenda`](../apps/agenda)         | `agenda`       | The calendar: events, tasks and birthdays, kept on the phone.      |
+| [`apps/foco`](../apps/foco)             | `foco`         | The focus timer: what you are doing, and a chime as time passes.   |
 | [`apps/catalog`](../apps/catalog)       | `catalog`      | A gallery of every shared component. See [UI](ui.md#catalog).      |
 | [`apps/segment`](../apps/segment)       | `segment`      | Offline image segmentation on the phone, to compare models.        |
 | [`apps/api`](../apps/api/src)           | `api`          | Sign-in and sync on Cloudflare. See [API](api.md).                 |
+| [`packages/app`](../packages/app/src)   | `@rising/app`  | The frame of an app: its start, its screens and Android's back.    |
 | [`packages/ui`](../packages/ui/src)     | `@rising/ui`   | The theme and components the apps share. See [UI](ui.md).          |
 | [`packages/core`](../packages/core/src) | `@rising/core` | The data model, period math and SQLite store. See [Core](core.md). |
+
+## Starting an app
+
+`AppRoot` holds the splash screen until the look's fonts are loaded and the
+app's `prepare` is done, then gives what `prepare` returned to the app. A
+failure there crashes the app, so it never stays on a blank screen.
+
+```tsx
+import { AppRoot } from '@rising/app';
+import { quietFontAssets } from '@rising/ui/quiet';
+
+export function App() {
+  return (
+    <AppRoot prepare={openAppStore} fonts={quietFontAssets}>
+      {(store) => <Shell store={store} />}
+    </AppRoot>
+  );
+}
+```
+
+`Screen` is a scrolling tab screen under the status bar, its title first.
+`useBackToHome(atHome, goHome)` makes Android's back button return to the first
+tab before it leaves the app.
+
+`@rising/app` knows the phone: its splash screen, its insets and its buttons.
+`@rising/ui` does not, so a component that needs an inset takes it as a prop.
 
 ## Rules
 

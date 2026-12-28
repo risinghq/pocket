@@ -1,4 +1,4 @@
-import { Badge, Card, durations, radii, space, Text, useTheme } from '@rising/ui';
+import { Badge, Card, durations, radii, space, Text, useSwipe, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
@@ -6,7 +6,6 @@ import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
-import { useSwipe } from '../useSwipe';
 import { useTone } from './useTone';
 
 export type MonthCardProps = {

@@ -1,9 +1,8 @@
-import { ListRow, ListSection, SegmentedControl, space, Toggle } from '@rising/ui';
+import { Screen } from '@rising/app';
+import { Field, ListRow, ListSection, SegmentedControl, space, Toggle } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import { speakNow, voiceSupported } from '../chimes';
 import { intervalChoice, intervals } from '../choices';
-import { Field } from '../components/Field';
-import { Screen } from '../components/Screen';
 import { useFoco } from '../data/FocoProvider';
 import { ScheduleEditor, workdays } from '../ScheduleEditor';
 

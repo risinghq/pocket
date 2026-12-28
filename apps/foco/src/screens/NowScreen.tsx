@@ -1,7 +1,7 @@
+import { screenPadding } from '@rising/app';
 import { Button, ProgressBar, radii, space, Text, useMinute, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { screenPadding } from '../components/Screen';
 import { useFoco } from '../data/FocoProvider';
 import { chimeTimes, clockTime, elapsed, type Focus } from '../plan';
 

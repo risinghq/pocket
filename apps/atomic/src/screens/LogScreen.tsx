@@ -1,3 +1,4 @@
+import { screenPadding, ScreenTitle } from '@rising/app';
 import { fromCents, periodOf, totalIn, type Transaction } from '@rising/core';
 import {
   Amount,
@@ -17,7 +18,6 @@ import {
 import { useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenTitle, screenPadding } from '../components/Screen';
 import { categoryOf, useData } from '../data/DataProvider';
 import { dayTitle, groupByDay, timeLabel, type Day } from '../format';
 import { search } from '../search';

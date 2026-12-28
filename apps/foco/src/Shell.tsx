@@ -1,6 +1,7 @@
+import { useBackToHome } from '@rising/app';
 import { Sheet, TabBar, useSheet, useTheme, type Tab } from '@rising/ui';
-import { useEffect, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { allowChimes } from './chimes';
 import { useFoco, type Intent } from './data/FocoProvider';
@@ -33,18 +34,7 @@ export function Shell() {
     form.show(settings.active ? 'switch' : 'start');
   });
 
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (tab === 'now') return false;
-
-      setTab('now');
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [tab]);
+  useBackToHome(tab === 'now', () => setTab('now'));
 
   const submit = async (intent: Intent) => {
     form.hide();

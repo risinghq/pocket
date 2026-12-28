@@ -1,3 +1,4 @@
+import { Screen } from '@rising/app';
 import {
   bucketsOf,
   fromCents,
@@ -26,7 +27,6 @@ import {
 } from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Screen } from '../components/Screen';
 import { categoryOf, useData } from '../data/DataProvider';
 import { bucketLabel, formatMoney, periodTitle } from '../format';
 import { useNow } from '../useNow';

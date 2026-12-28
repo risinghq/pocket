@@ -10,7 +10,6 @@ import {
   CategoryPicker,
   DayHeader,
   EmptyState,
-  fontAssets,
   IconTile,
   ListRow,
   ListSection,
@@ -34,6 +33,7 @@ import {
   type ColorScheme,
   type Tab,
 } from '@rising/ui';
+import { quietFontAssets } from '@rising/ui/quiet';
 import { softFontAssets } from '@rising/ui/soft';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
@@ -43,7 +43,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { SoftDemo } from './SoftDemo';
 
 export function App() {
-  const [fontsLoaded] = useFonts({ ...fontAssets, ...softFontAssets });
+  const [fontsLoaded] = useFonts({ ...quietFontAssets, ...softFontAssets });
   const system = useColorScheme();
   const [scheme, setScheme] = useState<ColorScheme>(() => (system === 'dark' ? 'dark' : 'light'));
   if (!fontsLoaded) return null;

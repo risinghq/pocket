@@ -1,10 +1,18 @@
-import { Button, ListRow, SegmentedControl, space, Text, Toggle, useTheme } from '@rising/ui';
+import {
+  Button,
+  Field,
+  ListRow,
+  SegmentedControl,
+  space,
+  Text,
+  Toggle,
+  useTheme,
+} from '@rising/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { allowChimes, voiceSupported } from '../chimes';
 import { intervalChoice, intervals } from '../choices';
-import { Field } from '../components/Field';
 import { useFoco } from '../data/FocoProvider';
 
 const points = [

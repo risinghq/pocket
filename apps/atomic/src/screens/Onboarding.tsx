@@ -1,4 +1,13 @@
-import { Button, space, Text, SegmentedControl, useSheet, useTheme, useToast } from '@rising/ui';
+import {
+  Button,
+  Field,
+  SegmentedControl,
+  space,
+  Text,
+  useSheet,
+  useTheme,
+  useToast,
+} from '@rising/ui';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +16,6 @@ import { signInError } from '../account/AccountSection';
 import type { Provider } from '../account/api';
 import { EmailSignIn } from '../account/EmailSignIn';
 import { currencies, currencyChoice, weekStartOf, weekStarts } from '../choices';
-import { Field } from '../components/Field';
 import { useData } from '../data/DataProvider';
 
 const points = [
