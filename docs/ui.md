@@ -210,16 +210,20 @@ component offers one.
 
 ## Catalog
 
-[`apps/catalog`](../apps/catalog) shows every component in light and dark on one
-scrolling screen, with the tab bar and toasts live. Change a component and check
-it there before an app uses it:
+[`apps/catalog`](../apps/catalog) shows the kit live, in either look and either
+scheme. Its tabs hold four pages: parts, forms, motion and money. Change a
+component and check it there before an app uses it:
 
 ```bash
 bun run --cwd apps/catalog start
 ```
 
 Scan the QR code with Expo Go, or press <kbd>a</kbd> for a running Android
-emulator. The header's Claro/Oscuro control switches the scheme.
+emulator. The header's Sobrio/Suave control switches the look, and Claro/Oscuro
+the scheme.
+
+Each demo is one file in its page's folder, such as `src/motion/RollDemo.tsx`.
+For a new component, write a `<Name>Demo` there and add it to the page.
 
 ## Testing
 
