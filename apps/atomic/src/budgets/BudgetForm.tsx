@@ -1,9 +1,12 @@
 import { fromCents, parseCents, type Budget, type BudgetPeriod } from '@rising/expenses';
 import { SegmentedControl, space, Text, tints, useToast } from '@rising/ui';
-import { Amount, applyKey, CategoryPicker, NumberPad, type CategoryOption } from '@rising/ui/money';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { pickable, useData } from '../data/DataProvider';
+import { Amount } from '../money/Amount';
+import { applyKey } from '../money/amountInput';
+import { CategoryPicker, type CategoryOption } from '../money/CategoryPicker';
+import { NumberPad } from '../money/NumberPad';
 
 const periods = [
   { value: 'week', label: 'Semanal' },

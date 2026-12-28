@@ -21,9 +21,3 @@ export function applyKey(text: string, key: PadKey): string {
   if (whole.length >= MAX_WHOLE_DIGITS) return text;
   return text + key;
 }
-
-/** The amount the text stands for, or 0 while it is empty. */
-export function amountValue(text: string): number {
-  const value = Number.parseFloat(text);
-  return Number.isFinite(value) ? value : 0;
-}

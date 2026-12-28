@@ -39,13 +39,13 @@ index.ts ─► App ─► DataProvider ─► AccountProvider ─► Root ─�
 | [`src/entry/frequent.ts`](../src/entry/frequent.ts)                     | The repeated entries the number pad offers in one tap.                                           |
 | [`src/entry/entryLink.ts`](../src/entry/entryLink.ts)                   | The `atomic://new` link that opens the entry sheet.                                              |
 | [`src/widget/`](../src/widget)                                          | The Android home-screen widget: its summary, its layout, and drawing it (`platform.android.ts`). |
+| [`src/money/`](../src/money)                                            | The parts that draw money: amounts, number pad, category grid, transaction rows, budget cards.   |
 | [`src/budgets/BudgetForm.tsx`](../src/budgets/BudgetForm.tsx)           | The budget sheet: what the budget covers, then its period and amount.                            |
 | [`src/categories/`](../src/categories)                                  | Ajustes' category sheet: the list per kind, and the form that adds, edits, archives or restores. |
 | [`src/recurring/RecurringList.tsx`](../src/recurring/RecurringList.tsx) | Ajustes' recurring sheet: each rule with its next date, and stopping one.                        |
 | [`src/format.ts`](../src/format.ts)                                     | Spanish (es-PE) money, day, period and budget labels.                                            |
 | [`src/search.ts`](../src/search.ts)                                     | The transactions a Registro search finds.                                                        |
 | [`src/choices.ts`](../src/choices.ts)                                   | The currency, week-start and repeat options, and the repeat labels.                              |
-| [`src/useSheet.ts`](../src/useSheet.ts)                                 | A sheet's open state, the record it shows and a session key that starts its form fresh.          |
 | [`src/useNow.ts`](../src/useNow.ts)                                     | The current day, refreshed at midnight and when the app returns to the foreground.               |
 
 ## Tabs
@@ -65,8 +65,8 @@ active tab is mounted.
 - Screens read data with `useData()` and change it with `write`. Only
   `openAppStore` opens the database. Only `src/account/api.ts` calls the
   network.
-- Money stays in integer cents until it reaches a ui component, which takes
-  `fromCents(amount)`.
+- Money stays in integer cents until it reaches a component of `src/money`,
+  which takes `fromCents(amount)`.
 - Period math comes from `@rising/dates` and totals from `@rising/expenses`.
   `src/format.ts` only turns results into text.
 - Interface text is Spanish.

@@ -6,7 +6,6 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./money": "./src/money/index.ts",
     "./quiet": "./src/looks/quietFonts.ts",
     "./soft": "./src/looks/soft.ts"
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { amountParts } from './amountParts';
+import { amountParts } from '../src/money/amountParts';
 
 describe('amountParts', () => {
   it('splits the symbol from the grouped digits', () => {

@@ -13,12 +13,13 @@ import {
   useTheme,
   useToast,
 } from '@rising/ui';
-import { Amount, DayHeader, TransactionRow } from '@rising/ui/money';
 import { useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { categoryOf, useData } from '../data/DataProvider';
 import { dayTitle, groupByDay, timeLabel, type Day } from '../format';
+import { Amount } from '../money/Amount';
+import { DayHeader, TransactionRow } from '../money/TransactionRow';
 import { search } from '../search';
 import { useNow } from '../useNow';
 

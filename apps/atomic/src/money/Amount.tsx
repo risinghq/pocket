@@ -1,8 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import type { TextVariant } from '../theme/typography';
-import { textVariants } from '../theme/typography';
-import { RollingNumber } from '../components/RollingNumber';
-import { Text, type ColorName } from '../components/Text';
+import { RollingNumber, Text, textVariants, type ColorName, type TextVariant } from '@rising/ui';
 import { amountParts, type AmountFormat } from './amountParts';
 
 export type AmountTone = 'default' | 'income' | 'expense' | 'muted';

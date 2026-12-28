@@ -43,8 +43,8 @@ type VariantSpec = { fontSize: number; lineHeight: number; weight: FontWeight };
 
 /**
  * Sizes follow the iOS default Dynamic Type scale, as Dime's do. The first
- * three are for money: `hero` is the month's total, `display` the amount being
- * typed, `amount` a total inside a card.
+ * three are for numbers: `hero` is a screen's main figure, `display` a number
+ * being typed, `amount` a total inside a card.
  */
 export const textVariants: Record<TextVariant, VariantSpec> = {
   hero: { fontSize: 65, lineHeight: 72, weight: 'regular' },

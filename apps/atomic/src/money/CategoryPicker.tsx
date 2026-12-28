@@ -1,8 +1,5 @@
 import { StyleSheet, Text as NativeText, View } from 'react-native';
-import { withAlpha } from '../theme/colors';
-import { space } from '../theme/layout';
-import { PressableScale } from '../components/PressableScale';
-import { Text } from '../components/Text';
+import { PressableScale, space, Text, withAlpha } from '@rising/ui';
 
 export type CategoryOption = { id: string; name: string; emoji: string; color: string };
 

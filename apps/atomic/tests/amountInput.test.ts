@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { amountValue, applyKey, type PadKey } from './amountInput';
+import { applyKey, type PadKey } from '../src/money/amountInput';
 
 const type = (keys: PadKey[]) => keys.reduce(applyKey, '');
 
@@ -28,12 +28,5 @@ describe('applyKey', () => {
   it('deletes the last character', () => {
     expect(applyKey('12.5', 'delete')).toBe('12.');
     expect(applyKey('', 'delete')).toBe('');
-  });
-});
-
-describe('amountValue', () => {
-  it('reads the text as a number, and empty text as zero', () => {
-    expect(amountValue('12.')).toBe(12);
-    expect(amountValue('')).toBe(0);
   });
 });
