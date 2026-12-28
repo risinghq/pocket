@@ -9,7 +9,7 @@
     "lint": "oxlint --deny-warnings && oxfmt --check",
     "fix": "oxlint --fix && oxfmt",
     "typecheck": "bun run --filter '*' typecheck",
-    "test": "bun run --filter '*' test",
+    "test": "bun run --sequential --filter '*' test",
     "build": "bun run --filter '*' build",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
     "new-app": "bun scripts/new-app.ts",

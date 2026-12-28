@@ -14,7 +14,9 @@ bun run check
 ## Tests
 
 `bun run test` runs each workspace's `test` script and exits non-zero if a test
-fails. `apps/atomic` and `packages/ui` run Jest with the `jest-expo` preset
+fails. It runs one workspace at a time, because each suite already uses every
+core, and together they slow each other past Jest's time limit. The apps,
+`packages/app` and `packages/ui` run Jest with the `jest-expo` preset
 ([`jest.config.js`](../apps/atomic/jest.config.js)). `packages/store`,
 `packages/dates` and `packages/expenses` hold no React Native code and run
 Vitest. `apps/api` runs Vitest inside workerd against a local D1; its tests
