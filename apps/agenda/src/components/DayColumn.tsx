@@ -115,6 +115,7 @@ function TimedEvent({ placed, day, narrow, lifted, onPress, onHold, onLetGo }: T
       <EventBlock
         occurrence={occurrence}
         narrow={narrow}
+        split={narrow && columns > 1}
         titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
         detail={!narrow && minutes >= minutesForDetail ? when : undefined}
       />

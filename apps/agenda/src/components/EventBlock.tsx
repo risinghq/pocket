@@ -8,6 +8,8 @@ export type EventBlockProps = {
   occurrence: Occurrence;
   /** Smaller text, for a column of a week. */
   narrow: boolean;
+  /** Whether that column is split with another event. A word then goes on in the next line. */
+  split?: boolean;
   /** How many lines the title may take, one word on each. */
   titleLines?: number;
   /** A line under the title, when the block has the height for it. */
@@ -15,12 +17,18 @@ export type EventBlockProps = {
 };
 
 /** An event on its color, or in a line of it when it leaves the person free. It fills its box. */
-export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: EventBlockProps) {
+export function EventBlock({
+  occurrence,
+  narrow,
+  split = false,
+  titleLines = 1,
+  detail,
+}: EventBlockProps) {
   const { colors, scheme } = useTheme();
   const { event, done } = occurrence;
   const { wash, ink } = toneColors(useTone(event), scheme);
 
-  const lines = narrow ? narrowLines(event, titleLines) : [event.title];
+  const lines = narrow ? narrowLines(event, split ? 1 : titleLines) : [event.title];
 
   return (
     <View
@@ -36,9 +44,10 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
           variant={narrow ? 'caption2' : 'subheadline'}
           weight="semibold"
           maxFontSizeMultiplier={1.2}
-          numberOfLines={1}
+          numberOfLines={split ? titleLines : 1}
           ellipsizeMode={narrow ? 'clip' : 'tail'}
-          adjustsFontSizeToFit={narrow}
+          // Android shrinks far below the minimum scale, so only a word that nearly fits may shrink.
+          adjustsFontSizeToFit={narrow && !split}
           minimumFontScale={0.8}
           style={[{ color: ink }, done && styles.done]}>
           {line}

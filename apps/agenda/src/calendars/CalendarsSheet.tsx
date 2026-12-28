@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Calendar } from '../calendar/model';
 import { useAgenda } from '../data/AgendaProvider';
+import { BackupSection } from './BackupSection';
 import { CalendarForm } from './CalendarForm';
 import { CalendarList } from './CalendarList';
 import { PhoneCalendars } from './PhoneCalendars';
@@ -45,6 +46,7 @@ export function CalendarsSheet({ visible, onClose }: { visible: boolean; onClose
               onChange={(day) => void updateSettings({ weekStart: day === '1' ? 1 : 0 })}
             />
           </View>
+          <BackupSection onRestored={onClose} />
         </ScrollView>
       )}
     </Sheet>

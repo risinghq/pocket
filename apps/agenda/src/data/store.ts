@@ -217,16 +217,47 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     };
   }
 
-  async function addEvent(draft: EventDraft): Promise<string> {
-    const row = { id: newId(), ...columnsOf(draft) };
+  async function insert(
+    table: 'calendars' | 'events' | 'occurrence_marks',
+    row: Record<string, SqlValue>
+  ): Promise<void> {
     const names = Object.keys(row);
 
     await db.runAsync(
-      `INSERT INTO events (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`,
+      `INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`,
       Object.values(row)
     );
+  }
 
-    return row.id;
+  async function addEvent(draft: EventDraft): Promise<string> {
+    const id = newId();
+    await insert('events', { id, ...columnsOf(draft) });
+
+    return id;
+  }
+
+  /**
+   * Puts another agenda in place of everything stored. Of its settings only the
+   * start of the week comes along: the others are about the phone it was on.
+   */
+  async function replaceAll({ calendars, events, marks, settings }: StoredAgenda): Promise<void> {
+    /* oxlint-disable no-await-in-loop -- the writes share one transaction. */
+    await db.withTransactionAsync(async () => {
+      await db.execAsync('DELETE FROM events; DELETE FROM calendars;');
+
+      for (const { id, name, tone, position, hidden } of calendars) {
+        await insert('calendars', { id, name, tone, position, hidden: hidden ? 1 : 0 });
+      }
+      for (const event of events) {
+        await insert('events', { id: event.id, ...columnsOf(event) });
+      }
+      for (const { eventId, index, mark } of marks) {
+        await insert('occurrence_marks', { event_id: eventId, occurrence: index, mark });
+      }
+    });
+    /* oxlint-enable no-await-in-loop */
+
+    await updateSettings({ weekStart: settings.weekStart });
   }
 
   /** Leaves one occurrence of a series, which becomes number 0. */
@@ -390,6 +421,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
   return {
     now,
     load,
+    replaceAll,
     addEvent,
     updateEvent,
     deleteEvent,
