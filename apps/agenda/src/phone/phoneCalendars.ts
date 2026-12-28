@@ -52,6 +52,7 @@ function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
     phoneId: event.id,
     kind: 'event',
     title: event.title || 'Sin título',
+    shortName: '',
     calendarId: calendarIdOf(event.calendarId),
     ...(event.allDay ? allDaySpan(start, end) : { start, end }),
     allDay: event.allDay,

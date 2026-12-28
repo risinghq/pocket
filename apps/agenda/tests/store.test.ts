@@ -11,6 +11,7 @@ function openOn(db = memoryDatabase()) {
 const meeting: EventDraft = {
   kind: 'event',
   title: 'Reunión',
+  shortName: 'Equipo',
   calendarId: 'work',
   start: new Date(2026, 7, 12, 15).getTime(),
   end: new Date(2026, 7, 12, 16).getTime(),

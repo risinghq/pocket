@@ -30,13 +30,16 @@ describe('the views', () => {
     const user = userEvent.setup();
     await renderWith(await freshStore(now), <Shell />);
 
-    await user.press(await screen.findByRole('radio', { name: 'Oct' }));
+    await user.press(await screen.findByRole('radio', { name: 'octubre 2026' }));
     expect(
       screen.getByRole('button', { name: 'sáb, 31 de octubre, sin eventos' })
     ).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('radio', { name: 'enero 2027' }));
+    expect(screen.getByRole('button', { name: 'Año 2027, cambiar' })).toBeOnTheScreen();
+
     await user.press(screen.getByRole('button', { name: 'Ir a hoy' }));
-    expect(screen.getByRole('radio', { name: 'Ago' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'agosto 2026' })).toBeChecked();
   });
 
   it('leaves out the events of a hidden calendar', async () => {

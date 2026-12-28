@@ -34,6 +34,8 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 
 - **Mes, Semana, Día.** Swipe to the next or the previous one. Tap an empty hour
   to add an event there.
+- **Short names.** Mes and Semana show an event by a short word that fits.
+  agenda makes it from the title, and you can write your own.
 - **Próximos.** Cards with what comes next, above the month.
 - **Events, tasks and birthdays.** A task can be marked done. A birthday lasts
   the whole day and comes back every year.
@@ -50,8 +52,8 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
   accounts on the phone next to your own. agenda only reads them; a tap opens
   the event in its calendar app. Expo Go does not have them: use a build.
 - **Search.** Find an event by its title, place or guest.
-- **Guests and links.** Keep who is coming, and open a video call from its
-  event. Guests are names for you.
+- **Guests.** Keep who is coming. Guests are names for you.
+- **Video calls.** Keep the link of a call in its event, and join from there.
 - **Invitations.** Send an event through WhatsApp, mail or another app, as a
   calendar file the other person adds to their own calendar. No answer comes
   back, and a later change is not sent on its own.

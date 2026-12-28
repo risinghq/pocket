@@ -30,6 +30,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/invitation.ts`](../src/calendar/invitation.ts)   | Writes an event as an iCalendar file.                                                |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
+| [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
 | [`src/files/`](../src/files)                                    | Keeps, opens and deletes the files attached to events, and shares an invitation.     |

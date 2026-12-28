@@ -1,0 +1,25 @@
+import { expect, it } from '@jest/globals';
+import { shortNameOf } from '../src/calendar/shortName';
+import { callName } from '../src/form/callName';
+
+it.each([
+  ['Retro', 'Retro'],
+  ['Desayuno', 'Desay.'],
+  ['Gimnasio con Luis', 'Gimnas.'],
+  ['La reunión', 'Reunión'],
+  ['El', 'El'],
+])('shortens "%s" to "%s"', (title, short) => {
+  expect(shortNameOf({ title, shortName: '' }).toLowerCase()).toBe(short.toLowerCase());
+});
+
+it('keeps the short name the person gave', () => {
+  expect(shortNameOf({ title: 'Desayuno', shortName: 'Café' })).toBe('Café');
+});
+
+it.each([
+  ['https://us02web.zoom.us/j/123', 'Zoom'],
+  ['meet.google.com/abc-defg', 'Google Meet'],
+  ['https://notzoom.us/j/1', 'Videollamada'],
+])('names the service of %s', (link, name) => {
+  expect(callName(link)).toBe(name);
+});

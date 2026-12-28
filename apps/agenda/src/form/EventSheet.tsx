@@ -17,15 +17,16 @@ import { dayOf } from '../calendar/dates';
 import { defaultCalendar, type EventKind } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
+import { longestShortName, shortened } from '../calendar/shortName';
 import { useAgenda } from '../data/AgendaProvider';
 import { AttachmentsField } from './AttachmentsField';
 import { CalendarChips } from './CalendarChips';
+import { CallCard } from './CallCard';
 import { DeleteButton } from './DeleteButton';
 import { DoneField } from './DoneField';
 import { fieldsOf, newFields, settle } from './fields';
 import { GuestsCard, withGuest } from './GuestsCard';
 import { InvitationAction } from './InvitationAction';
-import { LinkField } from './LinkField';
 import { ReminderField } from './ReminderField';
 import { ScopeSheet } from './ScopeSheet';
 import { TitleInput } from './TitleInput';
@@ -48,6 +49,12 @@ const headings: Record<EventKind, { add: string; edit: string }> = {
   task: { add: 'Nueva tarea', edit: 'Editar tarea' },
   birthday: { add: 'Nuevo cumpleaños', edit: 'Editar cumpleaños' },
 };
+
+/** Names the field and shows what the month will say when it stays empty. */
+function shortNamePrompt(title: string): string {
+  const name = shortened(title);
+  return name ? `Nombre corto: ${name}` : 'Nombre corto';
+}
 
 export type EventSheetProps = {
   visible: boolean;
@@ -162,18 +169,12 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
             guests={fields.guests}
             onChange={(guests) => setFields({ ...fields, guests })}
             typing={guest}
-            onType={setGuest}
-          />
-          <FieldGroup>
-            <LinkField
-              value={fields.link}
-              saved={initial.link}
-              onChange={(link) => setFields({ ...fields, link })}
-            />
+            onType={setGuest}>
             {editing?.event.kind === 'event' ? (
               <InvitationAction event={editing.event} changed={!unchanged} />
             ) : null}
-          </FieldGroup>
+          </GuestsCard>
+          <CallCard link={fields.link} onChange={(link) => setFields({ ...fields, link })} />
         </>
       ) : null}
 
@@ -203,6 +204,16 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
           onChange={(change) =>
             setFields((current) => ({ ...current, attachments: change(current.attachments) }))
           }
+        />
+      </FieldGroup>
+
+      <FieldGroup>
+        <FieldInput
+          icon="pricetag-outline"
+          placeholder={shortNamePrompt(fields.title)}
+          maxLength={longestShortName}
+          value={fields.shortName}
+          onChangeText={(shortName) => setFields({ ...fields, shortName })}
         />
         {kind === 'event' ? (
           <FieldRow
