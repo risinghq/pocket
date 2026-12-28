@@ -4,10 +4,9 @@ on:
   push:
     branches: [master]
     paths:
-      - 'apps/agenda/**'
-      - 'apps/atomic/**'
-      - 'apps/foco/**'
-      - 'apps/segment/**'
+      - 'apps/**'
+      - '!apps/api/**'
+      - '!apps/catalog/**'
       - 'packages/**'
       - 'scripts/**'
       - 'bun.lock'
@@ -15,10 +14,9 @@ on:
       - '.github/workflows/e2e.yml'
   pull_request:
     paths:
-      - 'apps/agenda/**'
-      - 'apps/atomic/**'
-      - 'apps/foco/**'
-      - 'apps/segment/**'
+      - 'apps/**'
+      - '!apps/api/**'
+      - '!apps/catalog/**'
       - 'packages/**'
       - 'scripts/**'
       - 'bun.lock'
@@ -33,13 +31,27 @@ permissions:
   contents: read
 
 jobs:
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: list
+        run: ./scripts/e2e-apps.sh >> "$GITHUB_OUTPUT"
+
   android:
+    needs: apps
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        app: [agenda, atomic, foco, segment]
+        app: ${{ fromJSON(needs.apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

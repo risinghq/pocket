@@ -61,12 +61,11 @@ Layout in the atomic app:
 
 ## End-to-end flows
 
-[Maestro](https://docs.maestro.dev) flows in each app's `.maestro/` folder
-([atomic](../apps/atomic/.maestro), [foco](../apps/foco/.maestro),
-[agenda](../apps/agenda/.maestro)) drive the installed Android app on a device
-or emulator. They cover what Jest cannot: the release build, Hermes, native
-gestures, real animations and, for foco and agenda, alarms the system actually
-holds. Each flow starts from cleared app data.
+[Maestro](https://docs.maestro.dev) flows in an app's `.maestro/` folder, such
+as [atomic's](../apps/atomic/.maestro), drive the installed Android app on a
+device or emulator. They cover what Jest cannot: the release build, Hermes,
+native gestures, real animations and, for foco and agenda, alarms the system
+actually holds. Each flow starts from cleared app data.
 
 With the tools from `mise install`, build an app's release APK, start the
 emulator, then install the APK and run its flows:
@@ -97,9 +96,10 @@ they clear app data and move the clock. To run on a phone, or with two emulators
 started, set `ANDROID_SERIAL` to its serial from `adb devices`.
 
 In CI, [`e2e.yml`](../.github/workflows/e2e.yml) runs the same three scripts for
-each app on every change under `apps/atomic`, `apps/foco`, `apps/agenda`,
-`packages` or `scripts`. A failed run uploads Maestro's screenshots and logs as
-the `maestro-<app>` artifact.
+each app that has a `.maestro/` folder. It runs on a change to an app,
+`packages` or `scripts`; `apps/api` and `apps/catalog` have no flows, so a
+change there does not start it. A failed run uploads Maestro's screenshots and
+logs as the `maestro-<app>` artifact.
 
 ## Lint and format
 

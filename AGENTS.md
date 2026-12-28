@@ -13,6 +13,6 @@ In `apps/atomic`:
 
 - Read data with `useData()` and change it through its `write`. Only
   `src/data/openAppStore.ts` opens the database.
-- Keep money in integer cents. Convert with `fromCents` only where a ui
-  component takes the amount.
+- Keep money in integer cents. Convert with `fromCents` only where a component
+  of `src/money` takes the amount.
 - Build screens from `@rising/ui` components and theme values.

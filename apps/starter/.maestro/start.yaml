@@ -1,0 +1,15 @@
+appId: com.risinghq.starter
+name: Write a note and find it after a restart
+---
+- launchApp:
+    clearState: true
+
+- tapOn: 'Escribir una nota'
+- tapOn: 'Nota'
+- inputText: 'Comprar pan'
+- tapOn: 'Guardar'
+- assertVisible: 'Comprar pan'
+
+- stopApp
+- launchApp
+- assertVisible: 'Comprar pan'
