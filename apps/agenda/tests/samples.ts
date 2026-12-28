@@ -18,7 +18,7 @@ export const meeting: EventDraft = {
   allDay: false,
   zone: null,
   repeat: null,
-  reminder: 30,
+  reminders: [30],
   location: '',
   link: '',
   notes: '',

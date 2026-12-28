@@ -95,7 +95,7 @@ function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaAc
 
   async function saved(draft: EventDraft, writing: Promise<unknown>): Promise<boolean> {
     const kept = await change(writing);
-    if (kept && draft.reminder !== null) void askForReminders();
+    if (kept && draft.reminders.length > 0) void askForReminders();
 
     return kept;
   }

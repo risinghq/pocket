@@ -3,6 +3,7 @@ import { addDays, dayOf, weeksOf } from '../src/calendar/dates';
 import { rangeLabel } from '../src/calendar/format';
 import type { CalendarEvent, Repeat } from '../src/calendar/model';
 import { occurrencesIn, upcomingReminders } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 import { onSeries } from '../src/calendar/series';
 import { lastDay, newFields, settle, withEndDay, withEndTime } from '../src/form/fields';
 import { at, meeting } from './samples';
@@ -38,6 +39,17 @@ describe('the end of an event', () => {
   });
 });
 
+describe('the reminders of an event that becomes all-day', () => {
+  it.each([
+    ['turn into the usual one', [10, 60], [-540]],
+    ['stay when they suit it', [-540, 900], [-540, 900]],
+    ['stay off', [], []],
+  ])('%s', (_, reminders, settled) => {
+    const fields = { ...newFields(at(26, 10), 'work'), reminders, allDay: true };
+    expect(settle(fields).reminders).toEqual(settled);
+  });
+});
+
 function day([year, month, date]: number[], hours = 15): number {
   return new Date(year!, month!, date, hours).getTime();
 }
@@ -56,7 +68,7 @@ describe('moving one occurrence of a series', () => {
       id: 'e',
       start: day(first),
       end: day(first, 16),
-      repeat: { every, interval: 1, count: null },
+      repeat: repeating(every),
     };
     const found = occurrencesIn({ events: [event], marks: [] }, event.start, day([2027, 0, 1]));
 
@@ -98,7 +110,7 @@ describe('a clock that changes', () => {
       allDay: true,
       start: change,
       end: addDays(change, 1),
-      reminder: -540,
+      reminders: [-540],
     };
 
     const [reminder] = upcomingReminders({ events: [event], marks: [] }, change, 1);

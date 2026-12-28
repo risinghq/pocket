@@ -1,7 +1,9 @@
 import { addDays, atMinute, dayOf, hour, minuteOfDay, type Day } from '../calendar/dates';
 import { lastDayOf } from '../calendar/format';
-import type { EventDraft } from '../calendar/model';
+import type { Span } from '../calendar/drag';
+import type { EventDraft, Weekday } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
+import { firstOn, inWeekOrder, movedRepeat, repeating, settledRepeat } from '../calendar/repeat';
 import { momentAt, phoneZone, wallTimeAt, type Zone } from '../calendar/zones';
 
 /**
@@ -29,7 +31,7 @@ export function newFields(start: number, calendarId: string): Fields {
     allDay: false,
     zone: phoneZone(),
     repeat: null,
-    reminder: defaultReminder,
+    reminders: [defaultReminder],
     location: '',
     link: '',
     notes: '',
@@ -64,7 +66,17 @@ export function fieldsOf({ event, start, end }: Occurrence): Fields {
 }
 
 export function withStart(fields: Fields, start: number): Fields {
-  return { ...fields, start, end: start + (fields.end - fields.start) };
+  const repeat = fields.repeat && movedRepeat(fields.repeat, dayOf(fields.start), dayOf(start));
+  return { ...fields, repeat, start, end: start + (fields.end - fields.start) };
+}
+
+/** The weekdays of a weekly repeat. Without the start's own, the start moves to the next one. */
+export function withWeekdays(fields: Fields, weekdays: Weekday[]): Fields {
+  if (!fields.repeat || weekdays.length === 0) return fields;
+
+  const day = firstOn(weekdays, dayOf(fields.start));
+  const moved = withStart(fields, atMinute(day, minuteOfDay(fields.start)));
+  return { ...moved, repeat: { ...fields.repeat, weekdays: inWeekOrder(weekdays) } };
 }
 
 /** The last day the fields reach. An end at midnight belongs to the day before it. */
@@ -78,7 +90,7 @@ export function withEndDay(fields: Fields, day: Day): Fields {
   const end = atMinute(endsAtMidnight ? addDays(day, 1) : day, minuteOfDay(fields.end));
   if (end >= fields.start) return { ...fields, end };
 
-  return { ...fields, start: end - (fields.end - fields.start), end };
+  return withStart(fields, end - (fields.end - fields.start));
 }
 
 /**
@@ -95,17 +107,20 @@ export function withEndTime(fields: Fields, minutes: number): Fields {
   return { ...fields, end: sameDay >= start ? sameDay : atMinute(addDays(day, 1), minutes) };
 }
 
-export const timedReminders = [null, 0, 5, 10, 30, 60, 24 * 60];
-export const dayReminders = [null, defaultDayReminder, 15 * 60];
+export const timedReminders = [0, 5, 10, 15, 30, 60, 2 * 60, 24 * 60];
+/** At 9:00 on the day itself, the day before and a week before. */
+export const dayReminders = [defaultDayReminder, 15 * 60, (7 * 24 - 9) * 60];
 
-function reminderFor({ reminder }: Fields, allDay: boolean): number | null {
+/** The reminders that suit the event. When none of them does, the usual one takes their place. */
+function remindersFor({ reminders }: Fields, allDay: boolean): number[] {
+  if (reminders.length === 0) return [];
+
   const choices = allDay ? dayReminders : timedReminders;
-  if (choices.includes(reminder)) return reminder;
+  const kept = choices.filter((choice) => reminders.includes(choice));
+  if (kept.length > 0) return kept;
 
-  return allDay ? defaultDayReminder : defaultReminder;
+  return [allDay ? defaultDayReminder : defaultReminder];
 }
-
-type Span = Pick<EventDraft, 'start' | 'end'>;
 
 function daysOf(fields: Fields): Span {
   return { start: dayOf(fields.start), end: addDays(lastDay(fields), 1) };
@@ -133,12 +148,22 @@ export function settle(fields: Fields): EventDraft {
     zone: allDay ? null : fields.zone,
     title: fields.title.trim(),
     shortName: fields.shortName.trim(),
-    repeat: birthday ? { every: 'year', interval: 1, count: null } : fields.repeat,
-    reminder: reminderFor(fields, allDay),
+    repeat: birthday
+      ? repeating('year')
+      : fields.repeat && settledRepeat(fields.repeat, dayOf(fields.start)),
+    reminders: remindersFor(fields, allDay),
     location: kind === 'event' ? fields.location.trim() : '',
     link: kind === 'event' ? fields.link.trim() : '',
     guests: birthday || task ? [] : fields.guests,
     notes: fields.notes.trim(),
     busy: kind !== 'event' || fields.busy,
   };
+}
+
+/** An occurrence with its times moved to `span`. It keeps its time zone and moves its repeat along. */
+export function movedDraft(occurrence: Occurrence, { start, end }: Span): EventDraft {
+  const fields = fieldsOf(occurrence);
+  const moved = withStart(fields, shownIn(fields.zone, start));
+
+  return settle({ ...moved, end: shownIn(fields.zone, end) });
 }

@@ -1,7 +1,8 @@
-import { occurrenceAt, type Every } from '@rising/dates';
+import type { Every } from '@rising/dates';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
 import { plain } from './format';
 import type { Agenda, CalendarEvent, Mark } from './model';
+import { dayAt } from './repeat';
 import { momentAt, wallTimeAt } from './zones';
 
 /** One time an event happens. An event that does not repeat has one, number 0. */
@@ -29,8 +30,7 @@ export function startOf({ start, repeat, zone }: CalendarEvent, index: number): 
   if (!repeat || index === 0) return start;
 
   const { day, minutes } = wallTimeAt(zone, start);
-  const next = occurrenceAt(day, repeat.every, index * repeat.interval);
-  return momentAt(zone, { day: dayOf(next), minutes });
+  return momentAt(zone, { day: dayAt(repeat, day, index), minutes });
 }
 
 function occurrence(event: CalendarEvent, index: number, marks: Marks): Occurrence | null {
@@ -60,17 +60,27 @@ const longestStep: Record<Every, number> = {
 function indexNear(event: CalendarEvent, from: number): number {
   if (!event.repeat) return 0;
 
-  const step = longestStep[event.repeat.every] * event.repeat.interval;
+  const { every, interval, weekdays } = event.repeat;
+  const step = longestStep[every] * interval;
   const length = event.end - event.start + hour;
+  const steps = Math.max(0, Math.floor((from - length - event.start) / step));
 
-  return Math.max(0, Math.floor((from - length - event.start) / step));
+  return steps * Math.max(1, weekdays.length);
+}
+
+/** The first moment too late for an occurrence to start. */
+function closeOf({ repeat, zone }: CalendarEvent): number {
+  const until = repeat?.until ?? null;
+  return until === null ? Infinity : momentAt(zone, { day: addDays(until, 1), minutes: 0 });
 }
 
 function* series(event: CalendarEvent, from: number, marks: Marks): Generator<Occurrence> {
   const count = event.repeat ? (event.repeat.count ?? Infinity) : 1;
+  const close = closeOf(event);
 
   for (let index = indexNear(event, from); index < count; index += 1) {
     const next = occurrence(event, index, marks);
+    if (next && next.start >= close) return;
     if (next) yield next;
   }
 }
@@ -172,9 +182,13 @@ export interface Reminder {
 const horizon = 400;
 
 /** An all-day event counts from midnight on the clock, so 9:00 stays 9:00 when the clock changes. */
-function soundsAt({ event, start }: Occurrence): number {
-  const before = event.reminder ?? 0;
-  return event.allDay ? atMinute(start, -before) : start - before * minute;
+function remindersOf(item: Occurrence): Reminder[] {
+  const { event, start } = item;
+
+  return event.reminders.map((before) => ({
+    at: event.allDay ? atMinute(start, -before) : start - before * minute,
+    occurrence: item,
+  }));
 }
 
 /** The next `limit` reminders after `now`, in order. A finished task has none. */
@@ -183,12 +197,12 @@ export function upcomingReminders(
   now: number,
   limit: number
 ): Reminder[] {
-  const reminded = agenda.events.filter(({ reminder }) => reminder !== null);
+  const reminded = agenda.events.filter(({ reminders }) => reminders.length > 0);
   const from = addDays(dayOf(now), -1);
 
   return occurrencesIn({ events: reminded, marks: agenda.marks }, from, addDays(from, horizon))
     .filter(({ done }) => !done)
-    .map((item) => ({ at: soundsAt(item), occurrence: item }))
+    .flatMap(remindersOf)
     .filter(({ at }) => at > now)
     .sort((a, b) => a.at - b.at)
     .slice(0, limit);

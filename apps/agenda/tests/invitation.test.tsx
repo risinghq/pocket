@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { hour } from '../src/calendar/dates';
 import { invitationOf } from '../src/calendar/invitation';
 import type { CalendarEvent } from '../src/calendar/model';
+import { repeating } from '../src/calendar/repeat';
 import { Shell } from '../src/Shell';
 import { recorderOf } from './native';
 import { freshStore, renderWith } from './render';
@@ -48,7 +49,7 @@ describe('an invitation', () => {
         zone: 'Europe/Madrid',
         start,
         end: start + hour,
-        repeat: { every: 'week', interval: 2, count: 5 },
+        repeat: repeating('week', { interval: 2, count: 5 }),
       },
       [
         { eventId: 'e', index: 1, mark: 'skipped' },
@@ -89,13 +90,14 @@ describe('an invitation', () => {
         end: at(29, 0),
         allDay: true,
         busy: false,
-        repeat: { every: 'day', interval: 7, count: null },
+        repeat: repeating('day', { interval: 7, until: at(31, 0) }),
       },
       [{ eventId: 'e', index: 1, mark: 'skipped' }]
     );
 
     expect(lines).toEqual(
       expect.arrayContaining([
+        'RRULE:FREQ=DAILY;INTERVAL=7;UNTIL=20260831',
         'DTSTART;VALUE=DATE:20260827',
         'DTEND;VALUE=DATE:20260829',
         'EXDATE;VALUE=DATE:20260903',
@@ -119,9 +121,18 @@ describe('an invitation', () => {
     ],
   ] as const)('keeps a date some %ss do not have on the last one: %s', (every, first, rule) => {
     const start = first.getTime();
-    const repeat = { every, interval: 1, count: null };
+    const repeat = repeating(every);
 
     expect(linesOf({ ...event, start, end: start + hour, repeat })).toContain(`RRULE:${rule}`);
+  });
+
+  it('names the weekdays, and ends with the last day on the clock of its zone', () => {
+    const repeat = repeating('week', { weekdays: [1, 4], until: at(31, 0) });
+
+    // The day ends in Lima at 5:00 UTC of the next one.
+    expect(linesOf({ ...event, repeat })).toContain(
+      'RRULE:FREQ=WEEKLY;INTERVAL=1;UNTIL=20260901T045959Z;BYDAY=MO,TH'
+    );
   });
 
   it('escapes the text and breaks long lines between characters', () => {

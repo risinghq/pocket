@@ -50,7 +50,8 @@ function StripDay({ day, today, selected, onPress }: StripDayProps) {
       <Text variant="caption" weight="medium" color={selected ? 'text' : 'textMuted'}>
         {capitalize(shortWeekday(day))}
       </Text>
-      <View style={[styles.number, { backgroundColor: look.fill }]}>
+      {/* A new view for each fill: Android draws a square when a clear one gains a color. */}
+      <View key={look.fill} style={[styles.number, { backgroundColor: look.fill }]}>
         <Text variant="callout" weight="semibold" color={look.ink} maxFontSizeMultiplier={1.2}>
           {new Date(day).getDate()}
         </Text>

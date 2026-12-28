@@ -43,6 +43,23 @@ describe('a new event', () => {
     expect(content).toMatchObject({ title: 'Almuerzo' });
   });
 
+  it('reminds as many times as the person marks', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.type(screen.getByLabelText('Título'), 'Vuelo');
+    await user.press(screen.getByRole('button', { name: '30 minutos antes' }));
+    await user.press(screen.getByRole('checkbox', { name: '10 minutos antes' }));
+    expect(
+      screen.getByRole('button', { name: '10 minutos antes y 30 minutos antes' })
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(2));
+  });
+
   it('can be written in the time of another city', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
@@ -78,8 +95,12 @@ describe('a new event', () => {
     await user.press(screen.getByRole('button', { name: 'No se repite' }));
     await user.press(screen.getByRole('radio', { name: 'Por semana' }));
     await user.press(screen.getByRole('button', { name: 'Cada cuánto: más' }));
-    await user.press(screen.getByRole('button', { name: 'Cuántas veces: más' }));
-    expect(screen.getByRole('button', { name: 'Cada 2 semanas, 2 veces' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('checkbox', { name: 'lunes' }));
+    await user.press(screen.getByRole('radio', { name: 'Varias veces' }));
+    await user.press(screen.getByRole('button', { name: 'Cuántas veces: menos' }));
+    expect(
+      screen.getByRole('button', { name: 'Cada 2 semanas: lun y vie, 9 veces' })
+    ).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -89,7 +110,7 @@ describe('a new event', () => {
         {
           start: at(28, 22),
           end: at(28, 23),
-          repeat: { every: 'week', interval: 2, count: 2 },
+          repeat: { every: 'week', interval: 2, weekdays: [1, 5], count: 9, until: null },
         },
       ]);
     });

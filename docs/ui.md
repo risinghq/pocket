@@ -102,11 +102,11 @@ plain press on a row, card or key plays none.
 `setHapticLevel` picks which play, and the app sets it from the user's Vibración
 setting:
 
-| Level       | Plays                                                                        |
-| ----------- | ---------------------------------------------------------------------------- |
-| `off`       | Nothing.                                                                     |
-| `essential` | Outcomes only: `success`, `warning` and `error`, so a saved or failed toast. |
-| `all`       | Outcomes, and every switch, segment, tab and confirm too.                    |
+| Level       | Plays                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `off`       | Nothing.                                                                                                                 |
+| `essential` | Outcomes: `success`, `warning` and `error`, so a saved or failed toast. Also `lift`, when something held can be dragged. |
+| `all`       | All of those, and every switch, segment, tab and confirm too.                                                            |
 
 ### Springs
 

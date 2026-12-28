@@ -34,18 +34,22 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 
 - **Mes, Semana, Día.** Swipe to the next or the previous one. Tap an empty hour
   to add an event there.
+- **Move and resize.** In Semana and Día, hold an event to lift it. Drag it to
+  another hour or day, or drag one of its ends to change how long it lasts.
 - **Short names.** Mes and Semana show an event by a short word that fits.
   agenda makes it from the title, and you can write your own.
 - **Próximos.** Cards with what comes next, above the month.
 - **Events, tasks and birthdays.** A task can be marked done. A birthday lasts
   the whole day and comes back every year.
-- **Repeats.** Every so many days, weeks, months or years, without end or a
-  number of times. Change or delete a single day, that day and the following, or
-  the whole series.
+- **Repeats.** Every so many days, weeks, months or years, or on the weekdays
+  you choose. A repeat goes on without end, until a day or a number of times.
+  Change or delete a single day, that day and the following, or the whole
+  series.
 - **Time zones.** Write an event in the time of another city. The form shows it
   in your time too, and it repeats at the same hour there all year.
-- **Reminders.** A notification from the start of the event up to a day before.
-  They arrive with the app closed.
+- **Reminders.** One or several notifications for each event, from its start up
+  to a day before, or a week before one that lasts all day. They arrive with the
+  app closed.
 - **Calendars.** Name and color your own, and hide the ones you do not want to
   see.
 - **The phone's calendars.** See the events of Google, Outlook and the other

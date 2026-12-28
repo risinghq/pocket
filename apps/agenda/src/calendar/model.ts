@@ -1,5 +1,6 @@
 import type { Every, WeekStart } from '@rising/dates';
 import type { Tone } from '@rising/ui';
+import type { Day } from './dates';
 import type { Zone } from './zones';
 
 export type { Every, WeekStart };
@@ -21,11 +22,18 @@ export function defaultCalendar(calendars: readonly Calendar[]): Calendar | unde
 
 export type EventKind = 'event' | 'task' | 'birthday';
 
-/** Every `interval` days, weeks, months or years, `count` times or without end. */
+/** A day of the week as `Date.getDay()` counts it, from 0 for Sunday. */
+export type Weekday = number;
+
+/** Every `interval` days, weeks, months or years: `count` times, until a day, or without end. */
 export interface Repeat {
   every: Every;
   interval: number;
+  /** The days of a weekly repeat that falls on several, from Monday. Empty for its first day's own. */
+  weekdays: Weekday[];
   count: number | null;
+  /** The last day it may start on, on the clock of the event's zone. */
+  until: Day | null;
 }
 
 /** A file agenda keeps a copy of. Dates split from one series share it. */
@@ -50,8 +58,8 @@ export interface CalendarEvent {
   /** Whose clock its repeats keep. Null for the phone's, which every all-day event has. */
   zone: Zone | null;
   repeat: Repeat | null;
-  /** Minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
-  reminder: number | null;
+  /** Each in minutes before `start`; negative for after it, such as 9:00 on an all-day event's own day. */
+  reminders: number[];
   location: string;
   link: string;
   notes: string;

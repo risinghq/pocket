@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { placeInColumns } from '../src/calendar/columns';
 import type { CalendarEvent, OccurrenceMark, Repeat } from '../src/calendar/model';
 import { occurrencesIn, search, upcomingReminders } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 
 function at(month: number, day: number, hours = 0, minutes = 0): number {
   return new Date(2026, month - 1, day, hours, minutes).getTime();
@@ -19,7 +20,7 @@ function eventOf(change: Partial<CalendarEvent>): CalendarEvent {
     allDay: false,
     zone: null,
     repeat: null,
-    reminder: null,
+    reminders: [],
     location: '',
     link: '',
     notes: '',
@@ -38,7 +39,7 @@ function starts(events: CalendarEvent[], from: number, to: number, marks?: Occur
   return occurrencesIn(agendaOf(events, marks), from, to).map(({ start }) => start);
 }
 
-const weekly: Repeat = { every: 'week', interval: 1, count: null };
+const weekly = repeating('week');
 
 describe('occurrencesIn', () => {
   it.each<[string, Repeat, number[]]>([
@@ -49,8 +50,8 @@ describe('occurrencesIn', () => {
     ],
     ['every second week', { ...weekly, interval: 2 }, [at(3, 2, 15), at(3, 16, 15), at(3, 30, 15)]],
     ['a series that ends', { ...weekly, count: 10 }, [at(3, 2, 15), at(3, 9, 15)]],
-    ['every month', { every: 'month', interval: 1, count: null }, [at(3, 5, 15)]],
-    ['a rhythm that misses the month', { every: 'month', interval: 3, count: null }, []],
+    ['every month', repeating('month'), [at(3, 5, 15)]],
+    ['a rhythm that misses the month', repeating('month', { interval: 3 }), []],
   ])('finds %s', (_, repeat, expected) => {
     expect(starts([eventOf({ repeat })], at(3, 1), at(4, 1))).toEqual(expected);
   });
@@ -61,7 +62,7 @@ describe('occurrencesIn', () => {
       allDay: true,
       start: new Date(1960, 1, 29).getTime(),
       end: new Date(1960, 2, 1).getTime(),
-      repeat: { every: 'year', interval: 1, count: null },
+      repeat: repeating('year'),
     });
 
     expect(starts([birthday], at(2, 1), at(3, 1))).toEqual([at(2, 28)]);
@@ -112,14 +113,14 @@ describe('search', () => {
 
 describe('upcomingReminders', () => {
   it('lists the next ones by the moment they sound', () => {
-    const meeting = eventOf({ id: 'meeting', reminder: 10 });
-    const early = eventOf({ id: 'early', start: at(1, 7, 8), end: at(1, 7, 9), reminder: 2880 });
+    const meeting = eventOf({ id: 'meeting', reminders: [10, 60] });
+    const early = eventOf({ id: 'early', start: at(1, 7, 8), end: at(1, 7, 9), reminders: [2880] });
     const birthday = eventOf({
       id: 'birthday',
       allDay: true,
       start: at(1, 5),
       end: at(1, 6),
-      reminder: -540,
+      reminders: [-540],
     });
     const quiet = eventOf({ id: 'quiet' });
     const events = [meeting, early, birthday, quiet];
@@ -131,13 +132,14 @@ describe('upcomingReminders', () => {
 
     expect(list(at(1, 5, 8, 30))).toEqual([
       ['birthday', at(1, 5, 9)],
+      ['meeting', at(1, 5, 14)],
       ['meeting', at(1, 5, 14, 50)],
     ]);
     expect(list(at(1, 5, 7), 1)).toEqual([['early', at(1, 5, 8)]]);
   });
 
   it('stays quiet about a finished task', () => {
-    const task = eventOf({ kind: 'task', reminder: 0 });
+    const task = eventOf({ kind: 'task', reminders: [0] });
     const marks: OccurrenceMark[] = [{ eventId: 'e', index: 0, mark: 'done' }];
 
     expect(upcomingReminders(agendaOf([task], marks), at(1, 5), 10)).toEqual([]);

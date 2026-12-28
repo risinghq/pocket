@@ -1,11 +1,19 @@
 import * as Haptics from 'expo-haptics';
 
-export type HapticKind = 'selection' | 'light' | 'medium' | 'success' | 'warning' | 'error';
+/** `lift` tells a finger that holds something that it can now drag it. */
+export type HapticKind =
+  | 'selection'
+  | 'light'
+  | 'medium'
+  | 'lift'
+  | 'success'
+  | 'warning'
+  | 'error';
 
-/** None, only the outcome of an action, or also every switch and press. */
+/** None, only a lift and the outcome of an action, or also every switch and press. */
 export type HapticLevel = 'off' | 'essential' | 'all';
 
-const outcomes: ReadonlySet<HapticKind> = new Set(['success', 'warning', 'error']);
+const essential: ReadonlySet<HapticKind> = new Set(['lift', 'success', 'warning', 'error']);
 
 function play(kind: HapticKind): Promise<void> {
   switch (kind) {
@@ -14,6 +22,7 @@ function play(kind: HapticKind): Promise<void> {
     case 'light':
       return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     case 'medium':
+    case 'lift':
       return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     case 'success':
       return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -34,7 +43,7 @@ export function setHapticLevel(next: HapticLevel): void {
 function plays(kind: HapticKind): boolean {
   if (level === 'all') return true;
 
-  return level === 'essential' && outcomes.has(kind);
+  return level === 'essential' && essential.has(kind);
 }
 
 /**
