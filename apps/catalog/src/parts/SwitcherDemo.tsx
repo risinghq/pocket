@@ -1,4 +1,4 @@
-import { ChipRow, SegmentedControl } from '@rising/ui';
+import { Chip, ChipRow, SegmentedControl } from '@rising/ui';
 import { useState } from 'react';
 import { Demo } from '../Demo';
 
@@ -28,7 +28,14 @@ export function SwitcherDemo() {
         value={span}
         onChange={setSpan}
       />
-      <ChipRow label="Mes" tone="solid" options={months} value={month} onChange={setMonth} />
+      <ChipRow
+        label="Mes"
+        tone="solid"
+        leading={<Chip label="2026" trailingIcon="chevron-down" />}
+        options={months}
+        value={month}
+        onChange={setMonth}
+      />
     </Demo>
   );
 }

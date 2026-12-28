@@ -5,6 +5,7 @@ import { Demo } from '../Demo';
 
 export function GuestDemo() {
   const [guests, setGuests] = useState(['Ana Ruiz', 'Luis Paz', 'Eva Soto']);
+  const [chosen, setChosen] = useState<string | null>(null);
 
   return (
     <Demo title="Personas">
@@ -13,7 +14,12 @@ export function GuestDemo() {
           <PersonChip
             key={name}
             name={name}
-            onRemove={() => setGuests(guests.filter((guest) => guest !== name))}
+            onPress={() => setChosen(chosen === name ? null : name)}
+            onRemove={
+              chosen === name
+                ? () => setGuests(guests.filter((guest) => guest !== name))
+                : undefined
+            }
           />
         ))}
       </Card>

@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
 import { toneColors, type Tone } from '../theme/tones';
+import { PressableScale } from './PressableScale';
 import { RoundButton } from './RoundButton';
 import { Text } from './Text';
 
@@ -73,18 +74,37 @@ export function AvatarStack({ names, size = 28 }: { names: readonly string[]; si
   );
 }
 
-export type PersonChipProps = { name: string; onRemove?: () => void; removeLabel?: string };
+export type PersonChipProps = {
+  name: string;
+  onPress?: () => void;
+  /** Shows a remove button. Leave it out until it is needed, so a list of people stays calm. */
+  onRemove?: (() => void) | undefined;
+  removeLabel?: string;
+};
 
 /** One person in a field that lists people. */
-export function PersonChip({ name, onRemove, removeLabel = `Quitar a ${name}` }: PersonChipProps) {
+export function PersonChip({
+  name,
+  onPress,
+  onRemove,
+  removeLabel = `Quitar a ${name}`,
+}: PersonChipProps) {
   const { colors } = useTheme();
 
+  // The remove button stays outside the pressable, or a screen reader could not reach it.
   return (
     <View style={[styles.person, { backgroundColor: colors.surface }]}>
-      <Avatar name={name} />
-      <Text variant="subheadline" weight="medium" style={!onRemove && styles.name}>
-        {name}
-      </Text>
+      <PressableScale
+        accessibilityLabel={name}
+        accessibilityRole={onPress ? 'button' : 'text'}
+        disabled={!onPress}
+        onPress={onPress}
+        style={styles.identity}>
+        <Avatar name={name} />
+        <Text variant="subheadline" weight="medium" style={!onRemove && styles.name}>
+          {name}
+        </Text>
+      </PressableScale>
       {onRemove ? (
         <RoundButton icon="close" label={removeLabel} size={28} fill="none" onPress={onRemove} />
       ) : null}
@@ -104,5 +124,6 @@ const styles = StyleSheet.create({
     padding: space.xs,
     borderRadius: radii.full,
   },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { marginRight: space.sm },
 });

@@ -38,6 +38,8 @@ export function Badge({
         weight="semibold"
         numberOfLines={1}
         ellipsizeMode="clip"
+        adjustsFontSizeToFit={small}
+        minimumFontScale={0.8}
         maxFontSizeMultiplier={small ? 1.1 : undefined}
         style={[{ color: ink }, done && styles.done]}>
         {label}
