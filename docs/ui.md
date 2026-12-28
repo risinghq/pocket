@@ -21,6 +21,15 @@ The fonts of a look have an import path of their own, so an app bundles only the
 ones it draws. To add a look, write `src/looks/<name>.ts`, give it a path in the
 package's `exports`, and show it in the catalog.
 
+Google Sans covers many scripts, at 2 MB a weight. The kit keeps a Latin cut of
+it in `packages/ui/assets/google-sans`, under 100 KB a weight. Text in another
+script is drawn in the phone's own font. After an update of
+`@expo-google-fonts/google-sans`, write the cut again:
+
+```bash
+./scripts/subset-google-sans.sh
+```
+
 ## Using it
 
 Add `"@rising/ui": "workspace:*"` to the app's dependencies and start the app
