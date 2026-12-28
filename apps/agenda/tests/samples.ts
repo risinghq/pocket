@@ -11,6 +11,7 @@ export const now = at(26, 9, 15);
 export const meeting: EventDraft = {
   kind: 'event',
   title: 'Revisión de diseño',
+  shortName: '',
   calendarId: 'work',
   start: at(27, 15),
   end: at(27, 16),

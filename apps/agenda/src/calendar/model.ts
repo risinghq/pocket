@@ -40,6 +40,8 @@ export interface CalendarEvent {
   id: string;
   kind: EventKind;
   title: string;
+  /** What the month and the week show for it. Empty for one made from the title. */
+  shortName: string;
   calendarId: string;
   start: number;
   /** Exclusive. For an all-day event, the midnight after its last day. */

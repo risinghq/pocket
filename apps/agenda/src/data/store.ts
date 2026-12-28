@@ -80,6 +80,7 @@ export const migrations: readonly string[] = [
   ALTER TABLE events ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]';
   ALTER TABLE events ADD COLUMN busy INTEGER NOT NULL DEFAULT 1;
   `,
+  `ALTER TABLE events ADD COLUMN short_name TEXT NOT NULL DEFAULT '';`,
 ];
 
 interface CalendarRow {
@@ -94,6 +95,7 @@ interface EventRow {
   id: string;
   kind: EventKind;
   title: string;
+  short_name: string;
   calendar_id: string;
   start_at: number;
   end_at: number;
@@ -118,6 +120,7 @@ function eventOf(row: EventRow): CalendarEvent {
     id: row.id,
     kind: row.kind,
     title: row.title,
+    shortName: row.short_name,
     calendarId: row.calendar_id,
     start: allDay ? fromUtcDay(row.start_at) : row.start_at,
     end: allDay ? fromUtcDay(row.end_at) : row.end_at,
@@ -142,6 +145,7 @@ function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, Sql
   return {
     kind: event.kind,
     title: event.title,
+    short_name: event.shortName,
     calendar_id: event.calendarId,
     start_at: event.allDay ? toUtcDay(event.start) : event.start,
     end_at: event.allDay ? toUtcDay(event.end) : event.end,

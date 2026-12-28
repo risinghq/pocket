@@ -22,6 +22,7 @@ export function newFields(start: number, calendarId: string): Fields {
   return {
     kind: 'event',
     title: '',
+    shortName: '',
     calendarId,
     start,
     end: start + hour,
@@ -131,6 +132,7 @@ export function settle(fields: Fields): EventDraft {
     allDay,
     zone: allDay ? null : fields.zone,
     title: fields.title.trim(),
+    shortName: fields.shortName.trim(),
     repeat: birthday ? { every: 'year', interval: 1, count: null } : fields.repeat,
     reminder: reminderFor(fields, allDay),
     location: kind === 'event' ? fields.location.trim() : '',

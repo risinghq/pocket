@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
+import { shortNameOf } from '../calendar/shortName';
 import { useAgenda } from '../data/AgendaProvider';
 import { useTone } from './useTone';
 
@@ -15,7 +16,7 @@ export type MonthCardProps = {
   onSwipe: (step: 1 | -1) => void;
 };
 
-/** A month of whole weeks. A day shows its events by their first word. */
+/** A month of whole weeks. A day shows its events by their short names. */
 export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCardProps) {
   const { colors } = useTheme();
   const { agenda } = useAgenda();
@@ -118,9 +119,10 @@ function DayCell({ day, today, outside, occurrences, onPress }: DayCellProps) {
 
 function EventBadge({ occurrence: { event, done } }: { occurrence: Occurrence }) {
   const tone = useTone(event);
-  const [word = ''] = event.title.split(/\s+/);
 
-  return <Badge label={word} tone={tone} size="small" done={done} outlined={!event.busy} />;
+  return (
+    <Badge label={shortNameOf(event)} tone={tone} size="small" done={done} outlined={!event.busy} />
+  );
 }
 
 const styles = StyleSheet.create({

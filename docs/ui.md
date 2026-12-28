@@ -181,10 +181,10 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | `FieldInput`                  | A form row the person types into, named by its placeholder.                                                                                                        |
 | `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                        |
 | `Wheel`                       | A short column of values that snaps to the one in the middle, for hours and minutes.                                                                               |
-| `Chip`, `ChipRow`             | A pill that acts or holds a choice. A `ChipRow` is one choice from many: it scrolls sideways and keeps the choice in view.                                         |
+| `Chip`, `ChipRow`             | A pill that acts or holds a choice. A `ChipRow` is one choice from many: it scrolls sideways, keeps the choice in view and can hold a `leading` control in place.  |
 | `Badge`                       | A short word on a wash of its tone, or `outlined` for something lighter. `small` fits a cell of a grid.                                                            |
 | `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                           |
-| `PersonChip`                  | One person in a field that lists people, with an optional remove button.                                                                                           |
+| `PersonChip`                  | One person in a field that lists people. Pass `onRemove` once the person is tapped, so the list stays calm.                                                        |
 | `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                      |
 | `Field`                       | A caption over one control, for choices a row cannot hold.                                                                                                         |
 | `EdgeFade`                    | Fades content that scrolls under the status bar or a floating bar into the page.                                                                                   |

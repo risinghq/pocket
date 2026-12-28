@@ -58,7 +58,13 @@ export function Chip({
   );
 }
 
-export type ChipOption<T extends string> = { value: T; label: string; dot?: string };
+export type ChipOption<T extends string> = {
+  value: T;
+  label: string;
+  /** What a screen reader says instead of a label that is short for the eye. */
+  spoken?: string;
+  dot?: string;
+};
 
 export type ChipRowProps<T extends string> = {
   options: readonly ChipOption<T>[];
@@ -70,7 +76,7 @@ export type ChipRowProps<T extends string> = {
   on?: ChipGround;
   /** The padding of the container the row bleeds through, so chips scroll to its edges. */
   bleed?: number;
-  /** A control that scrolls ahead of the options. */
+  /** A control that stays in place while the options scroll past it. */
   leading?: ReactNode;
 };
 
@@ -96,44 +102,50 @@ export function ChipRow<T extends string>({
   useEffect(() => reveal(value, true), [reveal, value]);
 
   return (
-    <ScrollView
-      ref={scroller}
-      horizontal
-      accessibilityRole="radiogroup"
-      accessibilityLabel={label}
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      style={{ marginHorizontal: -bleed }}
-      contentContainerStyle={[styles.row, { paddingHorizontal: bleed }]}>
-      {leading}
-      {options.map((option) => {
-        const selected = option.value === value;
+    <View style={[styles.row, { marginHorizontal: -bleed }]}>
+      {leading ? <View style={{ paddingLeft: bleed }}>{leading}</View> : null}
+      <ScrollView
+        ref={scroller}
+        horizontal
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={styles.options}
+        contentContainerStyle={[
+          styles.row,
+          { paddingLeft: leading ? 0 : bleed, paddingRight: bleed },
+        ]}>
+        {options.map((option) => {
+          const selected = option.value === value;
 
-        return (
-          <View
-            key={option.value}
-            onLayout={(event) => {
-              offsets.current.set(option.value, event.nativeEvent.layout.x);
-              if (selected) reveal(option.value, false);
-            }}>
-            <Chip
-              accessibilityRole="radio"
-              aria-checked={selected}
-              label={option.label}
-              dot={option.dot}
-              tone={tone}
-              on={on}
-              selected={selected}
-              onPress={() => {
-                if (selected) return;
-                haptic('selection');
-                onChange(option.value);
-              }}
-            />
-          </View>
-        );
-      })}
-    </ScrollView>
+          return (
+            <View
+              key={option.value}
+              onLayout={(event) => {
+                offsets.current.set(option.value, event.nativeEvent.layout.x);
+                if (selected) reveal(option.value, false);
+              }}>
+              <Chip
+                accessibilityRole="radio"
+                accessibilityLabel={option.spoken ?? option.label}
+                aria-checked={selected}
+                label={option.label}
+                dot={option.dot}
+                tone={tone}
+                on={on}
+                selected={selected}
+                onPress={() => {
+                  if (selected) return;
+                  haptic('selection');
+                  onChange(option.value);
+                }}
+              />
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -150,5 +162,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   dot: { width: 9, height: 9, borderRadius: radii.full },
-  row: { gap: space.sm },
+  row: { flexDirection: 'row', gap: space.sm },
+  options: { flex: 1 },
 });

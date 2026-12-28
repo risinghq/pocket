@@ -12,6 +12,7 @@ function eventOf(change: Partial<CalendarEvent>): CalendarEvent {
     id: 'e',
     kind: 'event',
     title: 'Reunión',
+    shortName: '',
     calendarId: 'work',
     start: at(1, 5, 15),
     end: at(1, 5, 16),

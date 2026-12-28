@@ -1,6 +1,7 @@
 import { radii, space, Text, toneColors, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import type { Occurrence } from '../calendar/occurrences';
+import { abbreviated, shortNameOf } from '../calendar/shortName';
 import { useTone } from './useTone';
 
 export type EventBlockProps = {
@@ -19,9 +20,7 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
   const { event, done } = occurrence;
   const { wash, ink } = toneColors(useTone(event), scheme);
 
-  // A week's column is too narrow for most words. One word a line, cut at the
-  // edge, reads better than words broken in the middle.
-  const lines = titleLines > 1 ? event.title.split(/\s+/).slice(0, titleLines) : [event.title];
+  const lines = narrow ? narrowLines(event, titleLines) : [event.title];
 
   return (
     <View
@@ -39,6 +38,8 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
           maxFontSizeMultiplier={1.2}
           numberOfLines={1}
           ellipsizeMode={narrow ? 'clip' : 'tail'}
+          adjustsFontSizeToFit={narrow}
+          minimumFontScale={0.8}
           style={[{ color: ink }, done && styles.done]}>
           {line}
         </Text>
@@ -54,6 +55,13 @@ export function EventBlock({ occurrence, narrow, titleLines = 1, detail }: Event
       ) : null}
     </View>
   );
+}
+
+/** A column of a week takes one short word a line, or the short name when it has a single line. */
+function narrowLines(event: Occurrence['event'], count: number): string[] {
+  if (count === 1 || event.shortName) return [shortNameOf(event)];
+
+  return event.title.split(/\s+/).slice(0, count).map(abbreviated);
 }
 
 const outline = 1.5;

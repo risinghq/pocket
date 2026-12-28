@@ -1,4 +1,5 @@
 import { Card, FieldInput, PersonChip, RoundButton, space, Text } from '@rising/ui';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 export type GuestsCardProps = {
@@ -7,6 +8,8 @@ export type GuestsCardProps = {
   /** The name being typed, or null while the field is closed. */
   typing: string | null;
   onType: (name: string | null) => void;
+  /** What else the person can do with the guests. */
+  children?: ReactNode;
 };
 
 /** Adds a typed name once; a blank or a repeated one changes nothing. */
@@ -16,7 +19,14 @@ export function withGuest(guests: readonly string[], typed: string | null): stri
 }
 
 /** Who else comes. The names are notes for the person: an invitation does not carry them. */
-export function GuestsCard({ guests, onChange, typing, onType }: GuestsCardProps) {
+export function GuestsCard({ guests, onChange, typing, onType, children }: GuestsCardProps) {
+  const [chosen, setChosen] = useState<string | null>(null);
+
+  function remove(name: string) {
+    setChosen(null);
+    onChange(guests.filter((guest) => guest !== name));
+  }
+
   return (
     <Card style={styles.card}>
       <Text variant="headline">Invitados</Text>
@@ -25,7 +35,8 @@ export function GuestsCard({ guests, onChange, typing, onType }: GuestsCardProps
           <PersonChip
             key={name}
             name={name}
-            onRemove={() => onChange(guests.filter((guest) => guest !== name))}
+            onPress={() => setChosen(chosen === name ? null : name)}
+            onRemove={chosen === name ? () => remove(name) : undefined}
           />
         ))}
         {typing === null ? (
@@ -54,6 +65,7 @@ export function GuestsCard({ guests, onChange, typing, onType }: GuestsCardProps
           }}
         />
       )}
+      {children}
     </Card>
   );
 }
