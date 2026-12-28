@@ -10,7 +10,7 @@ import { TimeGrid } from '../components/TimeGrid';
 import { WeekStrip } from '../components/WeekStrip';
 import { useAgenda } from '../data/AgendaProvider';
 import { barHeight, pageMargin } from '../layout';
-import type { Focus } from './MonthScreen';
+import type { Focus } from './focus';
 
 export type GridScreenProps = {
   header: ReactNode;

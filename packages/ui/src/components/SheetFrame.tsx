@@ -46,7 +46,7 @@ export function SheetFrame({
   /** Whether the panel has a close button, so a screen reader need not meet a second one in the dim. */
   hasCloseButton?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { height } = useWindowDimensions();
 
   const [mounted, setMounted] = useState(visible);
@@ -83,11 +83,7 @@ export function SheetFrame({
       {/* Android draws edge to edge, so the window no longer shrinks for the keyboard. */}
       <KeyboardAvoidingView behavior="padding" style={styles.root}>
         <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: scheme === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.3)' },
-            backdropStyle,
-          ]}>
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, backdropStyle]}>
           <Pressable
             accessible={!hasCloseButton}
             accessibilityRole="button"

@@ -9,11 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import {
-  Amount,
-  amountValue,
-  applyKey,
   Button,
-  NumberPad,
   ProgressBar,
   SegmentedControl,
   TabBar,
@@ -23,6 +19,7 @@ import {
   useToast,
   type HapticLevel,
 } from '../src';
+import { Amount, amountValue, applyKey, NumberPad } from '../src/money';
 
 describe('Amount', () => {
   it('reads a signed income with its symbol', async () => {

@@ -48,18 +48,21 @@ export function TimePicker({ value, onChange }: TimePickerProps) {
         options={hours}
         value={String(hour12)}
         onChange={(next) => change(Number(next), minute, half)}
+        style={styles.wheel}
       />
       <Wheel
         label="Minutos"
         options={minuteOptions(minute)}
         value={String(minute)}
         onChange={(next) => change(hour12, Number(next), half)}
+        style={styles.wheel}
       />
       <Wheel
         label="a. m. o p. m."
         options={halves}
         value={half}
         onChange={(next) => change(hour12, minute, next)}
+        style={styles.wheel}
       />
     </View>
   );
@@ -67,4 +70,5 @@ export function TimePicker({ value, onChange }: TimePickerProps) {
 
 const styles = StyleSheet.create({
   wheels: { flexDirection: 'row', gap: space.sm },
+  wheel: { flex: 1 },
 });

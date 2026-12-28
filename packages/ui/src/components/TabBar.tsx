@@ -1,12 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { haptic } from '../theme/haptics';
 import { minTouchTarget, radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
+import type { IconName } from './iconName';
 import { PressableScale } from './PressableScale';
-
-type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export type Tab<K extends string> = {
   key: K;

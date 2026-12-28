@@ -38,6 +38,27 @@ The package styles with `StyleSheet` and the theme, not NativeWind. A package
 that depends only on React Native works in any app, and Reanimated animates
 plain style objects.
 
+A component styles what is inside its own box: fill, padding, radius, and the
+gaps between its parts. The parent decides where that box goes and how much room
+it takes. So the root of a component sets no `margin`, `flex` or `alignSelf`,
+and a screen that needs one passes it as `style`:
+
+```tsx
+<ValueTile label="Empieza" value="9:00" style={styles.half} />
+```
+
+## Entry points
+
+| Import             | Holds                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| `@rising/ui`       | The theme and the components any app can use.                  |
+| `@rising/ui/money` | The parts of an app about money: amounts, number pad, budgets. |
+| `@rising/ui/quiet` | The fonts of the quiet look.                                   |
+| `@rising/ui/soft`  | The soft look and its fonts.                                   |
+
+A part that knows a subject goes in an entry of its own, so the first one stays
+useful to an app about something else.
+
 ## Tokens
 
 | Token          | Source                                                    | Use                                                                                       |
@@ -47,6 +68,7 @@ plain style objects.
 | `textStyle()`  | [`typography.ts`](../packages/ui/src/theme/typography.ts) | From `useTheme()`: size, line height, font and tracking for a text variant.               |
 | `space`        | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Padding and gaps on a 4-point grid.                                                       |
 | `radii`        | [`layout.ts`](../packages/ui/src/theme/layout.ts)         | Corner radii, from 6 for chips to `full` for pills.                                       |
+| `shadows`      | [`shadows.ts`](../packages/ui/src/theme/shadows.ts)       | `boxShadow` values for a part that rests on a track or follows a finger.                  |
 | `springs`      | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | `snappy` for presses, `smooth` for things moving into place, `gentle` for large surfaces. |
 | `durations`    | [`motion.ts`](../packages/ui/src/theme/motion.ts)         | 150, 200 and 300 ms for timed fades.                                                      |
 | `haptic()`     | [`haptics.ts`](../packages/ui/src/theme/haptics.ts)       | Feedback on a press, a selection or a result.                                             |
@@ -93,7 +115,8 @@ category colors an `IconTile` sits on; they are the same in both schemes.
 
 In the soft look `surface` has the page's color, because its controls rest on
 cards. `accentMuted` washes a selected chip or tile. `inverse` fills a control
-that floats over content, such as the floating `SegmentedControl`.
+that floats over content, such as the floating `SegmentedControl`. `scrim` dims
+the screen behind a sheet, and `knob` is the moving part of a toggle.
 
 ## Components
 
@@ -122,6 +145,7 @@ that floats over content, such as the floating `SegmentedControl`.
 | `ChoiceSheet`                 | A sheet that asks one question with a few answers. `destructive` draws the answers as deletions.                                                                   |
 | `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                               |
 | `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                          |
+| `SeparatedRows`               | Hairlines between rows, for a surface that is neither a list nor a form.                                                                                           |
 | `FieldRow`                    | One field of a form. Its choices open under it when `expanded`, so a form needs no second sheet.                                                                   |
 | `FieldInput`                  | A form row the person types into, named by its placeholder.                                                                                                        |
 | `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                        |

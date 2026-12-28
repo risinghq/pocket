@@ -1,21 +1,20 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, type PressableProps } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { minTouchTarget, radii } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
-import type { IconName } from './Field';
+import type { IconName } from './iconName';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
 
 /** `raised` is a card-colored circle on the page, `sunken` a page-colored one on a card. */
 export type RoundButtonFill = 'raised' | 'sunken' | 'accent' | 'none';
 
-export type RoundButtonProps = Omit<PressableProps, 'style' | 'children'> &
-  Pick<PressableScaleProps, 'feedback'> & {
-    icon: IconName;
-    /** The button shows no text, so this names it for a screen reader. */
-    label: string;
-    fill?: RoundButtonFill;
-    size?: number;
-  };
+export type RoundButtonProps = Omit<PressableScaleProps, 'children'> & {
+  icon: IconName;
+  /** The button shows no text, so this names it for a screen reader. */
+  label: string;
+  fill?: RoundButtonFill;
+  size?: number;
+};
 
 /** A circle with one icon. */
 export function RoundButton({
@@ -23,6 +22,7 @@ export function RoundButton({
   label,
   fill = 'raised',
   size = 44,
+  style,
   ...props
 }: RoundButtonProps) {
   const { colors } = useTheme();
@@ -38,7 +38,7 @@ export function RoundButton({
       accessibilityLabel={label}
       hitSlop={Math.max(0, (minTouchTarget - size) / 2)}
       {...props}
-      style={[styles.button, { width: size, height: size, backgroundColor: background }]}>
+      style={[styles.button, { width: size, height: size, backgroundColor: background }, style]}>
       <Ionicons
         name={icon}
         size={Math.round(size * 0.5)}

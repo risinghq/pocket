@@ -1,6 +1,5 @@
 import {
   Button,
-  Chip,
   ChipRow,
   FieldGroup,
   FieldInput,
@@ -9,26 +8,27 @@ import {
   PageSheet,
   space,
   Toggle,
-  toneColors,
   useSheet,
-  useTheme,
 } from '@rising/ui';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Linking, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayOf } from '../calendar/dates';
-import { webAddress } from '../calendar/invitation';
 import { defaultCalendar, type EventKind } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
 import { useAgenda } from '../data/AgendaProvider';
 import { AttachmentsField } from './AttachmentsField';
+import { CalendarChips } from './CalendarChips';
 import { DeleteButton } from './DeleteButton';
-import { fieldsOf, newFields, settle, type Fields } from './fields';
+import { DoneField } from './DoneField';
+import { fieldsOf, newFields, settle } from './fields';
 import { GuestsCard, withGuest } from './GuestsCard';
 import { InvitationAction } from './InvitationAction';
+import { LinkField } from './LinkField';
 import { ReminderField } from './ReminderField';
 import { ScopeSheet } from './ScopeSheet';
+import { TitleInput } from './TitleInput';
 import { WhenCard } from './WhenCard';
 
 const kinds: { value: EventKind; label: string }[] = [
@@ -151,6 +151,7 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
         weekStart={agenda.settings.weekStart}
       />
       <CalendarChips
+        bleed={space.md}
         value={fields.calendarId}
         onChange={(calendarId) => setFields({ ...fields, calendarId })}
       />
@@ -220,7 +221,9 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
 
       {editing ? (
         <>
-          <DeleteButton occurrence={editing} onDeleted={onClose} />
+          <View style={styles.delete}>
+            <DeleteButton occurrence={editing} onDeleted={onClose} />
+          </View>
           <ScopeSheet
             visible={asking.open}
             onClose={asking.hide}
@@ -236,111 +239,6 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   );
 }
 
-type TitleInputProps = {
-  ref: React.Ref<ComponentRef<typeof TextInput>>;
-  placeholder: string;
-  value: Fields['title'];
-  onChange: (title: string) => void;
-};
-
-function TitleInput({ ref, placeholder, value, onChange }: TitleInputProps) {
-  const { colors, textStyle } = useTheme();
-
-  // With a line height, Android draws a multiline placeholder over the top edge.
-  const { lineHeight: _, ...text } = textStyle('largeTitle', 'medium');
-
-  return (
-    <TextInput
-      ref={ref}
-      accessibilityLabel="Título"
-      placeholder={placeholder}
-      placeholderTextColor={colors.textFaint}
-      selectionColor={colors.accent}
-      value={value}
-      onChangeText={onChange}
-      multiline
-      submitBehavior="blurAndSubmit"
-      returnKeyType="done"
-      style={[styles.title, text, { color: colors.text }]}
-    />
-  );
-}
-
-function CalendarChips({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { scheme } = useTheme();
-  const { agenda } = useAgenda();
-
-  const options = agenda.calendars.map(({ id, name, tone }) => ({
-    value: id,
-    label: name,
-    dot: toneColors(tone, scheme).dot,
-  }));
-
-  return (
-    <ChipRow
-      label="Calendario"
-      bleed={space.md}
-      options={options}
-      value={value}
-      onChange={onChange}
-    />
-  );
-}
-
-function DoneField({ occurrence }: { occurrence: Occurrence }) {
-  const { markOccurrence } = useAgenda();
-  const [done, setDone] = useState(occurrence.done);
-
-  function change(next: boolean) {
-    setDone(next);
-    void markOccurrence(occurrence.event.id, occurrence.index, next ? 'done' : null);
-  }
-
-  return (
-    <FieldGroup>
-      <FieldRow
-        icon="checkmark-circle-outline"
-        title="Hecha"
-        trailing={<Toggle label="Hecha" value={done} onChange={change} />}
-      />
-    </FieldGroup>
-  );
-}
-
-type LinkFieldProps = {
-  value: string;
-  /** The link the event already has, which can be opened. */
-  saved: string;
-  onChange: (link: string) => void;
-};
-
-function LinkField({ value, saved, onChange }: LinkFieldProps) {
-  function open() {
-    Linking.openURL(webAddress(saved)).catch(() => {
-      Alert.alert('No se pudo abrir el enlace', saved);
-    });
-  }
-
-  return (
-    <View style={styles.link}>
-      <View style={styles.linkInput}>
-        <FieldInput
-          icon="videocam-outline"
-          placeholder="Agregar videollamada"
-          value={value}
-          onChangeText={onChange}
-          autoCapitalize="none"
-          autoCorrect={false}
-          inputMode="url"
-        />
-      </View>
-      {saved && value === saved ? <Chip label="Unirse" selected onPress={open} /> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  title: { paddingHorizontal: space.sm, paddingVertical: space.xs, includeFontPadding: false },
-  link: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  linkInput: { flex: 1 },
+  delete: { alignItems: 'center', paddingTop: space.sm },
 });

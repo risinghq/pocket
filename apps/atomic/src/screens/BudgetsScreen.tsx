@@ -1,17 +1,7 @@
 import { Screen } from '@rising/app';
 import { budgetStatus, fromCents, totalsByCategory, type Budget } from '@rising/core';
-import {
-  BudgetCard,
-  BudgetSummaryCard,
-  Button,
-  EmptyState,
-  ListRow,
-  ListSection,
-  Sheet,
-  space,
-  useSheet,
-  type MeterSegment,
-} from '@rising/ui';
+import { Button, EmptyState, ListRow, ListSection, Sheet, space, useSheet } from '@rising/ui';
+import { BudgetCard, BudgetSummaryCard, type MeterSegment } from '@rising/ui/money';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BudgetForm } from '../budgets/BudgetForm';

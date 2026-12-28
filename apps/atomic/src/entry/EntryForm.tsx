@@ -1,17 +1,6 @@
 import { fromCents, parseCents, type Kind, type Transaction } from '@rising/core';
-import {
-  Amount,
-  applyKey,
-  Button,
-  CategoryPicker,
-  Field,
-  NumberPad,
-  radii,
-  SegmentedControl,
-  space,
-  useTheme,
-  useToast,
-} from '@rising/ui';
+import { Button, Field, radii, SegmentedControl, space, useTheme, useToast } from '@rising/ui';
+import { Amount, applyKey, CategoryPicker, NumberPad } from '@rising/ui/money';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -75,9 +64,7 @@ export function EntryForm({ editing, onDone }: { editing?: Transaction; onDone: 
   if (step === 'amount') {
     return (
       <View style={styles.form}>
-        <View style={styles.center}>
-          <SegmentedControl segments={kinds} value={kind} onChange={setKind} />
-        </View>
+        <SegmentedControl segments={kinds} value={kind} onChange={setKind} />
 
         <View style={styles.amount}>
           <Amount

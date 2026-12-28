@@ -1,8 +1,6 @@
 import { screenPadding, ScreenTitle } from '@rising/app';
 import { fromCents, periodOf, totalIn, type Transaction } from '@rising/core';
 import {
-  Amount,
-  DayHeader,
   EmptyState,
   ListRow,
   ListSection,
@@ -10,11 +8,11 @@ import {
   Sheet,
   space,
   Text,
-  TransactionRow,
   useSheet,
   useTheme,
   useToast,
 } from '@rising/ui';
+import { Amount, DayHeader, TransactionRow } from '@rising/ui/money';
 import { useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

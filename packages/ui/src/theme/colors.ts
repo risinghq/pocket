@@ -34,6 +34,10 @@ export type Colors = {
   danger: string;
   dangerMuted: string;
   overBudget: string;
+  /** The knob of a toggle, on both `track` and `progress`. */
+  knob: string;
+  /** Laid over the screen behind a sheet. */
+  scrim: string;
 };
 
 export const palettes: Record<ColorScheme, Colors> = {
@@ -63,6 +67,8 @@ export const palettes: Record<ColorScheme, Colors> = {
     danger: '#FE473A',
     dangerMuted: '#FFF2F0',
     overBudget: '#F17879',
+    knob: '#FFFFFF',
+    scrim: 'rgba(0, 0, 0, 0.3)',
   },
   dark: {
     background: '#000000',
@@ -90,6 +96,8 @@ export const palettes: Record<ColorScheme, Colors> = {
     danger: '#FE473A',
     dangerMuted: '#3A1D1A',
     overBudget: '#F17879',
+    knob: '#FFFFFF',
+    scrim: 'rgba(0, 0, 0, 0.6)',
   },
 };
 

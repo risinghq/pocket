@@ -1,9 +1,10 @@
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
 import { PressableScale } from './PressableScale';
+import { SeparatedRows } from './SeparatedRows';
 import { Text } from './Text';
 
 export type ListSectionProps = {
@@ -15,7 +16,7 @@ export type ListSectionProps = {
 /** A titled, rounded group of rows with hairlines between them. */
 export function ListSection({ title, footer, children }: ListSectionProps) {
   const { colors } = useTheme();
-  const rows = Children.toArray(children);
+
   return (
     <View style={styles.section}>
       {title ? (
@@ -24,14 +25,7 @@ export function ListSection({ title, footer, children }: ListSectionProps) {
         </Text>
       ) : null}
       <View style={[styles.card, { backgroundColor: colors.card }]}>
-        {rows.map((row, index) => (
-          <Fragment key={isValidElement(row) ? row.key : String(row)}>
-            {index > 0 ? (
-              <View style={[styles.separator, { backgroundColor: colors.border }]} />
-            ) : null}
-            {row}
-          </Fragment>
-        ))}
+        <SeparatedRows inset={ROW_INSET}>{children}</SeparatedRows>
       </View>
       {footer ? (
         <Text variant="footnote" color="textMuted" style={styles.footer}>
@@ -106,7 +100,6 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   title: { paddingHorizontal: ROW_INSET },
   card: { borderRadius: radii.xl, overflow: 'hidden' },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: ROW_INSET },
   footer: { paddingHorizontal: ROW_INSET },
   row: {
     flexDirection: 'row',

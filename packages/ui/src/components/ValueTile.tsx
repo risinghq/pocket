@@ -1,32 +1,37 @@
 import { StyleSheet } from 'react-native';
 import { radii, space } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
-import { PressableScale } from './PressableScale';
+import { PressableScale, type PressableScaleProps } from './PressableScale';
 import { Text } from './Text';
 
-export type ValueTileProps = {
+export type ValueTileProps = Omit<PressableScaleProps, 'children'> & {
   label: string;
   value: string;
   detail?: string;
   /** Whether the tile's editor is open. */
   selected?: boolean;
-  onPress: () => void;
 };
 
 /** A large value that opens its editor, such as the start of an event. */
-export function ValueTile({ label, value, detail, selected = false, onPress }: ValueTileProps) {
+export function ValueTile({
+  label,
+  value,
+  detail,
+  selected = false,
+  style,
+  ...props
+}: ValueTileProps) {
   const { colors } = useTheme();
 
   return (
     <PressableScale
       accessibilityLabel={[label, value, detail].filter(Boolean).join(', ')}
       aria-expanded={selected}
-      onPress={onPress}
+      {...props}
       style={[
         styles.tile,
-        {
-          backgroundColor: selected ? colors.accentMuted : colors.surface,
-        },
+        { backgroundColor: selected ? colors.accentMuted : colors.surface },
+        style,
       ]}>
       <Text variant="footnote" weight="medium" color={selected ? 'onAccentMuted' : 'textMuted'}>
         {label}
@@ -51,7 +56,6 @@ export function ValueTile({ label, value, detail, selected = false, onPress }: V
 
 const styles = StyleSheet.create({
   tile: {
-    flex: 1,
     gap: space.xxs,
     paddingHorizontal: space.md,
     paddingVertical: space.md,

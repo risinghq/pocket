@@ -8,3 +8,6 @@ export const barHeight = 56;
 
 /** The column of hours beside the time grid. */
 export const hoursWidth = 52;
+
+/** One hour of the time grid. */
+export const hourHeight = 60;

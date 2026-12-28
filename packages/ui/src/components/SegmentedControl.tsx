@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { haptic } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
 import { springs } from '../theme/motion';
+import { shadows } from '../theme/shadows';
 import { useTheme } from '../theme/ThemeProvider';
 import { Text } from './Text';
 
 export type Segment<T extends string> = { value: T; label: string };
 
-export type SegmentedControlProps<T extends string> = {
+export type SegmentedControlProps<T extends string> = Omit<ViewProps, 'children'> & {
   segments: readonly Segment<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -19,13 +20,19 @@ export type SegmentedControlProps<T extends string> = {
   variant?: 'inline' | 'floating';
 };
 
-/** A row of choices with a pill that slides to the selected one. */
+/**
+ * A row of choices with a pill that slides to the selected one. The segments
+ * share the width the parent gives it, so a parent that centers its children
+ * must stretch this one.
+ */
 export function SegmentedControl<T extends string>({
   segments,
   value,
   onChange,
   label,
   variant = 'inline',
+  style,
+  ...props
 }: SegmentedControlProps<T>) {
   const { colors } = useTheme();
   const count = Math.max(1, segments.length);
@@ -61,7 +68,8 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.track, shape.track, { backgroundColor: paint.track }]}>
+      {...props}
+      style={[styles.track, shape.track, { backgroundColor: paint.track }, style]}>
       <View pointerEvents="none" style={[styles.pillArea, shape.pillArea]}>
         <Animated.View
           testID="segmented-pill"
@@ -103,18 +111,13 @@ const INLINE_PAD = 3;
 const FLOATING_PAD = 5;
 
 const styles = StyleSheet.create({
-  // The pill is 1/count of the track, so segments need equal widths, which
-  // flex: 1 gives only when the track has a width of its own to share.
-  track: { flexDirection: 'row', alignSelf: 'stretch' },
+  track: { flexDirection: 'row' },
   pillArea: { position: 'absolute' },
   pill: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
+    boxShadow: shadows.low,
   },
   segment: {
     flex: 1,

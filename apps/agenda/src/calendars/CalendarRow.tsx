@@ -1,6 +1,7 @@
 import { PressableScale, radii, space, Text, Toggle, toneColors, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import type { Calendar } from '../calendar/model';
+import { leadingWidth } from './ActionRow';
 
 export type CalendarRowProps = {
   calendar: Pick<Calendar, 'name' | 'tone' | 'hidden'>;
@@ -16,7 +17,9 @@ export function CalendarRow({ calendar, onHide, onEdit }: CalendarRowProps) {
 
   const label = (
     <>
-      <View style={[styles.dot, { backgroundColor: toneColors(tone, scheme).dot }]} />
+      <View style={styles.leading}>
+        <View style={[styles.dot, { backgroundColor: toneColors(tone, scheme).dot }]} />
+      </View>
       <Text
         variant="callout"
         weight="medium"
@@ -49,6 +52,7 @@ export function CalendarRow({ calendar, onHide, onEdit }: CalendarRowProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
+  leading: { width: leadingWidth, alignItems: 'center' },
   dot: { width: 14, height: 14, borderRadius: radii.full },
   text: { flexShrink: 1 },
 });

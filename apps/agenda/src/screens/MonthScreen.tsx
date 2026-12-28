@@ -8,8 +8,7 @@ import { MonthCard } from '../components/MonthCard';
 import { MonthChips } from '../components/MonthChips';
 import { Upcoming } from '../components/Upcoming';
 import { barHeight, pageMargin } from '../layout';
-
-export type Focus = { day: Day; /** Whether the view moved ahead to reach it. */ forward: boolean };
+import type { Focus } from './focus';
 
 export type MonthScreenProps = {
   header: ReactNode;

@@ -1,16 +1,6 @@
 import { fromCents, parseCents, type Budget, type BudgetPeriod } from '@rising/core';
-import {
-  Amount,
-  applyKey,
-  CategoryPicker,
-  NumberPad,
-  SegmentedControl,
-  space,
-  Text,
-  tints,
-  useToast,
-  type CategoryOption,
-} from '@rising/ui';
+import { SegmentedControl, space, Text, tints, useToast } from '@rising/ui';
+import { Amount, applyKey, CategoryPicker, NumberPad, type CategoryOption } from '@rising/ui/money';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { pickable, useData } from '../data/DataProvider';
@@ -64,8 +54,8 @@ export function BudgetForm({ editing, onDone }: { editing?: Budget; onDone: () =
 
   return (
     <View style={styles.form}>
-      <View style={styles.center}>
-        <Text variant="headline" weight="semibold">
+      <View style={styles.heading}>
+        <Text variant="headline" weight="semibold" style={styles.covered}>
           {`${covered.emoji} ${covered.name}`}
         </Text>
         <SegmentedControl segments={periods} value={period} onChange={setPeriod} />
@@ -92,6 +82,7 @@ export function BudgetForm({ editing, onDone }: { editing?: Budget; onDone: () =
 
 const styles = StyleSheet.create({
   form: { gap: space.lg },
-  center: { alignItems: 'center', gap: space.md },
+  heading: { gap: space.md },
+  covered: { textAlign: 'center' },
   amount: { alignItems: 'center', paddingVertical: space.md },
 });

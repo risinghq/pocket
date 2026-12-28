@@ -125,15 +125,14 @@ export function Shell() {
       <EdgeFade edge="bottom" height={insets.bottom + barHeight + space.xxxl} />
 
       <View style={[styles.bar, { bottom: insets.bottom + space.md }]}>
-        <View style={styles.spans}>
-          <SegmentedControl
-            variant="floating"
-            label="Vista"
-            segments={spans}
-            value={span}
-            onChange={setSpan}
-          />
-        </View>
+        <SegmentedControl
+          variant="floating"
+          label="Vista"
+          segments={spans}
+          value={span}
+          onChange={setSpan}
+          style={styles.spans}
+        />
         <RoundButton
           icon="add"
           label="Nuevo evento"
