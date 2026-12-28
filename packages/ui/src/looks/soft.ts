@@ -2,7 +2,7 @@ import type { Look } from '../theme/look';
 
 /**
  * Pass to `useFonts` from expo-font before rendering any text in this look.
- * `scripts/subset-google-sans.sh` writes the files.
+ * `scripts/subset-fonts.sh` writes the files.
  */
 export const softFontAssets = {
   GoogleSans_400Regular: require('../../assets/google-sans/GoogleSans_400Regular.ttf'),
