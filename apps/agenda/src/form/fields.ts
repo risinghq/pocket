@@ -1,7 +1,8 @@
 import { addDays, atMinute, dayOf, hour, minuteOfDay, type Day } from '../calendar/dates';
 import { lastDayOf } from '../calendar/format';
-import type { EventDraft } from '../calendar/model';
+import type { EventDraft, Weekday } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
+import { firstOn, inWeekOrder, movedRepeat, repeating, settledRepeat } from '../calendar/repeat';
 import { momentAt, phoneZone, wallTimeAt, type Zone } from '../calendar/zones';
 
 /**
@@ -64,7 +65,17 @@ export function fieldsOf({ event, start, end }: Occurrence): Fields {
 }
 
 export function withStart(fields: Fields, start: number): Fields {
-  return { ...fields, start, end: start + (fields.end - fields.start) };
+  const repeat = fields.repeat && movedRepeat(fields.repeat, dayOf(fields.start), dayOf(start));
+  return { ...fields, repeat, start, end: start + (fields.end - fields.start) };
+}
+
+/** The weekdays of a weekly repeat. Without the start's own, the start moves to the next one. */
+export function withWeekdays(fields: Fields, weekdays: Weekday[]): Fields {
+  if (!fields.repeat || weekdays.length === 0) return fields;
+
+  const day = firstOn(weekdays, dayOf(fields.start));
+  const moved = withStart(fields, atMinute(day, minuteOfDay(fields.start)));
+  return { ...moved, repeat: { ...fields.repeat, weekdays: inWeekOrder(weekdays) } };
 }
 
 /** The last day the fields reach. An end at midnight belongs to the day before it. */
@@ -78,7 +89,7 @@ export function withEndDay(fields: Fields, day: Day): Fields {
   const end = atMinute(endsAtMidnight ? addDays(day, 1) : day, minuteOfDay(fields.end));
   if (end >= fields.start) return { ...fields, end };
 
-  return { ...fields, start: end - (fields.end - fields.start), end };
+  return withStart(fields, end - (fields.end - fields.start));
 }
 
 /**
@@ -133,7 +144,9 @@ export function settle(fields: Fields): EventDraft {
     zone: allDay ? null : fields.zone,
     title: fields.title.trim(),
     shortName: fields.shortName.trim(),
-    repeat: birthday ? { every: 'year', interval: 1, count: null } : fields.repeat,
+    repeat: birthday
+      ? repeating('year')
+      : fields.repeat && settledRepeat(fields.repeat, dayOf(fields.start)),
     reminder: reminderFor(fields, allDay),
     location: kind === 'event' ? fields.location.trim() : '',
     link: kind === 'event' ? fields.link.trim() : '',

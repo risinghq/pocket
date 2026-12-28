@@ -78,8 +78,12 @@ describe('a new event', () => {
     await user.press(screen.getByRole('button', { name: 'No se repite' }));
     await user.press(screen.getByRole('radio', { name: 'Por semana' }));
     await user.press(screen.getByRole('button', { name: 'Cada cuánto: más' }));
-    await user.press(screen.getByRole('button', { name: 'Cuántas veces: más' }));
-    expect(screen.getByRole('button', { name: 'Cada 2 semanas, 2 veces' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('checkbox', { name: 'lunes' }));
+    await user.press(screen.getByRole('radio', { name: 'Varias veces' }));
+    await user.press(screen.getByRole('button', { name: 'Cuántas veces: menos' }));
+    expect(
+      screen.getByRole('button', { name: 'Cada 2 semanas: lun y vie, 9 veces' })
+    ).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -89,7 +93,7 @@ describe('a new event', () => {
         {
           start: at(28, 22),
           end: at(28, 23),
-          repeat: { every: 'week', interval: 2, count: 2 },
+          repeat: { every: 'week', interval: 2, weekdays: [1, 5], count: 9, until: null },
         },
       ]);
     });

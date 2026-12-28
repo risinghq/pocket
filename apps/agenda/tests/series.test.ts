@@ -1,10 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 import type { CalendarEvent, Repeat } from '../src/calendar/model';
 import type { Occurrence } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 import { followingDraft, scopesOf } from '../src/calendar/series';
 import { at, meeting } from './samples';
 
-const weekly: Repeat = { every: 'week', interval: 1, count: null };
+const weekly = repeating('week');
 
 function occurrenceOf(change: Partial<CalendarEvent>, index: number): Occurrence {
   const event = { ...meeting, id: 'e', ...change };
@@ -44,7 +45,7 @@ describe('followingDraft', () => {
   });
 
   it('keeps the count given to a new rhythm', () => {
-    const daily: Repeat = { every: 'day', interval: 1, count: 3 };
+    const daily = repeating('day', { count: 3 });
     const occurrence = occurrenceOf({ repeat: { ...weekly, count: 5 } }, 2);
 
     expect(followingDraft({ ...meeting, repeat: daily }, occurrence).repeat).toEqual(daily);

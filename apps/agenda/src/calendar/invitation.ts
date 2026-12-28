@@ -1,7 +1,7 @@
-import { hour, minute, toUtcDay } from './dates';
+import { addDays, hour, minute, toUtcDay, type Day } from './dates';
 import type { Agenda, CalendarEvent, Repeat } from './model';
 import { startOf } from './occurrences';
-import { clockOf, phoneZone, wallTimeAt, type Zone } from './zones';
+import { clockOf, momentAt, phoneZone, wallTimeAt, type Zone } from './zones';
 
 /**
  * An event as an iCalendar file (RFC 5545), which every calendar app opens. It
@@ -66,7 +66,7 @@ function timeLines(event: CalendarEvent, marks: Agenda['marks'], zone: Zone | nu
     .filter(({ eventId, mark }) => eventId === event.id && mark === 'skipped')
     .map(({ index }) => timeLine('EXDATE', startOf(event, index)));
 
-  return [...times, `RRULE:${ruleOf(repeat, new Date(wallIn(zone, start)))}`, ...skipped];
+  return [...times, `RRULE:${ruleOf(event, repeat, new Date(wallIn(zone, start)))}`, ...skipped];
 }
 
 const frequencies: Record<Repeat['every'], string> = {
@@ -76,13 +76,26 @@ const frequencies: Record<Repeat['every'], string> = {
   year: 'YEARLY',
 };
 
-function ruleOf({ every, interval, count }: Repeat, first: Date): string {
+const weekdayCodes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+function ruleOf(event: CalendarEvent, repeat: Repeat, first: Date): string {
+  const { every, interval, weekdays, count, until } = repeat;
+  const codes = weekdays.map((weekday) => weekdayCodes[weekday]);
+
   return [
     `FREQ=${frequencies[every]}`,
     `INTERVAL=${interval}`,
     ...(count === null ? [] : [`COUNT=${count}`]),
+    ...(until === null ? [] : [`UNTIL=${untilStamp(event, until)}`]),
+    ...(codes.length > 0 ? [`BYDAY=${codes.join(',')}`] : []),
     ...lateDates(every, first),
   ].join(';');
+}
+
+/** The last day of a rule, as a date for whole days and otherwise as the last UTC second of it. */
+function untilStamp({ allDay, zone }: CalendarEvent, until: Day): string {
+  if (allDay) return dateStamp(toUtcDay(until));
+  return utcStamp(momentAt(zone, { day: addDays(until, 1), minutes: 0 }) - 1000);
 }
 
 /**

@@ -1,7 +1,8 @@
-import { occurrenceAt, type Every } from '@rising/dates';
+import type { Every } from '@rising/dates';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
 import { plain } from './format';
 import type { Agenda, CalendarEvent, Mark } from './model';
+import { dayAt } from './repeat';
 import { momentAt, wallTimeAt } from './zones';
 
 /** One time an event happens. An event that does not repeat has one, number 0. */
@@ -29,8 +30,7 @@ export function startOf({ start, repeat, zone }: CalendarEvent, index: number): 
   if (!repeat || index === 0) return start;
 
   const { day, minutes } = wallTimeAt(zone, start);
-  const next = occurrenceAt(day, repeat.every, index * repeat.interval);
-  return momentAt(zone, { day: dayOf(next), minutes });
+  return momentAt(zone, { day: dayAt(repeat, day, index), minutes });
 }
 
 function occurrence(event: CalendarEvent, index: number, marks: Marks): Occurrence | null {
@@ -60,17 +60,27 @@ const longestStep: Record<Every, number> = {
 function indexNear(event: CalendarEvent, from: number): number {
   if (!event.repeat) return 0;
 
-  const step = longestStep[event.repeat.every] * event.repeat.interval;
+  const { every, interval, weekdays } = event.repeat;
+  const step = longestStep[every] * interval;
   const length = event.end - event.start + hour;
+  const steps = Math.max(0, Math.floor((from - length - event.start) / step));
 
-  return Math.max(0, Math.floor((from - length - event.start) / step));
+  return steps * Math.max(1, weekdays.length);
+}
+
+/** The first moment too late for an occurrence to start. */
+function closeOf({ repeat, zone }: CalendarEvent): number {
+  const until = repeat?.until ?? null;
+  return until === null ? Infinity : momentAt(zone, { day: addDays(until, 1), minutes: 0 });
 }
 
 function* series(event: CalendarEvent, from: number, marks: Marks): Generator<Occurrence> {
   const count = event.repeat ? (event.repeat.count ?? Infinity) : 1;
+  const close = closeOf(event);
 
   for (let index = indexNear(event, from); index < count; index += 1) {
     const next = occurrence(event, index, marks);
+    if (next && next.start >= close) return;
     if (next) yield next;
   }
 }

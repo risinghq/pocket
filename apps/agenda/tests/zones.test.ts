@@ -3,6 +3,7 @@ import { cities, searchCities } from '../src/calendar/cities';
 import { hour } from '../src/calendar/dates';
 import type { CalendarEvent } from '../src/calendar/model';
 import { occurrencesIn } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 import { onSeries } from '../src/calendar/series';
 import { momentAt, wallTimeAt } from '../src/calendar/zones';
 import { fieldsOf, newFields, settle } from '../src/form/fields';
@@ -56,7 +57,7 @@ describe('an event of another zone', () => {
     zone: madrid,
     start,
     end: start + hour,
-    repeat: { every: 'week', interval: 1, count: null },
+    repeat: repeating('week'),
   };
 
   it('repeats at the same time on its own clock', () => {

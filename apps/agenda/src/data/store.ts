@@ -81,6 +81,11 @@ export const migrations: readonly string[] = [
   ALTER TABLE events ADD COLUMN busy INTEGER NOT NULL DEFAULT 1;
   `,
   `ALTER TABLE events ADD COLUMN short_name TEXT NOT NULL DEFAULT '';`,
+  `
+  ALTER TABLE events ADD COLUMN every_weekdays TEXT NOT NULL DEFAULT '[]';
+  -- A date, kept as its UTC midnight.
+  ALTER TABLE events ADD COLUMN every_until INTEGER;
+  `,
 ];
 
 interface CalendarRow {
@@ -103,7 +108,9 @@ interface EventRow {
   zone: string | null;
   every: Every | null;
   every_interval: number;
+  every_weekdays: string;
   every_count: number | null;
+  every_until: number | null;
   reminder: number | null;
   location: string;
   link: string;
@@ -129,7 +136,9 @@ function eventOf(row: EventRow): CalendarEvent {
     repeat: row.every && {
       every: row.every,
       interval: row.every_interval,
+      weekdays: JSON.parse(row.every_weekdays),
       count: row.every_count,
+      until: row.every_until === null ? null : fromUtcDay(row.every_until),
     },
     reminder: row.reminder,
     location: row.location,
@@ -142,6 +151,8 @@ function eventOf(row: EventRow): CalendarEvent {
 }
 
 function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, SqlValue> {
+  const until = event.repeat?.until ?? null;
+
   return {
     kind: event.kind,
     title: event.title,
@@ -153,7 +164,9 @@ function columnsOf(event: EventDraft): Record<Exclude<keyof EventRow, 'id'>, Sql
     zone: event.zone,
     every: event.repeat?.every ?? null,
     every_interval: event.repeat?.interval ?? 1,
+    every_weekdays: JSON.stringify(event.repeat?.weekdays ?? []),
     every_count: event.repeat?.count ?? null,
+    every_until: until === null ? null : toUtcDay(until),
     reminder: event.reminder,
     location: event.location,
     link: event.link,
@@ -238,9 +251,12 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
 
       await db.runAsync(
         `DELETE FROM occurrence_marks WHERE event_id = ? AND occurrence > 0 AND EXISTS (
-           SELECT 1 FROM events WHERE id = ? AND (every IS NOT ? OR every_interval IS NOT ?)
+           SELECT 1 FROM events WHERE id = ? AND (
+             every IS NOT ? OR every_interval IS NOT ?
+             OR json_array_length(every_weekdays) IS NOT json_array_length(?)
+           )
          )`,
-        [id, id, columns.every, columns.every_interval]
+        [id, id, columns.every, columns.every_interval, columns.every_weekdays]
       );
       await db.runAsync(
         `UPDATE events SET ${Object.keys(columns)
@@ -262,9 +278,10 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
       index,
     ]);
     await db.runAsync(
-      `UPDATE events SET every = iif(? > 1, every, NULL), every_count = iif(? > 1, ?, NULL)
+      `UPDATE events SET every = iif(? > 1, every, NULL), every_count = iif(? > 1, ?, NULL),
+         every_weekdays = iif(? > 1, every_weekdays, '[]'), every_until = NULL
        WHERE id = ?`,
-      [index, index, index, id]
+      [index, index, index, index, id]
     );
   }
 
@@ -293,7 +310,8 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
    * The marks of the days that follow go along when the rhythm stays.
    */
   async function splitSeries(id: string, index: number, draft: EventDraft): Promise<void> {
-    const { every, every_interval: interval } = columnsOf(draft);
+    const { every, every_interval: interval, every_weekdays: weekdays } = columnsOf(draft);
+    const kept = draft.kind === 'task' ? 1 : 0;
 
     await db.withTransactionAsync(async () => {
       const followingId = await addEvent(draft);
@@ -304,9 +322,10 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
          WHERE event_id = ? AND occurrence >= ? AND (mark = 'skipped' OR ?) AND (
            occurrence = ? OR EXISTS (
              SELECT 1 FROM events WHERE id = ? AND every IS ? AND every_interval IS ?
+               AND json_array_length(every_weekdays) IS json_array_length(?)
            )
          )`,
-        [followingId, index, id, index, draft.kind === 'task' ? 1 : 0, index, id, every, interval]
+        [followingId, index, id, index, kept, index, id, every, interval, weekdays]
       );
       await cutSeries(id, index);
     });

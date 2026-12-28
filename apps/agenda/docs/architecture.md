@@ -25,6 +25,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
+| [`src/calendar/repeat.ts`](../src/calendar/repeat.ts)           | The rhythm of a series: the day each occurrence falls on, and its weekdays.          |
 | [`src/calendar/series.ts`](../src/calendar/series.ts)           | How far an edit of one occurrence reaches, and what it does to its series.           |
 | [`src/calendar/zones.ts`](../src/calendar/zones.ts)             | What the clock of a time zone reads at a moment, and back.                           |
 | [`src/calendar/invitation.ts`](../src/calendar/invitation.ts)   | Writes an event as an iCalendar file.                                                |
@@ -42,13 +43,20 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 
 ## Repeating events
 
-A series is one row: its first start and `every`, `every_interval` and
-`every_count`. Its occurrences are computed for the days on screen and never
-stored. Each has a number, counted from 0, and `occurrence_marks` keeps what the
-person did to one of them by that number: `done` for a finished task, `skipped`
-for a day removed from the series. The marks survive a change of time and are
-dropped when the rhythm changes. When the repeat ends, the occurrence the person
-opened is the one that stays.
+A series is one row: its first start and the `every_*` columns, which hold the
+rhythm and where it ends. Its occurrences are computed for the days on screen
+and never stored. Each has a number, counted from 0, and `occurrence_marks`
+keeps what the person did to one of them by that number: `done` for a finished
+task, `skipped` for a day removed from the series. The marks survive a change of
+time and are dropped when the rhythm changes. When the repeat ends, the
+occurrence the person opened is the one that stays.
+
+A series by week can fall on several weekdays, and its first start is always one
+of them. [`repeat.ts`](../src/calendar/repeat.ts) counts its occurrences day by
+day within weeks that start on Monday, whatever the week on screen starts on.
+Moving an occurrence to another weekday moves that weekday of the series. The
+marks stay while the number of weekdays does, so a weekday moved past another
+one can leave a mark on its neighbor.
 
 The person chooses how far a change or a deletion reaches:
 

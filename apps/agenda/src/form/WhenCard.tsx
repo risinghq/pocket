@@ -15,7 +15,15 @@ import { StyleSheet, View } from 'react-native';
 import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { capitalize, shortDateLabel, shortWeekday, timeLabel } from '../calendar/format';
 import type { EventKind, WeekStart } from '../calendar/model';
-import { lastDay, settle, withEndDay, withEndTime, withStart, type Fields } from './fields';
+import {
+  lastDay,
+  settle,
+  withEndDay,
+  withEndTime,
+  withStart,
+  withWeekdays,
+  type Fields,
+} from './fields';
 import { MonthPicker } from './MonthPicker';
 import { RepeatField } from './RepeatField';
 import { TimePicker } from './TimePicker';
@@ -111,7 +119,14 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
               onChange={(zone) => onChange({ ...fields, zone })}
             />
           )}
-          <RepeatField value={repeat} onChange={(next) => onChange({ ...fields, repeat: next })} />
+          <RepeatField
+            value={repeat}
+            onChange={(next) => onChange({ ...fields, repeat: next })}
+            onWeekdays={(weekdays) => onChange(withWeekdays(fields, weekdays))}
+            start={dayOf(fields.start)}
+            today={today}
+            weekStart={weekStart}
+          />
         </SeparatedRows>
       )}
     </Card>

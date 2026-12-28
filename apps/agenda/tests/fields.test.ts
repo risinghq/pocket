@@ -3,6 +3,7 @@ import { addDays, dayOf, weeksOf } from '../src/calendar/dates';
 import { rangeLabel } from '../src/calendar/format';
 import type { CalendarEvent, Repeat } from '../src/calendar/model';
 import { occurrencesIn, upcomingReminders } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 import { onSeries } from '../src/calendar/series';
 import { lastDay, newFields, settle, withEndDay, withEndTime } from '../src/form/fields';
 import { at, meeting } from './samples';
@@ -56,7 +57,7 @@ describe('moving one occurrence of a series', () => {
       id: 'e',
       start: day(first),
       end: day(first, 16),
-      repeat: { every, interval: 1, count: null },
+      repeat: repeating(every),
     };
     const found = occurrencesIn({ events: [event], marks: [] }, event.start, day([2027, 0, 1]));
 

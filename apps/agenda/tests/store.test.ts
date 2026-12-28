@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { memoryDatabase } from '@rising/store/testing';
 import type { EventDraft } from '../src/calendar/model';
+import { repeating } from '../src/calendar/repeat';
 import { openStore } from '../src/data/store';
 
 function openOn(db = memoryDatabase()) {
@@ -17,7 +18,7 @@ const meeting: EventDraft = {
   end: new Date(2026, 7, 12, 16).getTime(),
   allDay: false,
   zone: 'Europe/Madrid',
-  repeat: { every: 'week', interval: 2, count: 5 },
+  repeat: repeating('week', { interval: 2, weekdays: [1, 3], count: 5 }),
   reminder: 10,
   location: 'Oficina',
   link: 'https://meet.example/abc',
@@ -53,7 +54,7 @@ describe('events', () => {
     await store.updateEvent(id, { ...chore, title: 'Comité' });
     expect((await store.load()).marks).toHaveLength(2);
 
-    await store.updateEvent(id, { ...chore, repeat: { every: 'day', interval: 1, count: null } });
+    await store.updateEvent(id, { ...chore, repeat: repeating('week', { interval: 2 }) });
     expect((await store.load()).marks).toEqual([{ eventId: id, index: 0, mark: 'done' }]);
   });
 
@@ -118,7 +119,7 @@ describe('events', () => {
 
     await store.splitSeries(id, 1, {
       ...meeting,
-      repeat: { every: 'day', interval: 1, count: null },
+      repeat: repeating('day'),
     });
 
     const { events, marks } = await store.load();
@@ -144,11 +145,12 @@ describe('an all-day event', () => {
     process.env.TZ = zone;
   });
 
-  it('keeps its date when the phone changes time zone', async () => {
+  it('keeps its dates when the phone changes time zone', async () => {
     const store = await openOn();
     process.env.TZ = 'America/Lima';
     await store.addEvent({
       ...meeting,
+      repeat: repeating('day', { until: new Date(2026, 7, 20).getTime() }),
       allDay: true,
       start: new Date(2026, 7, 12).getTime(),
       end: new Date(2026, 7, 13).getTime(),
@@ -160,6 +162,7 @@ describe('an all-day event', () => {
     expect(event).toMatchObject({
       start: new Date(2026, 7, 12).getTime(),
       end: new Date(2026, 7, 13).getTime(),
+      repeat: { until: new Date(2026, 7, 20).getTime() },
     });
   });
 });

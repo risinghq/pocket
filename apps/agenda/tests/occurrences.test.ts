@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { placeInColumns } from '../src/calendar/columns';
 import type { CalendarEvent, OccurrenceMark, Repeat } from '../src/calendar/model';
 import { occurrencesIn, search, upcomingReminders } from '../src/calendar/occurrences';
+import { repeating } from '../src/calendar/repeat';
 
 function at(month: number, day: number, hours = 0, minutes = 0): number {
   return new Date(2026, month - 1, day, hours, minutes).getTime();
@@ -38,7 +39,7 @@ function starts(events: CalendarEvent[], from: number, to: number, marks?: Occur
   return occurrencesIn(agendaOf(events, marks), from, to).map(({ start }) => start);
 }
 
-const weekly: Repeat = { every: 'week', interval: 1, count: null };
+const weekly = repeating('week');
 
 describe('occurrencesIn', () => {
   it.each<[string, Repeat, number[]]>([
@@ -49,8 +50,8 @@ describe('occurrencesIn', () => {
     ],
     ['every second week', { ...weekly, interval: 2 }, [at(3, 2, 15), at(3, 16, 15), at(3, 30, 15)]],
     ['a series that ends', { ...weekly, count: 10 }, [at(3, 2, 15), at(3, 9, 15)]],
-    ['every month', { every: 'month', interval: 1, count: null }, [at(3, 5, 15)]],
-    ['a rhythm that misses the month', { every: 'month', interval: 3, count: null }, []],
+    ['every month', repeating('month'), [at(3, 5, 15)]],
+    ['a rhythm that misses the month', repeating('month', { interval: 3 }), []],
   ])('finds %s', (_, repeat, expected) => {
     expect(starts([eventOf({ repeat })], at(3, 1), at(4, 1))).toEqual(expected);
   });
@@ -61,7 +62,7 @@ describe('occurrencesIn', () => {
       allDay: true,
       start: new Date(1960, 1, 29).getTime(),
       end: new Date(1960, 2, 1).getTime(),
-      repeat: { every: 'year', interval: 1, count: null },
+      repeat: repeating('year'),
     });
 
     expect(starts([birthday], at(2, 1), at(3, 1))).toEqual([at(2, 28)]);

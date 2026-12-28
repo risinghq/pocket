@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import { repeating } from '../src/calendar/repeat';
 import { Shell } from '../src/Shell';
 import { freshStore, renderWith } from './render';
 import { at, meeting, now } from './samples';
+
+const weekly = repeating('week');
 
 /** Presses the button of the open system dialog that has this label. */
 async function answerDialog(label: string) {
@@ -23,7 +26,6 @@ describe('an existing event', () => {
   it('moves the whole series when one of its days is moved', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    const weekly = { every: 'week', interval: 1, count: null } as const;
     await store.addEvent({ ...meeting, start: at(13, 15), end: at(13, 16), repeat: weekly });
     await renderWith(store, <Shell />);
 
@@ -43,7 +45,6 @@ describe('an existing event', () => {
   it('changes only the day it was opened on when asked to', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    const weekly = { every: 'week', interval: 1, count: null } as const;
     const id = await store.addEvent({
       ...meeting,
       start: at(20, 15),
@@ -73,7 +74,6 @@ describe('an existing event', () => {
   it('ends its series when the following days are deleted', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    const weekly = { every: 'week', interval: 1, count: null } as const;
     await store.addEvent({ ...meeting, start: at(13, 15), end: at(13, 16), repeat: weekly });
     await renderWith(store, <Shell />);
 
@@ -91,7 +91,6 @@ describe('an existing event', () => {
   it('stays on the day it was opened when it stops repeating', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    const weekly = { every: 'week', interval: 1, count: null } as const;
     const id = await store.addEvent({
       ...meeting,
       start: at(20, 15),

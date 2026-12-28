@@ -1,6 +1,6 @@
 import type { WeekStart } from '@rising/dates';
 import { addDays, dayOf, daysBetween, hour, minuteOfDay, type Day } from './dates';
-import type { CalendarEvent, Repeat } from './model';
+import type { CalendarEvent, Repeat, Weekday } from './model';
 import type { Occurrence } from './occurrences';
 
 // Written out rather than read from Intl, whose Spanish differs between the
@@ -42,8 +42,17 @@ export function shortMonth(at: number): string {
   return capitalize(monthName(at).slice(0, 3));
 }
 
+export function weekdayNameOf(weekday: Weekday): string {
+  return weekdays[weekday] ?? '';
+}
+
 export function weekdayName(at: number): string {
-  return weekdays[new Date(at).getDay()] ?? '';
+  return weekdayNameOf(new Date(at).getDay());
+}
+
+/** "X" for Wednesday, which Spanish calendars keep apart from the M of Tuesday. */
+export function weekdayInitial(weekday: Weekday): string {
+  return weekday === 3 ? 'X' : weekdayNameOf(weekday).charAt(0).toUpperCase();
 }
 
 /** "mar", for a header or a tile. */
@@ -140,14 +149,35 @@ const units: Record<Repeat['every'], { one: string; many: string }> = {
   year: { one: 'Cada año', many: 'años' },
 };
 
-/** "Cada 2 semanas, 5 veces". */
+/** "Cada 2 semanas". */
+export function paceLabel({ every, interval }: Repeat): string {
+  const { one, many } = units[every];
+  return interval === 1 ? one : `Cada ${interval} ${many}`;
+}
+
+const workingDays = [1, 2, 3, 4, 5];
+
+/** "Cada semana: lun, mié y vie", or "De lunes a viernes". */
+function rhythmLabel(repeat: Repeat): string {
+  const { interval, weekdays: days } = repeat;
+
+  if (days.length === 0) return paceLabel(repeat);
+  if (interval === 1 && days.join() === workingDays.join()) return 'De lunes a viernes';
+
+  const names = days.map((day) => weekdayNameOf(day).slice(0, 3));
+  return `${paceLabel(repeat)}: ${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+}
+
+/** "Cada 2 semanas, 5 veces", or "Cada día, hasta el 12 de ago de 2026". */
 export function repeatLabel(repeat: Repeat | null): string {
   if (!repeat) return 'No se repite';
 
-  const { one, many } = units[repeat.every];
-  const pace = repeat.interval === 1 ? one : `Cada ${repeat.interval} ${many}`;
+  const { count, until } = repeat;
+  const rhythm = rhythmLabel(repeat);
 
-  return repeat.count ? `${pace}, ${repeat.count} veces` : pace;
+  if (count) return `${rhythm}, ${count} veces`;
+  if (until === null) return rhythm;
+  return `${rhythm}, hasta el ${shortDateLabel(until)} de ${new Date(until).getFullYear()}`;
 }
 
 /** "12 de ago", for a tile. */
