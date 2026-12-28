@@ -16,7 +16,6 @@ import {
   withAlpha,
   type ChartBar,
 } from '../src';
-import { BudgetCard, BudgetMeter, CategoryPicker, TransactionRow } from '../src/money';
 
 describe('withAlpha', () => {
   it('turns a hex color into rgba', () => {
@@ -25,67 +24,6 @@ describe('withAlpha', () => {
 
   it('passes other forms through', () => {
     expect(withAlpha('rgba(1, 2, 3, 1)', 0.5)).toBe('rgba(1, 2, 3, 1)');
-  });
-});
-
-const categories = [
-  { id: 'food', name: 'Comida', emoji: '🍜', color: '#FF9F43' },
-  { id: 'taxi', name: 'Taxi', emoji: '🚕', color: '#FDCC41' },
-  { id: 'home', name: 'Casa', emoji: '🏠', color: '#4F8EF7' },
-];
-
-function CategoryField() {
-  const [selected, setSelected] = useState('taxi');
-
-  return <CategoryPicker categories={categories} selected={selected} onSelect={setSelected} />;
-}
-
-describe('CategoryPicker', () => {
-  it('moves the check to the pressed category', async () => {
-    const user = userEvent.setup();
-    await render(<CategoryField />);
-    expect(screen.getByRole('radio', { name: 'Taxi' })).toBeChecked();
-
-    await user.press(screen.getByRole('radio', { name: 'Casa' }));
-
-    expect(screen.getByRole('radio', { name: 'Casa' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Taxi' })).not.toBeChecked();
-  });
-});
-
-describe('BudgetMeter', () => {
-  it('reports the filled share, capped at the whole bar', async () => {
-    await render(
-      <BudgetMeter
-        label="General"
-        segments={[
-          { key: 'a', share: 0.5, color: '#FF9F43' },
-          { key: 'b', share: 0.7, color: '#4F8EF7' },
-        ]}
-      />
-    );
-
-    expect(screen.getByRole('progressbar', { name: 'General' })).toHaveAccessibilityValue({
-      now: 100,
-    });
-  });
-});
-
-describe('BudgetCard', () => {
-  it('shows what is left', async () => {
-    await render(<BudgetCard name="Comida" emoji="🍜" color="#FF9F43" spent={60} amount={100} />);
-
-    expect(screen.getByLabelText('S/ 40.00')).toBeOnTheScreen();
-    expect(screen.getByText('restante')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Excedido')).not.toBeOnTheScreen();
-  });
-
-  it('warns how far over the budget is', async () => {
-    await render(<BudgetCard name="Ocio" emoji="🎬" color="#FF6B5E" spent={130} amount={100} />);
-
-    expect(screen.getByLabelText('S/ 30.00')).toBeOnTheScreen();
-    expect(screen.getByText('excedido')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Excedido')).toBeOnTheScreen();
   });
 });
 
@@ -196,25 +134,5 @@ describe('EmptyState', () => {
     await user.press(screen.getByRole('button', { name: 'Agregar gasto' }));
 
     expect(onAction).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('TransactionRow', () => {
-  it('stays pressable with only a long-press handler', async () => {
-    await render(
-      <>
-        <TransactionRow
-          title="Taxi"
-          emoji="🚕"
-          color="#FDCC41"
-          amount={-5.8}
-          onLongPress={() => {}}
-        />
-        <TransactionRow title="Bus" emoji="🚌" color="#FDCC41" amount={-1.5} />
-      </>
-    );
-
-    expect(screen.getByRole('button', { name: 'Taxi' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Bus' })).toBeDisabled();
   });
 });

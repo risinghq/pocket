@@ -4,24 +4,21 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CatalogHeader, type CatalogHeaderProps } from './CatalogHeader';
 import { FormsPage } from './forms/FormsPage';
-import { MoneyPage } from './money/MoneyPage';
 import { MotionPage } from './motion/MotionPage';
 import { PartsPage } from './parts/PartsPage';
 
-type PageKey = 'parts' | 'forms' | 'motion' | 'money';
+type PageKey = 'parts' | 'forms' | 'motion';
 
 const tabs: Tab<PageKey>[] = [
   { key: 'parts', label: 'Piezas', icon: 'grid-outline', activeIcon: 'grid' },
   { key: 'forms', label: 'Formularios', icon: 'create-outline', activeIcon: 'create' },
   { key: 'motion', label: 'Movimiento', icon: 'play-outline', activeIcon: 'play' },
-  { key: 'money', label: 'Dinero', icon: 'wallet-outline', activeIcon: 'wallet' },
 ];
 
 const pages: Record<PageKey, ComponentType> = {
   parts: PartsPage,
   forms: FormsPage,
   motion: MotionPage,
-  money: MoneyPage,
 };
 
 /** Every shared component, one page for each kind. */

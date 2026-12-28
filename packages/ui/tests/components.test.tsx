@@ -7,7 +7,6 @@ import {
 } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Text } from 'react-native';
 import {
   Button,
   ProgressBar,
@@ -19,21 +18,6 @@ import {
   useToast,
   type HapticLevel,
 } from '../src';
-import { Amount, amountValue, applyKey, NumberPad } from '../src/money';
-
-describe('Amount', () => {
-  it('reads a signed income with its symbol', async () => {
-    await render(<Amount value={12.7} tone="income" sign="always" />);
-
-    expect(screen.getByLabelText('+S/ 12.70')).toBeOnTheScreen();
-  });
-
-  it('reads a large amount as one value', async () => {
-    await render(<Amount value={-137.45} variant="display" />);
-
-    expect(screen.getByLabelText('-S/ 137.45')).toBeOnTheScreen();
-  });
-});
 
 function ReminderSetting({ disabled = false }: { disabled?: boolean }) {
   const [on, setOn] = useState(false);
@@ -72,52 +56,6 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar', { name: 'Presupuesto' })).toHaveAccessibilityValue({
       now: 100,
     });
-  });
-});
-
-function AmountEntry({ onSave }: { onSave: (value: number) => void }) {
-  const [text, setText] = useState('');
-
-  return (
-    <>
-      <Text>{text || '0'}</Text>
-      <NumberPad
-        decimalSeparator=","
-        onKey={(key) => setText((current) => applyKey(current, key))}
-        onConfirm={() => onSave(amountValue(text))}
-        canConfirm={text !== ''}
-      />
-    </>
-  );
-}
-
-describe('NumberPad', () => {
-  it('types an amount with the local separator and saves it', async () => {
-    const user = userEvent.setup();
-    const onSave = jest.fn();
-    await render(<AmountEntry onSave={onSave} />);
-
-    await user.press(screen.getByRole('button', { name: '7' }));
-    await user.press(screen.getByRole('button', { name: ',' }));
-    await user.press(screen.getByRole('button', { name: '5' }));
-
-    expect(screen.getByText('7.5')).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Confirmar' }));
-
-    expect(onSave).toHaveBeenCalledWith(7.5);
-  });
-
-  it('cannot confirm before an amount is typed', async () => {
-    const user = userEvent.setup();
-    const onSave = jest.fn();
-    await render(<AmountEntry onSave={onSave} />);
-    const confirm = screen.getByRole('button', { name: 'Confirmar' });
-
-    await user.press(confirm);
-
-    expect(confirm).toBeDisabled();
-    expect(onSave).not.toHaveBeenCalled();
   });
 });
 

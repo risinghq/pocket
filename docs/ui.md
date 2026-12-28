@@ -58,15 +58,15 @@ and a screen that needs one passes it as `style`:
 
 ## Entry points
 
-| Import             | Holds                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| `@rising/ui`       | The theme and the components any app can use.                  |
-| `@rising/ui/money` | The parts of an app about money: amounts, number pad, budgets. |
-| `@rising/ui/quiet` | The fonts of the quiet look.                                   |
-| `@rising/ui/soft`  | The soft look and its fonts.                                   |
+| Import             | Holds                                         |
+| ------------------ | --------------------------------------------- |
+| `@rising/ui`       | The theme and the components any app can use. |
+| `@rising/ui/quiet` | The fonts of the quiet look.                  |
+| `@rising/ui/soft`  | The soft look and its fonts.                  |
 
-A part that knows a subject goes in an entry of its own, so the first one stays
-useful to an app about something else.
+A part that knows a subject stays in the app that has it. atomic keeps its
+amounts, number pad and budget cards in [`src/money`](../apps/atomic/src/money).
+When a second app needs such a part, move it to a package of its own.
 
 ## Tokens
 
@@ -86,8 +86,8 @@ useful to an app about something else.
 
 Every platform draws the look's own typeface, one family per weight, so a screen
 looks the same on iOS and Android. The text variants follow the iOS Dynamic Type
-sizes, plus three for money: `hero` (65) for the month's total, `display` (56)
-for the amount being typed and `amount` (34) for a total inside a card. A
+sizes, plus three for numbers: `hero` (65) for a screen's main figure, `display`
+(56) for a number being typed and `amount` (34) for a total inside a card. A
 typeface also sets the tracking for a size. Inter carries its
 [dynamic tracking](https://rsms.me/inter/dynmetrics/): neutral at caption size,
 tighter as the text grows. Apply `tabularNumbers` to any amount so its digits
@@ -124,7 +124,7 @@ until none of them fits:
 | Content arrives, alone or one after another | `Enter`, with `from` and `order`               |
 | A page turns to the next or the previous    | `Enter` with a new `key`, `from` right or left |
 | A section opens under what was pressed      | `Expand`                                       |
-| A total changes after an action             | `RollingNumber`, or `rolling` on an `Amount`   |
+| A total changes after an action             | `RollingNumber`                                |
 | A press starts work that takes a while      | `busy` on the `Button`                         |
 | An action cannot be undone                  | `HoldButton`                                   |
 | A control changes its fill with its state   | `fillTransition` in its style                  |
@@ -133,7 +133,7 @@ Motion explains a change or answers a press. What a person does all day, such as
 switching tabs or typing an amount, does not wait for one.
 
 Animate `transform` and `opacity`. `Expand` animates a height because it pushes
-what follows it, and `BudgetMeter` a width because its segments share a row.
+what follows it.
 
 Reanimated skips an animation when the phone asks for less motion. A part whose
 fade still helps sets `ReduceMotion.Never` on it and drops only the movement:
@@ -164,19 +164,12 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | `Expand`                      | Content that opens under what was pressed and pushes the rest down.                                                                                                |
 | `RollingNumber`               | A number whose digits roll to the new value.                                                                                                                       |
 | `IconTile`                    | A rounded square with an emoji or icon on a tint, for categories and settings rows.                                                                                |
-| `Amount`, `amountParts()`     | Money in the app's currency. At `amount` size and above, the sign and symbol shrink and turn grey beside the number.                                               |
 | `ListSection`, `ListRow`      | A titled grey card of 48-point rows with hairlines between them. A row with `onPress` shows a chevron.                                                             |
-| `TransactionRow`, `DayHeader` | One transaction with its category tile and amount; income shows green with a `+`. A day header shows the day and its total.                                        |
 | `SegmentedControl`            | Two to four choices on a grey track; the selected pill slides on a spring. `variant="floating"` is a dark capsule over a screen's content, as its navigation.      |
 | `Toggle`                      | An on/off switch, green when on.                                                                                                                                   |
-| `NumberPad`, `applyKey()`     | The amount keypad. `applyKey(text, key)` applies one key to the typed text and enforces two decimals and nine whole digits.                                        |
-| `ProgressBar`                 | A budget bar. The fill springs to its new value.                                                                                                                   |
+| `ProgressBar`                 | How much of a whole is done. The fill springs to its new value.                                                                                                    |
 | `ToastProvider`, `useToast()` | A dark pill near the bottom that confirms an action and leaves on its own.                                                                                         |
 | `TabBar`                      | Icon tabs with the dark add capsule in the middle. It holds no routes: the app maps `active` and `onChange` to its navigator.                                      |
-| `CategoryPicker`              | A three-column grid of category tiles, emoji over name on a wash of the category color. The selected tile darkens and gains a border.                              |
-| `BudgetMeter`                 | A capsule split into colored segments, with an optional pace tick at the elapsed part of the period.                                                               |
-| `BudgetCard`                  | One category's budget: the amount left or over, a status line and a meter in the category color.                                                                   |
-| `BudgetSummaryCard`           | The overall budget: the large amount left or over, and a meter split by category. Pressable like `BudgetCard`.                                                     |
 | `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                               |
 | `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data. |
 | `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim or dragging its title down closes it; it stays mounted until it has slid away.                                |
@@ -197,9 +190,8 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 | `EdgeFade`                    | Fades content that scrolls under the status bar or a floating bar into the page.                                                                                   |
 | `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                   |
 
-`TransactionRow` takes `onLongPress` for the row's actions, such as delete. Rows
-have no swipe actions, and React Native's `PanResponder` drags the sheets, so
-the package needs no gesture library.
+React Native's `PanResponder` drags the sheets, so the package needs no gesture
+library.
 
 `useSheet()` holds a sheet's open state and the record it shows. The record
 outlives the closing slide, and `session` changes on every `show`, so a form
@@ -207,21 +199,20 @@ keyed on it starts fresh. `useMinute(clock)` returns the time, refreshed at each
 turn of the minute while the app is in the foreground. `useSwipe(onSwipe)` tells
 a sideways swipe from a scroll, for a view that turns pages.
 
-`withAlpha(color, alpha)` turns a `#RRGGBB` color into `rgba()`. The category
-washes and the chart tracks use it.
+`withAlpha(color, alpha)` turns a `#RRGGBB` color into `rgba()`, for a wash of a
+color a person picked.
 
 Interactive components expose their state (selected, checked, disabled,
 progress) through `aria-*` props, which React Native reads on both platforms.
 
-Labels a component draws itself, such as the number pad's "Confirmar" and the
-tab bar's "Agregar", default to Spanish and can be overridden by prop where the
-component offers one.
+Labels a component draws itself, such as the tab bar's "Agregar", default to
+Spanish and can be overridden by prop where the component offers one.
 
 ## Catalog
 
 [`apps/catalog`](../apps/catalog) shows the kit live, in either look and either
-scheme. Its tabs hold four pages: parts, forms, motion and money. Change a
-component and check it there before an app uses it:
+scheme. Its tabs hold three pages: parts, forms and motion. Change a component
+and check it there before an app uses it:
 
 ```bash
 bun run --cwd apps/catalog start

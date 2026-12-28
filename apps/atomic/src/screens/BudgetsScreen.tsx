@@ -1,12 +1,13 @@
 import { Screen } from '@rising/app';
 import { budgetStatus, fromCents, totalsByCategory, type Budget } from '@rising/expenses';
 import { Button, EmptyState, ListRow, ListSection, Sheet, space, useSheet } from '@rising/ui';
-import { BudgetCard, BudgetSummaryCard, type MeterSegment } from '@rising/ui/money';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BudgetForm } from '../budgets/BudgetForm';
 import { categoryOf, useData } from '../data/DataProvider';
 import { budgetLine, daysLeft, formatMoney } from '../format';
+import { BudgetCard, BudgetSummaryCard } from '../money/BudgetCard';
+import type { MeterSegment } from '../money/BudgetMeter';
 import { useNow } from '../useNow';
 
 const periodNames = { week: 'Esta semana', month: 'Este mes' } as const;

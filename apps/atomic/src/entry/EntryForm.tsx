@@ -1,12 +1,15 @@
 import { fromCents, parseCents, type Kind, type Transaction } from '@rising/expenses';
 import { Button, Field, radii, SegmentedControl, space, useTheme, useToast } from '@rising/ui';
-import { Amount, applyKey, CategoryPicker, NumberPad } from '@rising/ui/money';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { repeats, type Repeat } from '../choices';
 import { categoryOf, pickable, useData } from '../data/DataProvider';
 import { formatMoney } from '../format';
+import { Amount } from '../money/Amount';
+import { applyKey } from '../money/amountInput';
+import { CategoryPicker } from '../money/CategoryPicker';
+import { NumberPad } from '../money/NumberPad';
 import { useNow } from '../useNow';
 import { frequentEntries, type Frequent } from './frequent';
 

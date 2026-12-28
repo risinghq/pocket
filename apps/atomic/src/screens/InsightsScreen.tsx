@@ -14,11 +14,11 @@ import {
   useTheme,
   type ChartBar,
 } from '@rising/ui';
-import { Amount } from '@rising/ui/money';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { categoryOf, useData } from '../data/DataProvider';
 import { bucketLabel, formatMoney, periodTitle } from '../format';
+import { Amount } from '../money/Amount';
 import { useNow } from '../useNow';
 
 const periodKinds = [

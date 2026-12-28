@@ -1,9 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
-import { radii, space } from '../theme/layout';
-import { useTheme } from '../theme/ThemeProvider';
-import { PressableScale } from '../components/PressableScale';
-import { Text } from '../components/Text';
+import { PressableScale, radii, space, Text, useTheme } from '@rising/ui';
 import type { PadKey } from './amountInput';
 
 export type NumberPadProps = {

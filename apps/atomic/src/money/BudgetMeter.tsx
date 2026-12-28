@@ -1,9 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { withAlpha } from '../theme/colors';
-import { springs } from '../theme/motion';
-import { useTheme } from '../theme/ThemeProvider';
+import { springs, useTheme, withAlpha } from '@rising/ui';
 
 export type MeterSegment = {
   key: string;

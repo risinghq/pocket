@@ -1,8 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { space } from '../theme/layout';
-import { IconTile } from '../components/IconTile';
-import { PressableScale } from '../components/PressableScale';
-import { Text } from '../components/Text';
+import { IconTile, PressableScale, space, Text } from '@rising/ui';
 import type { AmountFormat } from './amountParts';
 import { Amount } from './Amount';
 
