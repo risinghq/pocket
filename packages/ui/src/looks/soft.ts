@@ -1,15 +1,14 @@
-import { GoogleSans_400Regular } from '@expo-google-fonts/google-sans/400Regular';
-import { GoogleSans_500Medium } from '@expo-google-fonts/google-sans/500Medium';
-import { GoogleSans_600SemiBold } from '@expo-google-fonts/google-sans/600SemiBold';
-import { GoogleSans_700Bold } from '@expo-google-fonts/google-sans/700Bold';
 import type { Look } from '../theme/look';
 
-/** Pass to `useFonts` from expo-font before rendering any text in this look. */
+/**
+ * Pass to `useFonts` from expo-font before rendering any text in this look.
+ * `scripts/subset-google-sans.sh` writes the files.
+ */
 export const softFontAssets = {
-  GoogleSans_400Regular,
-  GoogleSans_500Medium,
-  GoogleSans_600SemiBold,
-  GoogleSans_700Bold,
+  GoogleSans_400Regular: require('../../assets/google-sans/GoogleSans_400Regular.ttf'),
+  GoogleSans_500Medium: require('../../assets/google-sans/GoogleSans_500Medium.ttf'),
+  GoogleSans_600SemiBold: require('../../assets/google-sans/GoogleSans_600SemiBold.ttf'),
+  GoogleSans_700Bold: require('../../assets/google-sans/GoogleSans_700Bold.ttf'),
 };
 
 /** White cards on a blue-grey page, a blue accent, black floating controls, and Google Sans. */
