@@ -1,4 +1,4 @@
-import { Card, durations, radii, space } from '@rising/ui';
+import { Card, durations, radii, space, useSwipe } from '@rising/ui';
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
@@ -10,7 +10,6 @@ import { TimeGrid } from '../components/TimeGrid';
 import { WeekStrip } from '../components/WeekStrip';
 import { useAgenda } from '../data/AgendaProvider';
 import { barHeight, pageMargin } from '../layout';
-import { useSwipe } from '../useSwipe';
 import type { Focus } from './MonthScreen';
 
 export type GridScreenProps = {

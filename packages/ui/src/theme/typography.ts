@@ -1,8 +1,3 @@
-// One subpath per weight: the package index requires all 18 font files.
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import type { TextStyle } from 'react-native';
 import type { Typeface } from './look';
 
@@ -13,14 +8,6 @@ const interFamily: Record<FontWeight, string> = {
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
-};
-
-/** Pass to `useFonts` from expo-font before rendering any text. */
-export const fontAssets = {
-  [interFamily.regular]: Inter_400Regular,
-  [interFamily.medium]: Inter_500Medium,
-  [interFamily.semibold]: Inter_600SemiBold,
-  [interFamily.bold]: Inter_700Bold,
 };
 
 /**

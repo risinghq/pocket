@@ -8,7 +8,6 @@ export {
 } from './theme/colors';
 export { toneColors, toneNames, type Tone, type ToneColors } from './theme/tones';
 export {
-  fontAssets,
   tabularNumbers,
   textVariants,
   type FontWeight,
@@ -82,9 +81,11 @@ export { ChoiceSheet, type ChoiceSheetProps } from './components/ChoiceSheet';
 export { PageSheet, type PageSheetProps } from './components/PageSheet';
 export { Card, FieldGroup } from './components/Card';
 export {
+  Field,
   FieldInput,
   FieldRow,
   type FieldInputProps,
+  type FieldProps,
   type FieldRowProps,
   type IconName,
 } from './components/Field';
@@ -103,6 +104,8 @@ export { RoundButton, type RoundButtonFill, type RoundButtonProps } from './comp
 export { ValueTile, type ValueTileProps } from './components/ValueTile';
 export { Wheel, type WheelOption, type WheelProps } from './components/Wheel';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
+export { EdgeFade, type EdgeFadeProps } from './components/EdgeFade';
 
 export { useSheet, type SheetState } from './hooks/useSheet';
 export { useMinute } from './hooks/useMinute';
+export { useSwipe } from './hooks/useSwipe';

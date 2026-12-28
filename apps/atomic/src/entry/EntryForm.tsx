@@ -4,6 +4,7 @@ import {
   applyKey,
   Button,
   CategoryPicker,
+  Field,
   NumberPad,
   radii,
   SegmentedControl,
@@ -15,7 +16,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { repeats, type Repeat } from '../choices';
-import { Field } from '../components/Field';
 import { categoryOf, pickable, useData } from '../data/DataProvider';
 import { formatMoney } from '../format';
 import { useNow } from '../useNow';

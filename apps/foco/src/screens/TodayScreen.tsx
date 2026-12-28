@@ -1,6 +1,6 @@
+import { Screen } from '@rising/app';
 import { EmptyState, ListRow, ListSection, useMinute } from '@rising/ui';
 import { useEffect, useState } from 'react';
-import { Screen } from '../components/Screen';
 import { useFoco } from '../data/FocoProvider';
 import { clockTime, elapsed } from '../plan';
 import { timeline, type Segment } from '../timeline';

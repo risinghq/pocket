@@ -1,5 +1,7 @@
 import { currencies, currencyChoice, hapticLevels, weekStartOf, weekStarts } from '../choices';
+import { Screen } from '@rising/app';
 import {
+  Field,
   ListRow,
   ListSection,
   SegmentedControl,
@@ -12,8 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSection } from '../account/AccountSection';
 import { useAccount } from '../account/AccountProvider';
 import { CategoryManager } from '../categories/CategoryManager';
-import { Field } from '../components/Field';
-import { Screen } from '../components/Screen';
 import { exportChoices, exported, toCsv, type ExportChoice } from '../data/csv';
 import { useData } from '../data/DataProvider';
 import { shareCsv } from '../data/shareCsv';

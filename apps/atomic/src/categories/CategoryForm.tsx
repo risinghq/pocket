@@ -1,6 +1,7 @@
 import type { Category, Kind } from '@rising/core';
 import {
   Button,
+  Field,
   IconTile,
   PressableScale,
   radii,
@@ -12,7 +13,6 @@ import {
 } from '@rising/ui';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { Field } from '../components/Field';
 import { useData } from '../data/DataProvider';
 
 const colorNames: Record<Tint, string> = {

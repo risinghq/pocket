@@ -1,11 +1,19 @@
-import { RoundButton, SegmentedControl, space, useMinute, useSheet, useTheme } from '@rising/ui';
+import { useBackToHome } from '@rising/app';
+import {
+  EdgeFade,
+  RoundButton,
+  SegmentedControl,
+  space,
+  useMinute,
+  useSheet,
+  useTheme,
+} from '@rising/ui';
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { atMinute, dayOf, hour, minute, type Day } from './calendar/dates';
 import type { Occurrence } from './calendar/occurrences';
 import { CalendarsSheet } from './calendars/CalendarsSheet';
-import { EdgeFade } from './components/EdgeFade';
 import { Header } from './components/Header';
 import { useAgenda } from './data/AgendaProvider';
 import { EventSheet } from './form/EventSheet';
@@ -76,18 +84,7 @@ export function Shell() {
 
   useEffect(() => reachDay(focus.day), [reachDay, focus.day]);
 
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (span === 'month') return false;
-
-      setSpan('month');
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [span]);
+  useBackToHome(span === 'month', () => setSpan('month'));
 
   const header = (
     <Header

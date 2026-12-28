@@ -1,8 +1,11 @@
-import { useTheme, withAlpha } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
+import { withAlpha } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 
-/** Fades the content that scrolls under the status bar or the floating bar into the page. */
-export function EdgeFade({ edge, height }: { edge: 'top' | 'bottom'; height: number }) {
+export type EdgeFadeProps = { edge: 'top' | 'bottom'; height: number };
+
+/** Fades the content that scrolls under the status bar or a floating bar into the page. */
+export function EdgeFade({ edge, height }: EdgeFadeProps) {
   const { colors } = useTheme();
   const page = colors.background;
   const direction = edge === 'top' ? 'to bottom' : 'to top';

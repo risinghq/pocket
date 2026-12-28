@@ -8,34 +8,24 @@ and motion are the same in every look.
 
 A `Look` is a light and a dark palette plus a typeface.
 
-| Look        | Import            | Fonts            | Design                                                                                                   |
-| ----------- | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `quietLook` | `@rising/ui`      | `fontAssets`     | The default. White or pure-black screens, grey surfaces, one dark accent, Inter. atomic and foco use it. |
-| `softLook`  | `@rising/ui/soft` | `softFontAssets` | White cards on a blue-grey page, a blue accent, black floating controls, Google Sans. agenda uses it.    |
+| Look        | Fonts                                   | Design                                                                                                   |
+| ----------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `quietLook` | `quietFontAssets` in `@rising/ui/quiet` | The default. White or pure-black screens, grey surfaces, one dark accent, Inter. atomic and foco use it. |
+| `softLook`  | `softFontAssets` in `@rising/ui/soft`   | White cards on a blue-grey page, a blue accent, black floating controls, Google Sans. agenda uses it.    |
 
 The quiet palette, the sizes and the motion follow the design of the
 [Dime](https://github.com/rafsoh/dimeApp) iOS app. Dime is GPL-3.0, so this
 package reuses only its design values and none of its code or assets.
 
-A look with fonts of its own has its own import path, so an app bundles only the
-fonts it draws. To add one, write `src/looks/<name>.ts`, give it a path in the
+The fonts of a look have an import path of their own, so an app bundles only the
+ones it draws. To add a look, write `src/looks/<name>.ts`, give it a path in the
 package's `exports`, and show it in the catalog.
 
 ## Using it
 
-Add `"@rising/ui": "workspace:*"` to the app's dependencies, wrap the app in
-`ThemeProvider`, and load the fonts before the first text renders:
-
-```tsx
-import { useFonts } from 'expo-font';
-import { ThemeProvider, fontAssets } from '@rising/ui';
-
-export default function RootLayout() {
-  const [fontsLoaded] = useFonts(fontAssets);
-  if (!fontsLoaded) return null;
-  return <ThemeProvider>{/* screens */}</ThemeProvider>;
-}
-```
+Add `"@rising/ui": "workspace:*"` to the app's dependencies and start the app
+from [`AppRoot`](architecture.md#starting-an-app), which loads the fonts and
+wraps the app in `ThemeProvider`.
 
 `ThemeProvider` follows the system light or dark setting. Pass `scheme="light"`
 or `scheme="dark"` to force one, and `look={softLook}` for a look other than the
@@ -141,6 +131,8 @@ that floats over content, such as the floating `SegmentedControl`.
 | `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                           |
 | `PersonChip`                  | One person in a field that lists people, with an optional remove button.                                                                                           |
 | `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                      |
+| `Field`                       | A caption over one control, for choices a row cannot hold.                                                                                                         |
+| `EdgeFade`                    | Fades content that scrolls under the status bar or a floating bar into the page.                                                                                   |
 | `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                   |
 
 `TransactionRow` takes `onLongPress` for the row's actions, such as delete. Rows
@@ -149,7 +141,8 @@ have no swipe actions, so the package needs no gesture library.
 `useSheet()` holds a sheet's open state and the record it shows. The record
 outlives the closing slide, and `session` changes on every `show`, so a form
 keyed on it starts fresh. `useMinute(clock)` returns the time, refreshed at each
-turn of the minute while the app is in the foreground.
+turn of the minute while the app is in the foreground. `useSwipe(onSwipe)` tells
+a sideways swipe from a scroll, for a view that turns pages.
 
 `withAlpha(color, alpha)` turns a `#RRGGBB` color into `rgba()`. The category
 washes and the chart tracks use it.

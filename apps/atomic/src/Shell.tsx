@@ -1,7 +1,8 @@
+import { useBackToHome } from '@rising/app';
 import type { Transaction } from '@rising/core';
 import { Sheet, TabBar, useSheet, useTheme, type Tab } from '@rising/ui';
-import { useEffect, useState } from 'react';
-import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EntryForm } from './entry/EntryForm';
 import { useEntryLink } from './entry/entryLink';
@@ -31,19 +32,7 @@ export function Shell() {
 
   useEntryLink(entry.show);
 
-  // Android back leaves another tab for Registro before it leaves the app.
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (tab === 'log') return false;
-
-      setTab('log');
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [tab]);
+  useBackToHome(tab === 'log', () => setTab('log'));
 
   return (
     <View style={[styles.shell, { backgroundColor: colors.background }]}>

@@ -1,6 +1,5 @@
-import { PressableScale, radii, space, Text, useTheme } from '@rising/ui';
+import { Field, PressableScale, radii, space, Text, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
-import { Field } from './components/Field';
 import type { Schedule } from './plan';
 
 // Monday first, numbered as `Date#getDay` numbers them.

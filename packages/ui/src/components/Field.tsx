@@ -10,6 +10,20 @@ import { Text } from './Text';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
+export type FieldProps = { label: string; children: ReactNode };
+
+/** A caption over one control, for choices a row cannot hold. */
+export function Field({ label, children }: FieldProps) {
+  return (
+    <View style={styles.field}>
+      <Text variant="subheadline" weight="semibold" color="textMuted">
+        {label}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
 export type FieldRowProps = {
   icon: IconName;
   title: string;
@@ -113,6 +127,7 @@ export function FieldInput({ icon, placeholder, multiline, ...props }: FieldInpu
 const ICON = 22;
 
 const styles = StyleSheet.create({
+  field: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 56 },
   multiline: { paddingVertical: space.sm },
   text: { flex: 1, gap: 1, paddingVertical: space.sm },
