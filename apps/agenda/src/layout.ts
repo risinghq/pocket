@@ -11,3 +11,6 @@ export const hoursWidth = 52;
 
 /** One hour of the time grid. */
 export const hourHeight = 60;
+
+/** The same hour in a long stretch where nothing happens. */
+export const quietHourHeight = 24;

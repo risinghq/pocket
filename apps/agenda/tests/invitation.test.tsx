@@ -171,6 +171,7 @@ describe('the event sheet', () => {
 
     const [saved] = await screen.findAllByRole('button', { name: /^Revisión de diseño, / });
     await user.press(saved!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.press(screen.getByRole('button', { name: 'Enviar invitación' }));
 
     await waitFor(() => expect(sharing.shareAsync).toHaveBeenCalled());
@@ -188,6 +189,7 @@ describe('the event sheet', () => {
 
     const [saved] = await screen.findAllByRole('button', { name: /^Revisión de diseño, / });
     await user.press(saved!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.type(screen.getByLabelText('Título'), ' final');
     await user.press(screen.getByRole('button', { name: 'Enviar invitación' }));
 

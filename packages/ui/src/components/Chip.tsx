@@ -20,6 +20,8 @@ export type ChipProps = Omit<PressableScaleProps, 'children'> & {
   selected?: boolean;
   tone?: ChipTone;
   on?: ChipGround;
+  /** `small` is for a choice that should stay behind the content. */
+  size?: 'regular' | 'small';
   /** The color of a dot before the label. */
   dot?: string;
   trailingIcon?: IconName;
@@ -30,12 +32,14 @@ export function Chip({
   selected = false,
   tone = 'accent',
   on = 'page',
+  size = 'regular',
   dot,
   trailingIcon,
   style,
   ...props
 }: ChipProps) {
   const { colors } = useTheme();
+  const small = size === 'small';
 
   const rest = { fill: on === 'page' ? colors.card : colors.surface, ink: colors.text };
   const chosen = {
@@ -47,10 +51,17 @@ export function Chip({
   return (
     <PressableScale
       accessibilityLabel={label}
+      hitSlop={small ? { top: 6, bottom: 6 } : undefined}
       {...props}
-      style={[styles.chip, fillTransition, { backgroundColor: fill }, style]}>
+      style={[
+        styles.chip,
+        small && styles.small,
+        fillTransition,
+        { backgroundColor: fill },
+        style,
+      ]}>
       {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
-      <Text variant="subheadline" weight="medium" style={{ color: ink }}>
+      <Text variant={small ? 'footnote' : 'subheadline'} weight="medium" style={{ color: ink }}>
         {label}
       </Text>
       {trailingIcon ? <Ionicons name={trailingIcon} size={16} color={ink} /> : null}
@@ -166,6 +177,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radii.full,
   },
+  small: { gap: 6, minHeight: 32, paddingHorizontal: space.md },
   dot: { width: 9, height: 9, borderRadius: radii.full },
   row: { flexDirection: 'row', gap: space.sm },
   options: { flex: 1 },

@@ -1,6 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
-  Button,
   Card,
   FieldInput,
   IconTile,
@@ -12,9 +11,9 @@ import {
   useTheme,
 } from '@rising/ui';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
-import { webAddress } from '../calendar/invitation';
-import { callName } from './callName';
+import { StyleSheet, View } from 'react-native';
+import { callName } from '../calendar/callName';
+import { JoinButton } from './JoinButton';
 
 export type CallCardProps = {
   link: string;
@@ -28,12 +27,6 @@ export function CallCard({ link, onChange }: CallCardProps) {
   const [typing, setTyping] = useState(false);
 
   const written = link.trim();
-
-  function join() {
-    Linking.openURL(webAddress(written)).catch(() => {
-      Alert.alert('No se pudo abrir el enlace', written);
-    });
-  }
 
   if (typing) {
     return (
@@ -84,7 +77,7 @@ export function CallCard({ link, onChange }: CallCardProps) {
           />
         ) : null}
       </View>
-      {written ? <Button label="Unirse" onPress={join} /> : null}
+      {written ? <JoinButton link={written} /> : null}
     </Card>
   );
 }

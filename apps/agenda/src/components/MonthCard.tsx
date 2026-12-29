@@ -1,4 +1,4 @@
-import { Badge, Card, Enter, radii, space, Text, useSwipe, useTheme } from '@rising/ui';
+import { Badge, Card, Enter, radii, space, Text, toneColors, useSwipe, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
@@ -17,12 +17,16 @@ export type MonthCardProps = {
   onSwipe: (step: 1 | -1) => void;
 };
 
-/** A month of whole weeks. A day shows its events by their short names. */
+/**
+ * A month of whole weeks. A day shows its events by their short names. The weeks
+ * of this month that are over shrink, which keeps the current one in sight.
+ */
 export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCardProps) {
   const { colors } = useTheme();
   const { agenda } = useAgenda();
   const { weekStart } = agenda.settings;
   const swipe = useSwipe(onSwipe);
+  const isCurrent = month === monthOf(today);
 
   const weeks = useMemo(() => weeksOf(month, weekStart), [month, weekStart]);
   const byDay = useMemo(() => {
@@ -56,6 +60,7 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
                 day={day}
                 today={today}
                 outside={monthOf(day) !== month}
+                over={isCurrent && days.at(-1)! < today}
                 occurrences={byDay.get(day) ?? []}
                 onPress={() => onOpenDay(day)}
               />
@@ -71,6 +76,8 @@ type DayCellProps = {
   day: Day;
   today: Day;
   outside: boolean;
+  /** Whether its week is over, which leaves a dot for each event. */
+  over: boolean;
   occurrences: readonly Occurrence[];
   onPress: () => void;
 };
@@ -80,40 +87,67 @@ function countLabel(count: number): string {
   return count === 1 ? '1 evento' : `${count} eventos`;
 }
 
-function DayCell({ day, today, outside, occurrences, onPress }: DayCellProps) {
+function DayCell({ day, today, outside, over, occurrences, onPress }: DayCellProps) {
   const { colors } = useTheme();
   const isToday = day === today;
-
-  const fits = occurrences.length <= mostInDay;
-  const shown = fits ? occurrences : occurrences.slice(0, mostInDay - 1);
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${dateLabel(day, today)}, ${countLabel(occurrences.length)}`}
       onPress={onPress}
-      style={styles.cell}>
+      style={[styles.cell, over && styles.over]}>
       <View style={[styles.number, isToday && { backgroundColor: colors.accent }]}>
         <Text
           variant="subheadline"
           weight={isToday ? 'semibold' : 'medium'}
           maxFontSizeMultiplier={1.2}
-          color={isToday ? 'onAccent' : outside ? 'textFaint' : 'text'}>
+          color={isToday ? 'onAccent' : outside ? 'textFaint' : over ? 'textMuted' : 'text'}>
           {new Date(day).getDate()}
         </Text>
       </View>
-      <View style={[styles.badges, outside && styles.faint]}>
-        {shown.map((occurrence) => (
-          <EventBadge key={occurrence.key} occurrence={occurrence} />
-        ))}
-        {fits ? null : (
-          <Text variant="caption2" weight="medium" color="textMuted" style={styles.more}>
-            +{occurrences.length - shown.length}
-          </Text>
-        )}
+      <View style={outside && styles.faint}>
+        {over ? <Dots occurrences={occurrences} /> : <Badges occurrences={occurrences} />}
       </View>
     </Pressable>
   );
+}
+
+type EventsProps = Pick<DayCellProps, 'occurrences'>;
+
+function Badges({ occurrences }: EventsProps) {
+  const fits = occurrences.length <= mostInDay;
+  const shown = fits ? occurrences : occurrences.slice(0, mostInDay - 1);
+
+  return (
+    <View style={styles.badges}>
+      {shown.map((occurrence) => (
+        <EventBadge key={occurrence.key} occurrence={occurrence} />
+      ))}
+      {fits ? null : (
+        <Text variant="caption2" weight="medium" color="textMuted" style={styles.more}>
+          +{occurrences.length - shown.length}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+function Dots({ occurrences }: EventsProps) {
+  return (
+    <View style={styles.dots}>
+      {occurrences.slice(0, mostInDay).map(({ key, event }) => (
+        <EventDot key={key} event={event} />
+      ))}
+    </View>
+  );
+}
+
+function EventDot({ event }: Pick<Occurrence, 'event'>) {
+  const { scheme } = useTheme();
+  const { dot } = toneColors(useTone(event), scheme);
+
+  return <View style={[styles.dot, { backgroundColor: dot }]} />;
 }
 
 function EventBadge({ occurrence: { event, done } }: { occurrence: Occurrence }) {
@@ -138,7 +172,10 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: radii.full,
   },
+  over: { minHeight: 46 },
   badges: { gap: 3 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 3 },
+  dot: { width: 5, height: 5, borderRadius: radii.full },
   faint: { opacity: 0.5 },
   more: { paddingHorizontal: space.xs },
 });

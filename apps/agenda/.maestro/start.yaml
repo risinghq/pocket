@@ -33,17 +33,21 @@ name: Add an event that repeats, find it, and see it in every view
 - assertVisible: 'Caminata, .*'
 - tapOn: 'Cerrar'
 
+# The switch and the name both read 'Personal'. The switch is taller, so it comes first.
 - tapOn: 'Calendarios'
-- tapOn: 'Personal: A la vista'
-- tapOn: 'Oculto'
+- tapOn:
+    text: 'Personal'
+    index: 0
 - back
 - assertVisible: 'Tu agenda está libre'
 
 - tapOn: 'Calendarios'
-- tapOn: 'Personal: Oculto'
-- tapOn: 'A la vista'
+- tapOn:
+    text: 'Personal'
+    index: 0
 - back
 - tapOn: 'Caminata, .*'
+- tapOn: 'Editar'
 - scrollUntilVisible:
     element: 'Eliminar'
 - tapOn: 'Eliminar'

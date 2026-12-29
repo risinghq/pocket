@@ -1,8 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { PressableScale, RoundButton, space, Text, useTheme } from '@rising/ui';
+import { RoundButton, space } from '@rising/ui';
 import { Alert, StyleSheet, View } from 'react-native';
 import type { Attachment } from '../calendar/model';
-import { openAttachment, pickAttachments } from '../files/attachments';
+import { FileRow } from '../event/FileRow';
+import { pickAttachments } from '../files/attachments';
 import { FieldAction } from './FieldAction';
 
 export type AttachmentsFieldProps = {
@@ -38,38 +38,14 @@ export function AttachmentsField({ attachments, onChange }: AttachmentsFieldProp
 }
 
 function AttachmentRow({ attachment, onRemove }: { attachment: Attachment; onRemove: () => void }) {
-  const { colors } = useTheme();
-  const { name } = attachment;
-
-  function open() {
-    openAttachment(attachment).catch(() => {
-      Alert.alert(
-        'No se pudo abrir el archivo',
-        'Puede que el teléfono no tenga una aplicación para este tipo de archivo.'
-      );
-    });
-  }
-
   return (
     <View style={styles.row}>
-      <PressableScale
-        accessibilityLabel={`Abrir ${name}`}
-        onPress={open}
-        scaleTo={0.98}
-        style={styles.file}>
-        <Ionicons name="document-outline" size={22} color={colors.icon} />
-        <Text
-          variant="callout"
-          weight="medium"
-          numberOfLines={1}
-          ellipsizeMode="middle"
-          style={styles.name}>
-          {name}
-        </Text>
-      </PressableScale>
+      <View style={styles.file}>
+        <FileRow attachment={attachment} />
+      </View>
       <RoundButton
         icon="close"
-        label={`Quitar ${name}`}
+        label={`Quitar ${attachment.name}`}
         fill="sunken"
         size={32}
         onPress={onRemove}
@@ -79,7 +55,6 @@ function AttachmentRow({ attachment, onRemove }: { attachment: Attachment; onRem
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 56 },
-  file: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 56 },
-  name: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  file: { flex: 1 },
 });

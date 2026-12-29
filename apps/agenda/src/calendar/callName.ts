@@ -1,4 +1,7 @@
-import { webAddress } from '../calendar/invitation';
+import { webAddress } from './invitation';
+
+/** The name of a call whose service agenda does not know. */
+export const unknownCall = 'Videollamada';
 
 const services: [host: string, name: string][] = [
   ['meet.google.com', 'Google Meet'],
@@ -13,5 +16,5 @@ export function callName(link: string): string {
   const [, host = ''] = /^https?:\/\/([^/?#:]+)/i.exec(webAddress(link)) ?? [];
   const service = services.find(([each]) => `.${host.toLowerCase()}`.endsWith(`.${each}`));
 
-  return service?.[1] ?? 'Videollamada';
+  return service?.[1] ?? unknownCall;
 }

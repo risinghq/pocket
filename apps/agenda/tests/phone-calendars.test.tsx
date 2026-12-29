@@ -70,7 +70,7 @@ describe("the phone's calendars", () => {
     allow();
     await user.press(screen.getByRole('button', { name: 'Ver los calendarios del teléfono' }));
 
-    const shown = await screen.findByRole('button', { name: 'Consultas: A la vista' });
+    const shown = await screen.findByRole('switch', { name: 'Consultas', checked: true });
     for (const day of ['jue, 27', 'vie, 28', 'sáb, 29']) {
       expect(
         screen.getByRole('button', {
@@ -87,7 +87,6 @@ describe("the phone's calendars", () => {
     ).toBeOnTheScreen();
 
     await user.press(shown);
-    await user.press(screen.getByRole('tab', { name: 'Oculto' }));
     expect(
       await screen.findByRole('button', {
         name: 'jue, 27 de agosto, sin eventos',
@@ -122,6 +121,8 @@ describe("the phone's calendars", () => {
 
     await user.press(await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' }));
     await user.press(screen.getByRole('button', { name: /^Dentista/ }));
+    expect(openInCalendar).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: 'Abrir en la app de calendario' }));
 
     expect(getEvent).toHaveBeenCalledWith('7');
     expect(openInCalendar).toHaveBeenCalled();

@@ -25,6 +25,7 @@ export function SheetDemo() {
       <Sheet
         visible={form.open}
         onClose={form.hide}
+        onBack={form.hide}
         title="Nuevo recordatorio"
         bottomInset={insets.bottom}>
         <Field label="Cuándo">

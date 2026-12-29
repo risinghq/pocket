@@ -34,9 +34,10 @@ function picksFile() {
   picker.mockResolvedValueOnce({ canceled: false, assets: [{ uri: file.uri, name: file.name }] });
 }
 
-async function pressInCalendars(label: string) {
+async function pressInSettings(label: string) {
   const user = userEvent.setup();
   await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
+  await user.press(await screen.findByRole('button', { name: 'Ajustes' }));
   await user.press(await screen.findByRole('button', { name: label }));
 }
 
@@ -80,7 +81,7 @@ describe('a backup', () => {
     databaseFileIs(db);
     const original = await fullStore();
     const { unmount } = await renderWith(original, <Shell />);
-    await pressInCalendars('Guardar una copia');
+    await pressInSettings('Guardar una copia');
     await waitFor(() => expect(sharing.shareAsync).toHaveBeenCalled());
     await unmount();
 
@@ -90,7 +91,7 @@ describe('a backup', () => {
     await other.showCalendars({ 'phone:7': 'never' });
     await renderWith(other, <Shell />);
     picksFile();
-    await pressInCalendars('Restaurar una copia');
+    await pressInSettings('Restaurar una copia');
     await answerAlert('Restaurar');
 
     const saved = await original.load();
@@ -123,7 +124,7 @@ describe('a backup', () => {
     await renderWith(store, <Shell />);
 
     picksFile();
-    await pressInCalendars('Restaurar una copia');
+    await pressInSettings('Restaurar una copia');
 
     await waitFor(() =>
       expect(Alert.alert).toHaveBeenCalledWith(

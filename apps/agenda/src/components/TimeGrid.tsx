@@ -1,28 +1,28 @@
-import { Enter, space, Text, useTheme, type EnterFrom } from '@rising/ui';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Enter, space, Text, useMinute, useTheme, type EnterFrom } from '@rising/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import type { Span } from '../calendar/drag';
 import { hourLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
-import { hourHeight, hoursWidth } from '../layout';
+import { hoursWidth } from '../layout';
 import { DayColumn } from './DayColumn';
+import { hourScale, minutesIn, type HourScale } from './hourScale';
 import { LiftedEvent } from './LiftedEvent';
 import { useEdgeScroll } from './useEdgeScroll';
 import { useEventDrag } from './useEventDrag';
 
 export type TimeGridProps = {
-  /** Names the day or week shown. The columns come in when it changes. */
-  page: string;
-  /** The start of an event to open at. It counts on the first render. */
+  /** The start of an event to open at. */
   found?: number;
   /** Its columns, in order. A week may leave out days. */
   days: readonly Day[];
   /** The occurrences of each day that have an hour. */
   byDay: ReadonlyMap<Day, readonly Occurrence[]>;
   today: Day;
-  /** How the columns come in. The hours stay in place. */
+  /** How the columns come in. */
   enterFrom: EnterFrom;
   /** Room under the last hour for the bar that floats over it. */
   bottomPadding: number;
@@ -32,18 +32,30 @@ export type TimeGridProps = {
   onMove: (occurrence: Occurrence, span: Span) => Promise<unknown>;
 };
 
-const usualFirstHour = 7;
+const usualFirstMinute = 7 * 60;
 
-/** An hour before the event found, or before now when today is shown, so what comes is in sight. */
-function openingHour(days: readonly Day[], now: number, found?: number): number {
+const hourOf = (at: number) => Math.floor(minuteOfDay(at) / 60);
+
+type Opening = Pick<TimeGridProps, 'found' | 'days' | 'byDay'> & { now: number };
+
+/**
+ * The minute at the top when the grid opens: an hour before the event found, or
+ * before now when today is shown, and otherwise the first event.
+ */
+function openingMinute({ found, days, byDay, now }: Opening): number {
   const moment = [found, now].find((at) => at !== undefined && days.includes(dayOf(at)));
-  if (moment === undefined) return usualFirstHour;
+  if (moment !== undefined) return Math.max(0, hourOf(moment) - 1) * 60;
 
-  return Math.max(0, Math.floor(minuteOfDay(moment) / 60) - 1);
+  const starts = days.flatMap((day) =>
+    (byDay.get(day) ?? [])
+      .filter(({ start }) => start >= day)
+      .map(({ start }) => minuteOfDay(start))
+  );
+  return starts.length > 0 ? Math.min(...starts) : usualFirstMinute;
 }
 
+/** The hours of a day or a week. Another day or week is another grid, since its hours differ. */
 export function TimeGrid({
-  page,
   found,
   days,
   byDay,
@@ -56,31 +68,51 @@ export function TimeGrid({
 }: TimeGridProps) {
   const { colors } = useTheme();
   const { now } = useAgenda();
+  const hourNow = useMinute(now, hourOf);
+  const nowHour = days.includes(today) ? hourNow : null;
 
+  const scale = useMemo(() => {
+    const spans = days.flatMap((day) => (byDay.get(day) ?? []).map((item) => minutesIn(day, item)));
+    return hourScale(spans, nowHour);
+  }, [days, byDay, nowHour]);
+
+  const openingY = scale.yAt(openingMinute({ found, days, byDay, now: now() }));
   // Kept from the first render: a new offset would scroll the grid under the reader.
-  const [opening] = useState(() => ({ x: 0, y: openingHour(days, now(), found) * hourHeight }));
+  const [opening] = useState(() => ({ x: 0, y: openingY }));
 
-  const { scroller, edge } = useEdgeScroll({
+  const { scroller, scroll, edge } = useEdgeScroll({
     opening: opening.y,
-    contentHeight: space.md + 24 * hourHeight + bottomPadding,
+    contentHeight: space.md + scale.height + bottomPadding,
     covered: bottomPadding,
   });
-  const drag = useEventDrag({ days, edge, onMove });
+  const drag = useEventDrag({ days, scale, edge, onMove });
+
+  // Events can arrive late or change, and with them the heights of the hours.
+  // The grid then opens again, or keeps its hour once the person has scrolled.
+  const settled = useRef({ scale, openingY });
+  useEffect(() => {
+    const before = settled.current;
+    settled.current = { scale, openingY };
+    if (before.scale === scale) return;
+
+    edge.jump(edge.touched() ? scale.yAt(before.scale.minuteAt(edge.offset())) : openingY);
+  }, [scale, openingY, edge]);
 
   return (
-    <ScrollView
+    <Animated.ScrollView
       testID="hours"
       ref={scroller}
       scrollEnabled={!drag.held}
       onLayout={edge.onLayout}
       onScroll={edge.onScroll}
+      onScrollBeginDrag={edge.onTouch}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       contentOffset={opening}
       contentContainerStyle={{ paddingTop: space.md, paddingBottom: bottomPadding }}>
-      <View testID="time-grid" style={styles.grid} {...drag.handlers}>
-        <HourLines />
-        <Enter key={page} from={enterFrom} style={styles.days}>
+      <View testID="time-grid" style={{ height: scale.height }} {...drag.handlers}>
+        <HourLines scale={scale} />
+        <Enter from={enterFrom} style={styles.days}>
           {days.map((day, index) => (
             <View
               key={day}
@@ -88,11 +120,16 @@ export function TimeGrid({
               <DayColumn
                 day={day}
                 occurrences={byDay.get(day) ?? []}
+                scale={scale}
+                scroll={scroll}
                 today={today}
                 narrow={days.length > 1}
                 liftedKey={drag.lifted?.occurrence.key ?? null}
                 onOpen={onOpen}
-                onHold={drag.lift}
+                onHold={(occurrence) => {
+                  edge.onTouch();
+                  drag.lift(occurrence);
+                }}
                 onLetGo={drag.letGo}
                 onAddAt={onAddAt}
               />
@@ -112,20 +149,20 @@ export function TimeGrid({
                 onPress={drag.putDown}
                 style={StyleSheet.absoluteFill}
               />
-              <LiftedEvent lifted={drag.lifted} days={days} onGrab={drag.grab} />
+              <LiftedEvent lifted={drag.lifted} days={days} scale={scale} onGrab={drag.grab} />
             </>
           ) : null}
         </View>
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
-function HourLines() {
+function HourLines({ scale }: { scale: HourScale }) {
   const { colors } = useTheme();
 
   return Array.from({ length: 24 }, (_, index) => (
-    <View key={index} style={[styles.hour, { top: index * hourHeight }]}>
+    <View key={index} style={[styles.hour, { top: scale.yAt(index * 60) }]}>
       <Text variant="caption2" weight="medium" color="textMuted" style={styles.hourLabel}>
         {index === 0 ? '' : hourLabel(index)}
       </Text>
@@ -135,7 +172,6 @@ function HourLines() {
 }
 
 const styles = StyleSheet.create({
-  grid: { height: 24 * hourHeight },
   hour: { position: 'absolute', left: 0, right: 0, flexDirection: 'row' },
   // Half its line height up, so each label is level with its line.
   hourLabel: { width: hoursWidth, marginTop: -6, textAlign: 'center' },

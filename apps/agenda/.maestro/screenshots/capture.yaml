@@ -13,7 +13,7 @@ name: Screenshot the month, the week and an event in the ${SCHEME} scheme
 - takeScreenshot: semana-${SCHEME}
 
 - tapOn: 'Diseño del proyecto, .*'
-- assertVisible: 'Editar evento'
+- assertVisible: 'Editar'
 - waitForAnimationToEnd
 - takeScreenshot: evento-${SCHEME}
 - tapOn: 'Cerrar'

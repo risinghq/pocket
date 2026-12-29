@@ -73,6 +73,7 @@ describe('a new event', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
     await user.type(screen.getByLabelText('Título'), 'Vuelo');
+    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     await user.press(screen.getByRole('button', { name: '30 minutos antes' }));
     await user.press(screen.getByRole('checkbox', { name: '10 minutos antes' }));
     expect(
@@ -90,6 +91,7 @@ describe('a new event', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
     await user.type(screen.getByLabelText('Título'), 'Llamada');
+    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     await user.press(screen.getByRole('button', { name: 'Hora de Lima' }));
     await user.type(screen.getByLabelText('Ciudad o país'), 'madrid');
     await user.press(screen.getByRole('button', { name: 'Madrid, España' }));

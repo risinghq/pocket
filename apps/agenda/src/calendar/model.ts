@@ -79,6 +79,8 @@ export interface CalendarEvent {
 export interface PhoneEvent {
   /** Its id in the phone's calendars. */
   id: string;
+  /** Whether it belongs to a series, which only the phone's own app can change. */
+  inSeries: boolean;
   /** Whether agenda may change it. */
   editable: boolean;
 }

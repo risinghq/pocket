@@ -15,7 +15,7 @@ interface is in Spanish.
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/evento-dark.png">
-    <img src="docs/screenshots/evento-light.png" alt="The event sheet, with its times, calendar and guests" width="250">
+    <img src="docs/screenshots/evento-light.png" alt="An event, with its time, calendar, call and guests" width="250">
   </picture>
 </p>
 
@@ -36,8 +36,14 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
   to add an event there.
 - **Move and resize.** In Semana and Día, hold an event to lift it. Drag it to
   another hour or day, or drag one of its ends to change how long it lasts.
-- **Short names.** Mes and Semana show an event by a short word that fits.
-  agenda makes it from the title, and you can write your own.
+- **Room for what happens.** Semana and Día draw long empty hours small, and Mes
+  the weeks that have passed.
+- **Short names.** Mes and Semana show an event by short words that fit. agenda
+  makes them from the title, and you can write your own.
+- **A color for each subject.** Events about the same thing share a color,
+  whichever calendar they are in.
+- **A short form.** A new event asks for its title, time, calendar and place.
+  The rest waits under **Más opciones**.
 - **Próximos.** Cards with what comes next, above the month.
 - **Events, tasks and birthdays.** A task can be marked done. A birthday lasts
   the whole day and comes back every year.
@@ -50,11 +56,11 @@ Scan the QR code with Expo Go, then tap **+** to add an event.
 - **Reminders.** One or several notifications for each event, from its start up
   to a day before, or a week before one that lasts all day. They arrive with the
   app closed.
-- **Calendars.** Name and color your own, and hide the ones you do not want to
-  see.
+- **Calendars.** Turn each one on or off with its switch. Keep one **De
+  consulta** to see it only when you ask for it.
 - **The phone's calendars.** See the events of Google, Outlook and the other
-  accounts on the phone next to your own. agenda only reads them; a tap opens
-  the event in its calendar app. Expo Go does not have them: use a build.
+  accounts on the phone next to your own, and change those of the calendars you
+  allow. Expo Go does not have them: use a build.
 - **Search.** Find an event by its title, place or guest.
 - **Guests.** Keep who is coming. Guests are names for you.
 - **Video calls.** Keep the link of a call in its event, and join from there.

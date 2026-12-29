@@ -28,6 +28,7 @@ export function ReferenceChips() {
             key={id}
             accessibilityRole="checkbox"
             aria-checked={selected}
+            size="small"
             label={name}
             dot={toneColors(tone, scheme).dot}
             selected={selected}

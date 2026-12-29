@@ -96,8 +96,7 @@ export function GridScreen({
           <AllDayRow days={days} byDay={allDay} onOpen={onOpenEvent} />
         </Enter>
         <TimeGrid
-          key={focus.found}
-          page={page}
+          key={`${page} ${focus.found}`}
           found={focus.found}
           days={days}
           byDay={timed}
