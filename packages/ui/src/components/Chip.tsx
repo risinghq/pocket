@@ -96,7 +96,12 @@ export function ChipRow<T extends string>({
 
   const reveal = useCallback((chosen: T | null, animated: boolean) => {
     const x = chosen === null ? undefined : offsets.current.get(chosen);
-    if (x !== undefined) scroller.current?.scrollTo({ x: Math.max(0, x - PEEK), animated });
+    if (x === undefined) return;
+
+    // The row stops where a chip starts, so that none is cut beside `leading`.
+    const starts = [...offsets.current.values()].filter((start) => start >= x - PEEK);
+    const inset = Math.min(...offsets.current.values());
+    scroller.current?.scrollTo({ x: Math.min(...starts) - inset, animated });
   }, []);
 
   useEffect(() => reveal(value, true), [reveal, value]);
@@ -149,8 +154,8 @@ export function ChipRow<T extends string>({
   );
 }
 
-// How much of the row stays visible before the selected chip.
-const PEEK = 120;
+// The most of the row that stays visible before the selected chip: two short ones.
+const PEEK = 144;
 
 const styles = StyleSheet.create({
   chip: {

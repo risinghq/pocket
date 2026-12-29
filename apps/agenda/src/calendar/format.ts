@@ -66,9 +66,10 @@ export function shortWeekday(at: number): string {
   return weekdayName(at).slice(0, 3);
 }
 
+/** The initials over the columns of a month. */
 export function weekdayHeaders(weekStart: WeekStart): string[] {
-  const names = weekdays.map((name) => capitalize(name.slice(0, 3)));
-  return weekStart === 1 ? [...names.slice(1), ...names.slice(0, 1)] : names;
+  const days: Weekday[] = weekStart === 1 ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6];
+  return days.map(weekdayInitial);
 }
 
 /** "mar, 12 de agosto", with the year when it is not `now`'s. */

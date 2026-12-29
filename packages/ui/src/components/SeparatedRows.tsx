@@ -13,16 +13,21 @@ export function SeparatedRows({ children, inset = 0 }: SeparatedRowsProps) {
   const { colors } = useTheme();
   const rows = Children.toArray(children);
 
-  return rows.map((row, index) => (
-    <Fragment key={isValidElement(row) ? row.key : String(row)}>
-      {index > 0 ? (
-        <View style={{ paddingLeft: inset }}>
-          <View style={[styles.hairline, { backgroundColor: colors.border }]} />
-        </View>
-      ) : null}
-      {row}
-    </Fragment>
-  ));
+  // One box, so that the gap of a parent does not part the rows from their hairlines.
+  return (
+    <View>
+      {rows.map((row, index) => (
+        <Fragment key={isValidElement(row) ? row.key : String(row)}>
+          {index > 0 ? (
+            <View style={{ paddingLeft: inset }}>
+              <View style={[styles.hairline, { backgroundColor: colors.border }]} />
+            </View>
+          ) : null}
+          {row}
+        </Fragment>
+      ))}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
