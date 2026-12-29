@@ -1,5 +1,6 @@
 import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider } from '@rising/ui';
+import { softLook } from '@rising/ui/soft';
 import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ export function freshStore(): Promise<Store> {
 export function renderWith(store: Store, ui: ReactNode) {
   return render(
     <SafeAreaProvider initialMetrics={phone}>
-      <ThemeProvider scheme="light">
+      <ThemeProvider look={softLook} scheme="light">
         <NotesProvider store={store}>{ui}</NotesProvider>
       </ThemeProvider>
     </SafeAreaProvider>

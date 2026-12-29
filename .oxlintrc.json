@@ -18,10 +18,83 @@
     "react/require-render-return": "error",
     "react/no-unescaped-entities": "error",
     "import/export": "error",
+    "import/no-cycle": ["error", { "ignoreTypes": false }],
     "no-var": "error",
     // Hermes has no Array#toSorted, the method this rule asks for.
-    "unicorn/no-array-sort": "off"
+    "unicorn/no-array-sort": "off",
+    "pocket/own-box": "error"
   },
+  // The parts of each `src`, from the lowest layer up. docs/architecture.md explains them.
+  "overrides": [
+    {
+      "files": ["packages/ui/src/**"],
+      "rules": {
+        "pocket/layers": [
+          "error",
+          [["theme"], ["hooks", "looks"], ["components"]]
+        ]
+      }
+    },
+    // What a new app starts with: its data knows none of its views.
+    {
+      "files": ["apps/*/src/**"],
+      "rules": { "pocket/layers": ["error", [["data"]]] }
+    },
+    {
+      "files": ["apps/agenda/src/**"],
+      "rules": {
+        "pocket/layers": [
+          "error",
+          [
+            ["calendar", "layout"],
+            ["phone", "files"],
+            ["data"],
+            ["components", "event", "calendars"],
+            ["form"],
+            ["screens"]
+          ]
+        ]
+      }
+    },
+    {
+      "files": ["apps/atomic/src/**"],
+      "rules": {
+        "pocket/layers": [
+          "error",
+          [
+            ["choices", "format", "money", "search", "useNow"],
+            ["data"],
+            ["account", "budgets", "categories", "entry", "lock", "recurring"],
+            ["screens", "widget"]
+          ]
+        ]
+      }
+    },
+    {
+      "files": ["apps/foco/src/**"],
+      "rules": {
+        "pocket/layers": [
+          "error",
+          [
+            ["plan"],
+            ["ScheduleEditor", "chimes", "choices", "timeline"],
+            ["data"],
+            ["screens"]
+          ]
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.*"],
+      "rules": { "pocket/layers": "off" }
+    },
+    // A screen fills the phone. No parent gives it the room.
+    {
+      "files": ["apps/*/src/screens/**", "apps/*/src/{Shell,Catalog}.tsx"],
+      "rules": { "pocket/own-box": ["error", { "fills": true }] }
+    }
+  ],
+  "jsPlugins": ["./scripts/lint/plugin.mts"],
   "ignorePatterns": ["dist/*"],
   "env": {
     "builtin": true

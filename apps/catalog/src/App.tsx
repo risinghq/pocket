@@ -1,5 +1,5 @@
-import { quietLook, ThemeProvider, ToastProvider, type ColorScheme } from '@rising/ui';
-import { quietFontAssets } from '@rising/ui/quiet';
+import { ThemeProvider, ToastProvider, type ColorScheme } from '@rising/ui';
+import { quietFontAssets, quietLook } from '@rising/ui/quiet';
 import { softFontAssets, softLook } from '@rising/ui/soft';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';

@@ -4,7 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import type { StoredAgenda } from '../calendar/model';
 import { useAgenda } from '../data/AgendaProvider';
 import { BackupError, type BackupProblem } from '../data/backup';
-import { pickBackup, restoreFiles, shareBackup } from '../files/backupFile';
+import { pickBackup, restoreFiles, shareBackup } from '../data/backupFile';
 import { ActionRow } from './ActionRow';
 
 const problems: Record<BackupProblem, string> = {

@@ -1,7 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { Button, Expand, HoldButton, RollingNumber } from '../src';
+import { render } from './render';
 
 describe('Button', () => {
   it('ignores presses while its work runs', async () => {

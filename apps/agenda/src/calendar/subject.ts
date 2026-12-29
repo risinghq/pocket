@@ -1,6 +1,6 @@
 import { toneNames, type Tone } from '@rising/ui';
-import { plain } from './format';
 import type { CalendarEvent } from './model';
+import { plain } from './plain';
 import { subjectWord } from './shortName';
 
 /** Grey is left for what has no color of its own. */

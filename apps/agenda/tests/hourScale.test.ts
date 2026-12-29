@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { hourScale } from '../src/components/hourScale';
-import { hourHeight, quietHourHeight } from '../src/layout';
+import { hourHeight, hourScale, quietHourHeight } from '../src/components/hourScale';
 
 const lunch = { from: 13 * 60, to: 14 * 60 };
 

@@ -1,10 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import {
-  render,
-  screen,
-  userEvent,
-  waitForElementToBeRemoved,
-} from '@testing-library/react-native';
+import { screen, userEvent, waitForElementToBeRemoved } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import {
@@ -16,6 +11,7 @@ import {
   withAlpha,
   type ChartBar,
 } from '../src';
+import { render } from './render';
 
 describe('withAlpha', () => {
   it('turns a hex color into rgba', () => {

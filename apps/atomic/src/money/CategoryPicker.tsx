@@ -1,4 +1,4 @@
-import { StyleSheet, Text as NativeText, View } from 'react-native';
+import { StyleSheet, Text as NativeText, View, type StyleProp, type ViewStyle } from 'react-native';
 import { PressableScale, space, Text, withAlpha } from '@rising/ui';
 
 export type CategoryOption = { id: string; name: string; emoji: string; color: string };
@@ -29,6 +29,7 @@ export function CategoryPicker({
               category={category}
               selected={category.id === selected}
               onPress={() => onSelect(category.id)}
+              style={styles.cell}
             />
           ))}
           {Array.from({ length: columns - row.length }, (_, index) => (
@@ -44,10 +45,12 @@ function CategoryTile({
   category,
   selected,
   onPress,
+  style,
 }: {
   category: CategoryOption;
   selected: boolean;
   onPress: () => void;
+  style: StyleProp<ViewStyle>;
 }) {
   return (
     <PressableScale
@@ -57,7 +60,7 @@ function CategoryTile({
       onPress={onPress}
       scaleTo={0.96}
       style={[
-        styles.cell,
+        style,
         styles.tile,
         {
           backgroundColor: withAlpha(category.color, selected ? 0.45 : 0.25),

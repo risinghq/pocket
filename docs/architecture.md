@@ -43,11 +43,11 @@ failure there crashes the app, so it never stays on a blank screen.
 
 ```tsx
 import { AppRoot } from '@rising/app';
-import { quietFontAssets } from '@rising/ui/quiet';
+import { quietFontAssets, quietLook } from '@rising/ui/quiet';
 
 export function App() {
   return (
-    <AppRoot prepare={openAppStore} fonts={quietFontAssets}>
+    <AppRoot prepare={openAppStore} look={quietLook} fonts={quietFontAssets}>
       {(store) => <Shell store={store} />}
     </AppRoot>
   );
@@ -60,6 +60,35 @@ tab before it leaves the app.
 
 `@rising/app` knows the phone: its splash screen, its insets and its buttons.
 `@rising/ui` does not, so a component that needs an inset takes it as a prop.
+
+## Layers
+
+The folders and files directly under a `src` are its parts, and they stand in
+layers. A part imports from the layers below its own. agenda's, from the top:
+
+| Layer                              | Holds                                                          |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `App`, `Root`, `Shell`             | What is on screen, and the way from one screen to the next.    |
+| `screens`                          | One view of the app each.                                      |
+| `form`                             | The sheet that writes an event.                                |
+| `components`, `event`, `calendars` | The pieces of the screens, drawn from the agenda.              |
+| `data`                             | The store, the state in memory and the actions that change it. |
+| `phone`, `files`                   | What the system keeps: calendars, notifications and files.     |
+| `calendar`, `layout`               | The types and the rules. They know no screen and no database.  |
+
+[`.oxlintrc.json`](../.oxlintrc.json) lists the layers of a workspace from the
+lowest up. A new app starts with one, `data`, and gets a list of its own as it
+grows. Lint holds three rules:
+
+- `pocket/layers`: a part imports no part of a higher layer, nor another part of
+  its own layer. A part the list leaves out, such as `App`, is above them all.
+- `import/no-cycle`: no two files import each other, not even for a type.
+- `pocket/own-box`: a component leaves its place to its parent. See
+  [Styling](ui.md#styling).
+
+The first and the last are ours, in [`scripts/lint`](../scripts/lint). When a
+rule stops an import, move the code to the layer that owns it. Two parts of one
+layer that need the same thing share it from a layer below.
 
 ## Rules
 

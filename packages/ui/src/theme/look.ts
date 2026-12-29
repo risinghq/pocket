@@ -1,5 +1,6 @@
 import type { ColorScheme, Colors } from './colors';
-import type { FontWeight } from './typography';
+
+export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 
 export type Typeface = {
   /** The loaded font family of each weight. */

@@ -1,27 +1,5 @@
 import type { TextStyle } from 'react-native';
-import type { Typeface } from './look';
-
-export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold';
-
-const interFamily: Record<FontWeight, string> = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-};
-
-/**
- * Inter's recommended tracking for a size, in points: about zero at 12 and
- * tighter as the size grows, which keeps large amounts compact.
- * https://rsms.me/inter/dynmetrics/
- */
-export function tracking(fontSize: number): number {
-  const em = -0.0223 + 0.185 * Math.exp(-0.1745 * fontSize);
-
-  return Math.round(em * fontSize * 100) / 100;
-}
-
-export const inter: Typeface = { families: interFamily, tracking };
+import type { FontWeight, Typeface } from './look';
 
 export type TextVariant =
   | 'hero'

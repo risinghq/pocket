@@ -1,5 +1,5 @@
 import { Chip, haptic, space, toneColors, useTheme } from '@rising/ui';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useAgenda } from '../data/AgendaProvider';
 import { pageMargin } from '../layout';
 
@@ -14,36 +14,37 @@ export function ReferenceChips() {
   if (calendars.length === 0) return null;
 
   return (
-    <ScrollView
-      horizontal
-      accessibilityLabel="Calendarios de consulta"
-      showsHorizontalScrollIndicator={false}
-      style={styles.row}
-      contentContainerStyle={styles.chips}>
-      {calendars.map(({ id, name, tone }) => {
-        const selected = asked.has(id);
+    // A scroller grows into the room around it. The view keeps it as tall as its chips.
+    <View>
+      <ScrollView
+        horizontal
+        accessibilityLabel="Calendarios de consulta"
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}>
+        {calendars.map(({ id, name, tone }) => {
+          const selected = asked.has(id);
 
-        return (
-          <Chip
-            key={id}
-            accessibilityRole="checkbox"
-            aria-checked={selected}
-            size="small"
-            label={name}
-            dot={toneColors(tone, scheme).dot}
-            selected={selected}
-            onPress={() => {
-              haptic('selection');
-              askFor(id, !selected);
-            }}
-          />
-        );
-      })}
-    </ScrollView>
+          return (
+            <Chip
+              key={id}
+              accessibilityRole="checkbox"
+              aria-checked={selected}
+              size="small"
+              label={name}
+              dot={toneColors(tone, scheme).dot}
+              selected={selected}
+              onPress={() => {
+                haptic('selection');
+                askFor(id, !selected);
+              }}
+            />
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexGrow: 0 },
   chips: { gap: space.sm, paddingHorizontal: pageMargin },
 });

@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import type { Intent } from './data/FocoProvider';
 
 const budgets = [
-  { value: 'none', label: 'Sin límite' },
+  { value: 'none', label: 'Libre' },
   { value: '15', label: '15 min' },
   { value: '25', label: '25 min' },
   { value: '45', label: '45 min' },

@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
-import { plain } from '../calendar/format';
+import { plain } from '../calendar/plain';
 
 /** `revision-de-diseno.ics`, a name every app that receives the file accepts. */
 function fileName(title: string): string {

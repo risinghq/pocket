@@ -80,7 +80,7 @@ function Progress({ focus, now }: { focus: Focus | null; now: number }) {
   const over = budget !== null && spent > budget;
 
   return (
-    <>
+    <View style={styles.progress}>
       <Text color={over ? 'overBudget' : 'textMuted'} tabular>
         {budget === null
           ? `${spent} min`
@@ -97,7 +97,7 @@ function Progress({ focus, now }: { focus: Focus | null; now: number }) {
           />
         </View>
       )}
-    </>
+    </View>
   );
 }
 
@@ -110,7 +110,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     maxWidth: '100%',
   },
-  bar: { alignSelf: 'stretch', marginHorizontal: space.xxxl, marginTop: space.sm },
+  progress: { alignItems: 'center', gap: space.lg, width: '100%' },
+  bar: { width: '100%', paddingHorizontal: space.xxxl },
   actions: { flexDirection: 'row', gap: space.md },
   action: { flex: 1 },
 });

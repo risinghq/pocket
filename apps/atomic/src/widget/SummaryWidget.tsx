@@ -1,4 +1,5 @@
-import { palettes, type Colors } from '@rising/ui';
+import type { Colors } from '@rising/ui';
+import { quietLook } from '@rising/ui/quiet';
 import {
   FlexWidget,
   TextWidget,
@@ -77,6 +78,8 @@ function SummaryWidget({ summary, colors }: { summary: WidgetSummary; colors: Co
 
 /** The widget in both schemes; the launcher shows the one that matches the system. */
 export function summaryWidget(summary: WidgetSummary): WidgetRepresentation {
+  const { palettes } = quietLook;
+
   return {
     light: <SummaryWidget summary={summary} colors={palettes.light} />,
     dark: <SummaryWidget summary={summary} colors={palettes.dark} />,

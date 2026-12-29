@@ -1,20 +1,7 @@
-export {
-  palettes,
-  tints,
-  withAlpha,
-  type ColorScheme,
-  type Colors,
-  type Tint,
-} from './theme/colors';
+export { tints, withAlpha, type ColorScheme, type Colors, type Tint } from './theme/colors';
 export { toneColors, toneNames, type Tone, type ToneColors } from './theme/tones';
-export {
-  tabularNumbers,
-  textVariants,
-  type FontWeight,
-  type TextVariant,
-} from './theme/typography';
-export { type Look, type Typeface } from './theme/look';
-export { quietLook } from './looks/quiet';
+export { tabularNumbers, textVariants, type TextVariant } from './theme/typography';
+export { type FontWeight, type Look, type Typeface } from './theme/look';
 export { minTouchTarget, radii, space } from './theme/layout';
 export { shadows } from './theme/shadows';
 export {

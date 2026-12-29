@@ -1,6 +1,6 @@
 import { Badge, Card, Enter, radii, space, Text, toneColors, useSwipe, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
@@ -63,6 +63,7 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
                 over={isCurrent && days.at(-1)! < today}
                 occurrences={byDay.get(day) ?? []}
                 onPress={() => onOpenDay(day)}
+                style={styles.column}
               />
             ))}
           </View>
@@ -80,6 +81,7 @@ type DayCellProps = {
   over: boolean;
   occurrences: readonly Occurrence[];
   onPress: () => void;
+  style: StyleProp<ViewStyle>;
 };
 
 function countLabel(count: number): string {
@@ -87,7 +89,7 @@ function countLabel(count: number): string {
   return count === 1 ? '1 evento' : `${count} eventos`;
 }
 
-function DayCell({ day, today, outside, over, occurrences, onPress }: DayCellProps) {
+function DayCell({ day, today, outside, over, occurrences, onPress, style }: DayCellProps) {
   const { colors } = useTheme();
   const isToday = day === today;
 
@@ -96,7 +98,7 @@ function DayCell({ day, today, outside, over, occurrences, onPress }: DayCellPro
       accessibilityRole="button"
       accessibilityLabel={`${dateLabel(day, today)}, ${countLabel(occurrences.length)}`}
       onPress={onPress}
-      style={[styles.cell, over && styles.over]}>
+      style={[styles.cell, over && styles.over, style]}>
       <View style={[styles.number, isToday && { backgroundColor: colors.accent }]}>
         <Text
           variant="subheadline"
@@ -163,7 +165,8 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   ruled: { borderTopWidth: 1 },
   weekday: { flex: 1, textAlign: 'center', paddingBottom: space.sm },
-  cell: { flex: 1, minHeight: 92, paddingVertical: space.xs, paddingHorizontal: 2, gap: 3 },
+  column: { flex: 1 },
+  cell: { minHeight: 92, paddingVertical: space.xs, paddingHorizontal: 2, gap: 3 },
   number: {
     alignSelf: 'center',
     alignItems: 'center',

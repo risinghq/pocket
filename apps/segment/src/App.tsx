@@ -1,5 +1,5 @@
 import { Button, SegmentedControl, Text, ThemeProvider, space, useTheme } from '@rising/ui';
-import { quietFontAssets } from '@rising/ui/quiet';
+import { quietFontAssets, quietLook } from '@rising/ui/quiet';
 import { Canvas, Image as SkiaImage, type SkImage } from '@shopify/react-native-skia';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
@@ -154,7 +154,7 @@ export function App() {
   if (!fontsLoaded) return null;
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
+      <ThemeProvider look={quietLook}>
         <StatusBar style="auto" />
         <Screen />
       </ThemeProvider>

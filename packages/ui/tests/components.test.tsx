@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import {
-  render,
-  screen,
-  userEvent,
-  waitForElementToBeRemoved,
-} from '@testing-library/react-native';
+import { screen, userEvent, waitForElementToBeRemoved } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import {
@@ -18,6 +13,7 @@ import {
   useToast,
   type HapticLevel,
 } from '../src';
+import { render } from './render';
 
 function ReminderSetting({ disabled = false }: { disabled?: boolean }) {
   const [on, setOn] = useState(false);

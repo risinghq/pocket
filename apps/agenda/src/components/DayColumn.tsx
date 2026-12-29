@@ -134,6 +134,7 @@ function TimedEvent({
       ]}>
       <EventBlock
         occurrence={occurrence}
+        style={styles.block}
         narrow={narrow}
         sharing={columns}
         titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
@@ -170,6 +171,7 @@ function NowLine({ scale }: Pick<DayColumnProps, 'scale'>) {
 const styles = StyleSheet.create({
   // The border is the gap between neighbors, in the color of the card.
   event: { position: 'absolute', borderWidth: 1 },
+  block: { flex: 1 },
   now: { position: 'absolute', left: 0, right: 0, height: 2 },
   nowDot: {
     position: 'absolute',

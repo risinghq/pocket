@@ -1,5 +1,5 @@
 import { PressableScale, radii, space, Text, useTheme } from '@rising/ui';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Day } from '../calendar/dates';
 import { capitalize, dateLabel, shortWeekday } from '../calendar/format';
 import { hoursWidth, pageMargin } from '../layout';
@@ -23,15 +23,22 @@ export function WeekStrip({ days, today, selected, aligned, onSelect }: WeekStri
           today={today}
           selected={day === selected}
           onPress={() => onSelect(day)}
+          style={styles.column}
         />
       ))}
     </View>
   );
 }
 
-type StripDayProps = { day: Day; today: Day; selected: boolean; onPress: () => void };
+type StripDayProps = {
+  day: Day;
+  today: Day;
+  selected: boolean;
+  onPress: () => void;
+  style: StyleProp<ViewStyle>;
+};
 
-function StripDay({ day, today, selected, onPress }: StripDayProps) {
+function StripDay({ day, today, selected, onPress, style }: StripDayProps) {
   const { colors } = useTheme();
   const isToday = day === today;
 
@@ -46,7 +53,7 @@ function StripDay({ day, today, selected, onPress }: StripDayProps) {
       accessibilityLabel={dateLabel(day, today)}
       aria-selected={selected}
       onPress={onPress}
-      style={styles.day}>
+      style={[styles.day, style]}>
       <Text variant="caption" weight="medium" color={selected ? 'text' : 'textMuted'}>
         {capitalize(shortWeekday(day))}
       </Text>
@@ -64,7 +71,8 @@ function StripDay({ day, today, selected, onPress }: StripDayProps) {
 const styles = StyleSheet.create({
   strip: { flexDirection: 'row', paddingHorizontal: pageMargin },
   aligned: { paddingLeft: pageMargin + hoursWidth },
-  day: { flex: 1, alignItems: 'center', gap: space.xs },
+  column: { flex: 1 },
+  day: { alignItems: 'center', gap: space.xs },
   number: {
     alignItems: 'center',
     justifyContent: 'center',

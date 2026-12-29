@@ -23,9 +23,9 @@ import {
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
 import { useAgenda } from '../data/AgendaProvider';
+import { DoneField } from '../event/DoneField';
 import { CalendarChips } from './CalendarChips';
 import { DeleteButton } from './DeleteButton';
-import { DoneField } from './DoneField';
 import { fieldsOf, newFields, settle } from './fields';
 import { withGuest } from './GuestsCard';
 import { hasMoreOptions, MoreOptions } from './MoreOptions';

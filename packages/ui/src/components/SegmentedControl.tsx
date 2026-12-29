@@ -124,7 +124,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space.md,
   },
 });
 
@@ -133,7 +132,7 @@ const shapes = {
     track: { padding: INLINE_PAD, borderRadius: radii.md },
     pillArea: { top: INLINE_PAD, bottom: INLINE_PAD, left: INLINE_PAD, right: INLINE_PAD },
     pill: { borderRadius: radii.md - INLINE_PAD },
-    segment: { minHeight: 32 },
+    segment: { minHeight: 32, paddingHorizontal: space.xs },
   }),
   floating: StyleSheet.create({
     track: { padding: FLOATING_PAD, borderRadius: radii.full },
@@ -144,6 +143,6 @@ const shapes = {
       right: FLOATING_PAD,
     },
     pill: { borderRadius: radii.full },
-    segment: { minHeight: 46 },
+    segment: { minHeight: 46, paddingHorizontal: space.md },
   }),
 };

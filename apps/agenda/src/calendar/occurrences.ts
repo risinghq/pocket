@@ -1,7 +1,7 @@
 import type { Every } from '@rising/dates';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
-import { plain } from './format';
 import type { Agenda, Calendar, CalendarEvent, Mark } from './model';
+import { plain } from './plain';
 import { dayAt } from './repeat';
 import { momentAt, wallTimeAt } from './zones';
 

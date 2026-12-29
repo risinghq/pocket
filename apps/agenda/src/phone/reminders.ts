@@ -1,8 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { dayLabel, whenLabel } from './calendar/format';
-import type { StoredAgenda } from './calendar/model';
-import { upcomingReminders, type Reminder } from './calendar/occurrences';
+import { dayLabel, whenLabel } from '../calendar/format';
+import type { StoredAgenda } from '../calendar/model';
+import { upcomingReminders, type Reminder } from '../calendar/occurrences';
 
 // iOS keeps at most 64 pending notifications per app. Android allows 500 alarms.
 const windowSize = Platform.OS === 'ios' ? 60 : 144;

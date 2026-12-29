@@ -4,8 +4,8 @@ import { shareAsync } from 'expo-sharing';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { dayOf, toUtcDay } from '../calendar/dates';
 import type { StoredAgenda } from '../calendar/model';
-import { readBackup, readBackupFiles, writeBackup } from '../data/backup';
-import { keepAttachment, readAttachment } from './attachments';
+import { keepAttachment, readAttachment } from '../files/attachments';
+import { readBackup, readBackupFiles, writeBackup } from './backup';
 
 const pickedName = 'picked.db';
 

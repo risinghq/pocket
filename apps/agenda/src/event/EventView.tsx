@@ -17,10 +17,10 @@ import { dayLabel, listed, remindersLabel, repeatLabel, whenLabel } from '../cal
 import type { CalendarEvent } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
-import { DoneField } from '../form/DoneField';
-import { JoinButton } from '../form/JoinButton';
+import { DoneField } from './DoneField';
 import { EditAction } from './EditAction';
 import { FileRow } from './FileRow';
+import { JoinButton } from './JoinButton';
 import { useGuests } from './useGuests';
 
 export type EventViewProps = {

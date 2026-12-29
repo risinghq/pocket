@@ -1,5 +1,5 @@
 import { radii, space, Text, toneColors, useTheme } from '@rising/ui';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Occurrence } from '../calendar/occurrences';
 import { shortNameOf, shortWords } from '../calendar/shortName';
 import { StickyLabel, type Sticky } from './StickyLabel';
@@ -17,9 +17,10 @@ export type EventBlockProps = {
   detail?: string;
   /** Keeps the text in sight as the block scrolls, for one tall enough to need it. */
   sticky?: Sticky;
+  style?: StyleProp<ViewStyle>;
 };
 
-/** An event on its color, or in a line of it when it leaves the person free. It fills its box. */
+/** An event on its color, or in a line of it when it leaves the person free. */
 export function EventBlock({
   occurrence,
   narrow,
@@ -27,6 +28,7 @@ export function EventBlock({
   titleLines = 1,
   detail,
   sticky,
+  style,
 }: EventBlockProps) {
   const { colors, scheme } = useTheme();
   const { event, done } = occurrence;
@@ -70,6 +72,7 @@ export function EventBlock({
         styles.block,
         narrow && styles.narrow,
         { borderColor: wash, backgroundColor: event.busy ? wash : colors.card },
+        style,
       ]}>
       {sticky ? <StickyLabel {...sticky}>{text}</StickyLabel> : text}
     </View>
@@ -92,7 +95,6 @@ const outline = 1.5;
 
 const styles = StyleSheet.create({
   block: {
-    flex: 1,
     overflow: 'hidden',
     paddingHorizontal: space.md - outline,
     paddingVertical: 3 - outline,

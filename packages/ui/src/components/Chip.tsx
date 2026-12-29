@@ -118,6 +118,7 @@ export function ChipRow<T extends string>({
   useEffect(() => reveal(value, true), [reveal, value]);
 
   return (
+    // oxlint-disable-next-line pocket/own-box -- The parent asks for this margin with `bleed`.
     <View style={[styles.row, { marginHorizontal: -bleed }]}>
       {leading ? <View style={{ paddingLeft: bleed }}>{leading}</View> : null}
       <ScrollView

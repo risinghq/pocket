@@ -1,6 +1,10 @@
 import { addDays, minuteOfDay, type Day } from '../calendar/dates';
 import type { Span } from '../calendar/drag';
-import { hourHeight, quietHourHeight } from '../layout';
+
+export const hourHeight = 60;
+
+/** An hour in a long stretch where nothing happens. */
+export const quietHourHeight = 24;
 
 const hoursInDay = 24;
 const minutesInDay = hoursInDay * 60;

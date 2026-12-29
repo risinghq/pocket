@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import {
@@ -12,6 +12,7 @@ import {
   Wheel,
   type ChipOption,
 } from '../src';
+import { render } from './render';
 
 const calendars: ChipOption<string>[] = [
   { value: 'work', label: 'Trabajo' },

@@ -1,4 +1,4 @@
-import { plain } from './format';
+import { plain } from './plain';
 import type { Zone } from './zones';
 
 export interface City {

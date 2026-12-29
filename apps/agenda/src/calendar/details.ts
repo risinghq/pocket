@@ -12,13 +12,16 @@ const entities: Record<string, string> = {
   '&amp;': '&',
 };
 
-const tagOrEntity = /<\/?[a-z][^>]*>|&(?:nbsp|lt|gt|quot|#39|amp);/gi;
+/** HTML in pieces: a tag, an entity, or text. A `<` or `&` that starts neither is text. */
+const pieces = /<\/?[a-z][^>]*>|&(?:nbsp|lt|gt|quot|#39|amp);|[^<&]+|[<&]/gi;
+const tag = /^<\/?[a-z]/i;
 const lineEnd = /^<(?:br\s*\/?|\/(?:p|div|li))>$/i;
 
-/** What a tag or an entity says in plain text. */
-function textOf(markup: string): string {
-  if (lineEnd.test(markup)) return '\n';
-  return entities[markup.toLowerCase()] ?? '';
+/** What a piece of HTML says in plain text. */
+function textOf(piece: string): string {
+  if (lineEnd.test(piece)) return '\n';
+  if (tag.test(piece)) return '';
+  return entities[piece.toLowerCase()] ?? piece;
 }
 
 /**
@@ -28,8 +31,8 @@ function textOf(markup: string): string {
 export function readableNotes({ notes, phone }: Pick<CalendarEvent, 'notes' | 'phone'>): string {
   if (!phone) return notes;
 
-  return notes
-    .replaceAll(tagOrEntity, textOf)
+  return Array.from(notes.matchAll(pieces), ([piece]) => textOf(piece))
+    .join('')
     .replaceAll(/\n{3,}/g, '\n\n')
     .trim();
 }

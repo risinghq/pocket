@@ -3,7 +3,8 @@ import { Alert, AppState, Linking } from 'react-native';
 import { addMonths, monthOf, type Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
 import { askForCalendars, calendarsAllowed, readPhone } from './phoneCalendars';
-import { nothing, phoneReader, type PhoneReader, type Reading } from './phoneReader';
+import type { Reading } from './phoneCalendars';
+import { nothing, phoneReader, type PhoneReader } from './phoneReader';
 import { askToChangeCalendars } from './writePhone';
 
 /** The month of `day` with `before` months ahead of it and `after` past it. */

@@ -1,8 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import type { Settings } from './data/store';
-import { chimeFor, chimeTimes } from './plan';
+import { chimeFor, chimeTimes, type Settings } from './plan';
 
 /** The category whose actions answer a chime, and the actions in it. */
 export const checkin = 'checkin';
