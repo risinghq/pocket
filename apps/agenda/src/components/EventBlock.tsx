@@ -9,8 +9,8 @@ export type EventBlockProps = {
   occurrence: Occurrence;
   /** Smaller text, for a column of a week. */
   narrow: boolean;
-  /** How many events share the width of that column. */
-  sharing?: number;
+  /** Whether that column also holds the strips of other events. */
+  besideStrips?: boolean;
   /** How many lines the title may take, one word on each. */
   titleLines?: number;
   /** A line under the title, when the block has the height for it. */
@@ -24,7 +24,7 @@ export type EventBlockProps = {
 export function EventBlock({
   occurrence,
   narrow,
-  sharing = 1,
+  besideStrips = false,
   titleLines = 1,
   detail,
   sticky,
@@ -34,7 +34,7 @@ export function EventBlock({
   const { event, done } = occurrence;
   const { wash, ink } = toneColors(useTone(event), scheme);
 
-  const lines = narrow ? narrowLines(event, sharing, titleLines) : [event.title];
+  const lines = narrow ? narrowLines(event, titleLines, besideStrips) : [event.title];
 
   const text = (
     <>
@@ -79,16 +79,15 @@ export function EventBlock({
   );
 }
 
-/** The longest name that fits a column of the week shared by two events, and by more. */
-const longestInHalf = 5;
-const longestInThird = 4;
+/** The longest word that fits a column of the week beside the strips of other events. */
+const longestBesideStrips = 5;
 
 /** A column of a week takes one short word a line, or the short name when it has a single line. */
-function narrowLines(event: Occurrence['event'], sharing: number, count: number): string[] {
-  if (sharing > 1) return [shortNameOf(event, sharing > 2 ? longestInThird : longestInHalf)];
-  if (count === 1 || event.shortName) return [shortNameOf(event)];
+function narrowLines(event: Occurrence['event'], count: number, besideStrips: boolean): string[] {
+  const longest = besideStrips ? longestBesideStrips : undefined;
+  if (count === 1 || event.shortName) return [shortNameOf(event, longest)];
 
-  return shortWords(event.title, count);
+  return shortWords(event.title, count, longest);
 }
 
 const outline = 1.5;

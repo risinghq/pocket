@@ -90,6 +90,25 @@ describe('the views', () => {
     ).toBeOnTheScreen();
   });
 
+  it('names one of two overlapping events in the week and still opens the other', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.addEvent({ ...meeting, title: 'Taller', start: at(27, 15), end: at(27, 17) });
+    await store.addEvent({ ...meeting, title: 'Dentista', start: at(27, 15), end: at(27, 16) });
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('tab', { name: 'Semana' }));
+    expect(
+      within(screen.getByRole('button', { name: /^Taller/ })).getByText('Tall.')
+    ).toBeOnTheScreen();
+
+    const strip = screen.getByRole('button', { name: /^Dentista/ });
+    expect(within(strip).queryByText(/./)).toBeNull();
+
+    await user.press(strip);
+    expect(await screen.findByText('Dentista')).toBeOnTheScreen();
+  });
+
   it('finds an event by a guest and opens its day at its hour', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);

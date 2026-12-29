@@ -78,6 +78,11 @@ does not return once answered, and no calendar is deleted from an account.
 Semana shows Monday to Friday. A Saturday or a Sunday has a column when it is
 today or holds an event in view, and always when `fullWeek` is set.
 
+Día gives overlapping events equal parts of the width. A column of Semana is too
+thin for that: the event that starts first keeps its name, the longest one when
+they start together, and each other one is a strip of its color at its hours. A
+strip opens and lifts like any event.
+
 An event takes the color of its subject, from
 [`subject.ts`](../src/calendar/subject.ts): one calendar often holds everything
 a person does, and its color would say nothing. An event of a calendar for
