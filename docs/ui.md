@@ -196,8 +196,11 @@ library.
 `useSheet()` holds a sheet's open state and the record it shows. The record
 outlives the closing slide, and `session` changes on every `show`, so a form
 keyed on it starts fresh. `useMinute(clock)` returns the time, refreshed at each
-turn of the minute while the app is in the foreground. `useSwipe(onSwipe)` tells
-a sideways swipe from a scroll, for a view that turns pages.
+turn of the minute while the app is in the foreground. Call it in the small part
+that shows the time, since that part renders every minute. A screen that only
+needs the day passes a function that reads it, `useMinute(clock, dayOf)`, and
+renders at midnight. `useSwipe(onSwipe)` tells a sideways swipe from a scroll,
+for a view that turns pages.
 
 `withAlpha(color, alpha)` turns a `#RRGGBB` color into `rgba()`, for a wash of a
 color a person picked.

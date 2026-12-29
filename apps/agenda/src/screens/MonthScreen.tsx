@@ -2,7 +2,7 @@ import { space } from '@rising/ui';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addMonths, dayOf, monthOf, type Day } from '../calendar/dates';
+import { addMonths, monthOf, type Day } from '../calendar/dates';
 import type { Occurrence } from '../calendar/occurrences';
 import { MonthCard } from '../components/MonthCard';
 import { MonthChips } from '../components/MonthChips';
@@ -12,7 +12,7 @@ import type { Focus } from './focus';
 
 export type MonthScreenProps = {
   header: ReactNode;
-  now: number;
+  today: Day;
   focus: Focus;
   onFocus: (day: Day) => void;
   onOpenDay: (day: Day) => void;
@@ -22,7 +22,7 @@ export type MonthScreenProps = {
 /** What comes next, and the month it falls in. */
 export function MonthScreen({
   header,
-  now,
+  today,
   focus,
   onFocus,
   onOpenDay,
@@ -33,7 +33,7 @@ export function MonthScreen({
 
   /** The current month opens on today, so that is where a new event starts. */
   function showMonth(next: Day) {
-    onFocus(next === monthOf(now) ? dayOf(now) : next);
+    onFocus(next === monthOf(today) ? today : next);
   }
 
   return (
@@ -45,13 +45,13 @@ export function MonthScreen({
         gap: space.xl,
       }}>
       <View style={styles.header}>{header}</View>
-      <Upcoming now={now} onOpen={onOpenEvent} />
+      <Upcoming onOpen={onOpenEvent} />
       <View style={styles.month}>
-        <MonthChips month={month} today={dayOf(now)} onChange={showMonth} />
+        <MonthChips month={month} today={today} onChange={showMonth} />
         <MonthCard
           month={month}
           forward={focus.forward}
-          today={dayOf(now)}
+          today={today}
           onOpenDay={onOpenDay}
           onSwipe={(step) => showMonth(addMonths(month, step))}
         />

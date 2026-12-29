@@ -5,6 +5,7 @@ import { dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import type { Span } from '../calendar/drag';
 import { hourLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
+import { useAgenda } from '../data/AgendaProvider';
 import { hourHeight, hoursWidth } from '../layout';
 import { DayColumn } from './DayColumn';
 import { LiftedEvent } from './LiftedEvent';
@@ -15,7 +16,7 @@ export type TimeGridProps = {
   days: readonly Day[];
   /** The occurrences of each day that have an hour. */
   byDay: ReadonlyMap<Day, readonly Occurrence[]>;
-  now: number;
+  today: Day;
   /** How the columns come in when the days change. The hours stay in place. */
   enterFrom: EnterFrom;
   /** Room under the last hour for the bar that floats over it. */
@@ -38,7 +39,7 @@ function openingHour(days: readonly Day[], now: number): number {
 export function TimeGrid({
   days,
   byDay,
-  now,
+  today,
   enterFrom,
   bottomPadding,
   onOpen,
@@ -46,10 +47,11 @@ export function TimeGrid({
   onMove,
 }: TimeGridProps) {
   const { colors } = useTheme();
+  const { now } = useAgenda();
   const [first] = days;
 
   // Kept from the first render: a new offset would scroll the grid under the reader.
-  const [opening] = useState(() => ({ x: 0, y: openingHour(days, now) * hourHeight }));
+  const [opening] = useState(() => ({ x: 0, y: openingHour(days, now()) * hourHeight }));
 
   const { scroller, edge } = useEdgeScroll({
     opening: opening.y,
@@ -79,7 +81,7 @@ export function TimeGrid({
               <DayColumn
                 day={day}
                 occurrences={byDay.get(day) ?? []}
-                now={now}
+                today={today}
                 narrow={days.length > 1}
                 liftedKey={drag.lifted?.occurrence.key ?? null}
                 onOpen={onOpen}

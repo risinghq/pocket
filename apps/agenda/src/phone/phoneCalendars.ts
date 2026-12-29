@@ -1,8 +1,9 @@
 import * as Calendar from 'expo-calendar';
 import { PermissionsAndroid, Platform } from 'react-native';
-import { addDays, dayOf, fromUtcDay } from '../calendar/dates';
+import { addDays, addMonths, dayOf, fromUtcDay, type Day } from '../calendar/dates';
 import { phoneCalendarId, type CalendarEvent, type PhoneAgenda } from '../calendar/model';
 import { nearestTone } from './nearestTone';
+import type { Reading } from './phoneReader';
 
 export type Access = 'granted' | 'denied' | 'blocked';
 
@@ -86,24 +87,35 @@ function nameOf(calendar: Calendar.ExpoCalendar, all: readonly Calendar.ExpoCale
   return shared ? `${calendar.title} (${calendar.source.name})` : calendar.title;
 }
 
+/** `months`, in order, as the fewest spans that cover them. */
+function spansOf(months: readonly Day[]): { start: Day; end: Day }[] {
+  const spans: { start: Day; end: Day }[] = [];
+
+  for (const month of months) {
+    const last = spans.at(-1);
+    if (last?.end === month) last.end = addMonths(month, 1);
+    else spans.push({ start: month, end: addMonths(month, 1) });
+  }
+
+  return spans;
+}
+
 /**
- * Everything the phone's calendars hold from the start of `firstYear` to the
- * end of `lastYear`. Which of them the person hides or lets agenda change is
- * a setting, so every calendar comes shown and closed to changes.
+ * Every calendar of the phone, and what those not in `skipped` hold in
+ * `months`. Which of them the person hides or lets agenda change is a setting,
+ * so every calendar comes shown and closed to changes.
  */
-export async function readPhone(firstYear: number, lastYear: number): Promise<PhoneAgenda> {
+export async function readPhone({ months, skipped }: Reading): Promise<PhoneAgenda> {
   // Both systems keep calendars the person turned off in the calendar app.
   const calendars = (await Calendar.getCalendars(Calendar.EntityTypes.EVENT)).filter(
     ({ isVisible }) => isVisible !== false
   );
-  // Android takes an empty list of calendars for all of them.
-  if (calendars.length === 0) return { connected: true, calendars: [], events: [] };
 
-  // iOS answers for four years at most, so each year is asked for on its own.
-  const ids = calendars.map(({ id }) => id);
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
+  const ids = calendars.map(({ id }) => id).filter((id) => !skipped.includes(phoneCalendarId(id)));
+  // Android takes an empty list of calendars for all of them.
+  const spans = ids.length === 0 ? [] : spansOf(months);
   const found = await Promise.all(
-    years.map((year) => Calendar.listEvents(ids, new Date(year, 0, 1), new Date(year + 1, 0, 1)))
+    spans.map(({ start, end }) => Calendar.listEvents(ids, new Date(start), new Date(end)))
   );
 
   const events = found
@@ -121,7 +133,7 @@ export async function readPhone(firstYear: number, lastYear: number): Promise<Ph
       writable: calendar.allowsModifications,
       editable: false,
     })),
-    // An event over New Year comes with both years.
+    // An event between two spans comes with both.
     events: [...new Map(events.map((event) => [event.id, event])).values()],
   };
 }

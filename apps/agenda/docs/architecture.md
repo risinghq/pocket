@@ -35,7 +35,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
-| [`src/phone/`](../src/phone)                                    | Reads the phone's own calendars.                                                     |
+| [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
 | [`src/files/`](../src/files)                                    | The files attached to events, the invitations and the backups.                       |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
@@ -118,17 +118,20 @@ agenda schedules no reminder for those events, since their own app gives it.
 
 `agenda.phone` holds them apart from what agenda stores. `visibleEvents` puts
 both together, so every view and the search show them. The system already gives
-each time a repeating event happens, so these events never repeat here. Whole
-years are read: the ones around today and around every day the person has gone
-to. The search finds the phone's events in those years only.
+each time a repeating event happens, so these events never repeat here.
+
+Only what is in use is read, since `expo-calendar` makes one more query for
+every event it returns: the months near today and near the day in focus, and
+none of the hidden calendars. An open search reads a year back and a year ahead.
+[`phoneReader`](../src/phone/phoneReader.ts) keeps the months it has read, so
+going to another one reads only what is missing.
 
 Two accounts can each have a calendar with the same name. Those show their
 account after the name.
 
-The calendars are read again on every return to the app. A read can take seconds
-on a full calendar, so a change agenda makes puts only its own event in place.
-The setting keeps the calendars turned off, so a new account shows up on its
-own.
+The months in use are read again on every return to the app, and the others are
+let go. A change agenda makes puts only its own event in place. The setting
+keeps the calendars turned off, so a new account shows up on its own.
 
 [`writePhone.ts`](../src/phone/writePhone.ts) changes the calendars the person
 picks, and none until then. The phone's own sync carries the change to the
@@ -193,9 +196,12 @@ the same days as agenda:
 
 ## Reminders
 
-The provider replaces every pending reminder whenever the agenda changes and
-whenever the app comes to the foreground. It schedules the next ones that fit
-the system's limit: 60 on iOS, which keeps at most 64 pending notifications, and
-144 on Android. Android 14 and later hold back exact alarms, which keep a
-reminder on its minute. The first event saved with a reminder opens the system's
-screen for them, once: Android does not report a refusal.
+The provider brings the pending reminders up to date whenever the agenda changes
+and whenever the app comes to the foreground. Each one is a call to the system,
+so only what changed is set or canceled. The first time after the app starts it
+sets them all, because Android drops the alarms of an app stopped by force and
+still lists them. It schedules the next ones that fit the system's limit: 60 on
+iOS, which keeps at most 64 pending notifications, and 144 on Android. Android
+14 and later hold back exact alarms, which keep a reminder on its minute. The
+first event saved with a reminder opens the system's screen for them, once:
+Android does not report a refusal.

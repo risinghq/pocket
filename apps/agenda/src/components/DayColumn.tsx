@@ -1,11 +1,12 @@
-import { PressableScale, radii, useTheme } from '@rising/ui';
+import { PressableScale, radii, useMinute, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { placeInColumns, type Placed } from '../calendar/columns';
-import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
+import { atMinute, minuteOfDay, type Day } from '../calendar/dates';
 import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format';
 import { isEditable } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
+import { useAgenda } from '../data/AgendaProvider';
 import { hourHeight } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
@@ -13,7 +14,7 @@ import { EventBlock } from './EventBlock';
 export type DayColumnProps = {
   day: Day;
   occurrences: readonly Occurrence[];
-  now: number;
+  today: Day;
   /** Whether the column is one of a week, too thin for a time under each title. */
   narrow: boolean;
   /** The occurrence that is off the grid, which leaves a faint copy in its place. */
@@ -36,7 +37,7 @@ const narrowLine = 14;
 export function DayColumn({
   day,
   occurrences,
-  now,
+  today,
   narrow,
   liftedKey,
   onOpen,
@@ -55,7 +56,7 @@ export function DayColumn({
     <View style={styles.column}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Agregar evento el ${dateLabel(day, now)}`}
+        accessibilityLabel={`Agregar evento el ${dateLabel(day, today)}`}
         onPress={({ nativeEvent }) => addAt(nativeEvent.locationY)}
         style={StyleSheet.absoluteFill}
       />
@@ -71,7 +72,7 @@ export function DayColumn({
           onLetGo={onLetGo}
         />
       ))}
-      {day === dayOf(now) ? <NowLine now={now} /> : null}
+      {day === today ? <NowLine /> : null}
     </View>
   );
 }
@@ -124,8 +125,10 @@ function TimedEvent({ placed, day, narrow, lifted, onPress, onHold, onLetGo }: T
   );
 }
 
-function NowLine({ now }: { now: number }) {
+function NowLine() {
   const { colors } = useTheme();
+  const { now: clock } = useAgenda();
+  const now = useMinute(clock);
 
   return (
     <View

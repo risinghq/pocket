@@ -2,7 +2,7 @@ import { Card, Enter, radii, space, useSwipe } from '@rising/ui';
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addDays, dayOf, daysFrom, weekOf, type Day } from '../calendar/dates';
+import { addDays, daysFrom, weekOf, type Day } from '../calendar/dates';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
 import { AllDayRow, isAllDay } from '../components/AllDayRow';
 import { TimeGrid } from '../components/TimeGrid';
@@ -16,7 +16,7 @@ import type { Focus } from './focus';
 export type GridScreenProps = {
   header: ReactNode;
   span: 'day' | 'week';
-  now: number;
+  today: Day;
   focus: Focus;
   onFocus: (day: Day) => void;
   onOpenDay: (day: Day) => void;
@@ -29,7 +29,7 @@ export type GridScreenProps = {
 export function GridScreen({
   header,
   span,
-  now,
+  today,
   focus,
   onFocus,
   onOpenDay,
@@ -66,7 +66,7 @@ export function GridScreen({
       <View style={styles.header}>{header}</View>
       <WeekStrip
         week={week}
-        today={dayOf(now)}
+        today={today}
         selected={span === 'day' ? focus.day : null}
         aligned={span === 'week'}
         onSelect={onOpenDay}
@@ -78,7 +78,7 @@ export function GridScreen({
         <TimeGrid
           days={days}
           byDay={timed}
-          now={now}
+          today={today}
           enterFrom={from}
           bottomPadding={insets.bottom + barHeight + space.xxl}
           onOpen={onOpenEvent}
