@@ -9,7 +9,7 @@ reminders are local notifications the system holds.
 index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (until it is passed)
                      │      │               └─► Shell ─┬─► MonthScreen
                      │      │                          ├─► GridScreen (day and week)
-                     │      │                          ├─► EventSheet
+                     │      │                          ├─► EventView ─► EventSheet
                      │      │                          ├─► SearchSheet
                      │      │                          └─► CalendarsSheet
                      │      ├─ reminders.ts ─► expo-notifications
@@ -36,11 +36,14 @@ index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (u
 | [`src/calendar/drag.ts`](../src/calendar/drag.ts)               | Where an event lands when it is dragged, whole or by one end.                        |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
+| [`src/calendar/subject.ts`](../src/calendar/subject.ts)         | The color of what an event is about.                                                 |
+| [`src/calendar/details.ts`](../src/calendar/details.ts)         | The notes and the call of an event another app wrote.                                |
 | [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
 | [`src/files/`](../src/files)                                    | The files attached to events, the invitations and the backups.                       |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
+| [`src/event/`](../src/event)                                    | What an event says, and the way to change it.                                        |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
 | [`src/calendars/`](../src/calendars)                            | The sheet of the calendars, the settings and the backup.                             |
 | [`scripts/icon.ts`](../scripts/icon.ts)                         | Draws the icon and splash images in `assets/`.                                       |
@@ -48,14 +51,15 @@ index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (u
 ## What is in view
 
 A month reads at a glance only while its days have room, so agenda keeps in view
-what the person acts on. Each calendar has one of three values in `show`:
+what the person acts on. Each calendar has one of three values in `show`, set by
+its switch in Calendarios and by **De consulta** in its own page:
 
-- **`always`** (A la vista). In every view.
-- **`asked`** (De consulta). A calendar to look things up in, such as the
+- **`always`** (on). In every view.
+- **`asked`** (on, De consulta). A calendar to look things up in, such as the
   timetable of a room. It stays out of Mes and of the next events. Día and
   Semana show it while its chip is on, and the chips start off with the app.
   Search finds its events and turns its chip on to open one.
-- **`never`** (Oculto). Nowhere, and not read from the phone.
+- **`never`** (off). Nowhere, and not read from the phone.
 
 Reminders of agenda's own events sound whatever the value.
 
@@ -69,6 +73,24 @@ does not return once answered, and no calendar is deleted from an account.
 
 Semana shows Monday to Friday. A Saturday or a Sunday has a column when it is
 today or holds an event in view, and always when `fullWeek` is set.
+
+An event takes the color of its subject, from
+[`subject.ts`](../src/calendar/subject.ts): one calendar often holds everything
+a person does, and its color would say nothing. An event of a calendar for
+reference keeps the calendar's color, which sets it apart. The event's own view
+names the calendar.
+
+## The height of an hour
+
+Día and Semana draw three or more empty hours in a row small, but for the hour
+now and the one on each side of an event.
+[`hourScale`](../src/components/hourScale.ts) is the only place that knows it:
+it turns a minute into a height and back, for the lines, the events, the drags
+and the taps. The heights change with the events, and the grid then keeps the
+hour the person had scrolled to.
+
+A tall event keeps its name in sight while its start is scrolled away, through
+[`StickyLabel`](../src/components/StickyLabel.tsx).
 
 ## Repeating events
 

@@ -91,13 +91,16 @@ export function useEdgeScroll({ opening, contentHeight, covered }: EdgeScrollOpt
       stop,
       onLayout({ nativeEvent }: LayoutChangeEvent) {
         ({ height } = nativeEvent.layout);
+        // Android holds an opening past the end at the end, and sends no scroll event for it.
+        offset = clamped(offset);
+        scroll.set(offset);
       },
       onScroll({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
         // The view reports late, so its own scrolls would pull the offset back.
         if (frame === null) offset = nativeEvent.contentOffset.y;
       },
     };
-  }, [opening, scroller, sizes]);
+  }, [opening, scroller, scroll, sizes]);
 
   useEffect(() => edge.stop, [edge]);
 

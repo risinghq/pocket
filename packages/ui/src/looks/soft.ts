@@ -26,7 +26,7 @@ export const softLook: Look = {
   palettes: {
     light: {
       background: '#F1F3F8',
-      surface: '#F1F3F8',
+      surface: '#E6E9F1',
       card: '#FFFFFF',
       text: '#1E1E1E',
       textMuted: '#666A73',

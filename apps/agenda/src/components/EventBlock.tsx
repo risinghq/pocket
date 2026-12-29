@@ -1,7 +1,7 @@
 import { radii, space, Text, toneColors, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import type { Occurrence } from '../calendar/occurrences';
-import { abbreviated, shortNameOf } from '../calendar/shortName';
+import { shortNameOf, shortWords } from '../calendar/shortName';
 import { StickyLabel, type Sticky } from './StickyLabel';
 import { useTone } from './useTone';
 
@@ -85,10 +85,7 @@ function narrowLines(event: Occurrence['event'], sharing: number, count: number)
   if (sharing > 1) return [shortNameOf(event, sharing > 2 ? longestInThird : longestInHalf)];
   if (count === 1 || event.shortName) return [shortNameOf(event)];
 
-  return event.title
-    .split(/\s+/)
-    .slice(0, count)
-    .map((word) => abbreviated(word));
+  return shortWords(event.title, count);
 }
 
 const outline = 1.5;

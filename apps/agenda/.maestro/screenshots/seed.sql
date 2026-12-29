@@ -1,12 +1,14 @@
 -- A month of events around Wednesday 26 August 2026. Times are the phone's;
 -- 'utc' turns them into the instants the store keeps. All-day events are kept
 -- as UTC midnights, so theirs have no 'utc'.
+INSERT OR REPLACE INTO settings (key, value) VALUES ('onboarded', 'true');
+
 CREATE TEMP TABLE timed (
   id, title, calendar, day, starts, ends, every, interval, count, location, link, guests
 );
 
 INSERT INTO timed VALUES
-  ('retro',   'Retro',                 'work',     '2026-07-25', '11:00', '12:00', 'week', 1, NULL, '', '', '[]'),
+  ('retro',   'Retro',                 'work',     '2026-07-24', '11:00', '12:00', 'week', 1, NULL, '', '', '[]'),
   ('gym',     'Gimnasio con Sam',      'family',   '2026-08-13', '19:00', '20:00', 'week', 2, 5, 'Parque Kennedy', '', '["Sam"]'),
   ('design',  'Diseño del proyecto',   'work',     '2026-08-27', '15:00', '16:00', NULL, 1, NULL, '', 'https://meet.example/abc', '["Ana Ruiz","Sam"]'),
   ('review',  'Comité',                'personal', '2026-08-27', '15:30', '16:30', NULL, 1, NULL, 'Sala 2', '', '[]'),

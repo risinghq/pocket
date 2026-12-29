@@ -4,6 +4,8 @@ import type { CalendarEvent } from './model';
 export const longestShortName = 7;
 
 const articles = new Set(['el', 'la', 'los', 'las', 'un', 'una']);
+/** Words that promise another one after them. */
+const connectors = new Set([...articles, 'a', 'al', 'con', 'de', 'del', 'en', 'para', 'por', 'y']);
 
 /** A word as Spanish shortens it: cut after a consonant, with a period. "Desayuno" is "Desay.". */
 export function abbreviated(word: string, longest = longestShortName): string {
@@ -21,6 +23,14 @@ export function abbreviated(word: string, longest = longestShortName): string {
 export function subjectWord(title: string): string {
   const words = title.trim().split(/\s+/);
   return words.find((each) => !articles.has(each.toLowerCase())) ?? words[0] ?? '';
+}
+
+/** The first words of a title, each short enough for a line of its own. It never ends on a "con" or a "de". */
+export function shortWords(title: string, count: number): string[] {
+  const words = title.trim().split(/\s+/).slice(0, count);
+  while (words.length > 1 && connectors.has(words.at(-1)!.toLowerCase())) words.pop();
+
+  return words.map((word) => abbreviated(word));
 }
 
 /** That word, short enough for a badge. */

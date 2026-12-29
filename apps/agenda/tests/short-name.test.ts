@@ -1,6 +1,6 @@
 import { expect, it } from '@jest/globals';
 import { callName } from '../src/calendar/callName';
-import { shortNameOf } from '../src/calendar/shortName';
+import { shortNameOf, shortWords } from '../src/calendar/shortName';
 
 it.each([
   ['Retro', 'Retro'],
@@ -14,6 +14,14 @@ it.each([
 
 it('keeps the short name the person gave', () => {
   expect(shortNameOf({ title: 'Desayuno', shortName: 'Café' })).toBe('Café');
+});
+
+it.each([
+  [2, ['Llamada']],
+  [3, ['Llamada']],
+  [4, ['Llamada', 'con', 'el', 'cliente']],
+])('gives %i lines to a title without a loose word at the end', (count, lines) => {
+  expect(shortWords('Llamada con el cliente', count)).toEqual(lines);
 });
 
 it.each([
