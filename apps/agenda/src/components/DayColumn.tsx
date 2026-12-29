@@ -1,6 +1,6 @@
 import { PressableScale, radii, space, useMinute, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { placeInColumns, type Placed } from '../calendar/columns';
 import { atMinute, minuteOfDay, type Day } from '../calendar/dates';
@@ -10,6 +10,7 @@ import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
+import { EventStrip } from './EventStrip';
 import type { HourScale } from './hourScale';
 
 export type DayColumnProps = {
@@ -38,6 +39,12 @@ const heightForSticky = 90;
 const holdMs = 350;
 /** The height of a title line in a week's column. */
 const narrowLine = 14;
+
+const widestStrip = 8;
+/** What all the strips of a day may take from the event that has a name. */
+const roomForStrips = 14;
+/** Only the outermost strip gains on the right, so most of the room is on the left. */
+const stripHitSlop = { left: 10, right: 4 };
 
 /** The events of one day, each at its hour. A tap on free time adds one there. */
 export function DayColumn({
@@ -108,6 +115,7 @@ function TimedEvent({
 }: TimedEventProps) {
   const { colors } = useTheme();
   const { occurrence, column, columns } = placed;
+  const isStrip = narrow && column > 0;
   const { top, height } = blockFrame(scale, day, occurrence);
 
   // Beside another event the full range does not fit, and the height shows the end.
@@ -121,33 +129,46 @@ function TimedEvent({
       delayLongPress={holdMs}
       onPressOut={onLetGo}
       scaleTo={0.98}
+      hitSlop={isStrip ? stripHitSlop : undefined}
       style={[
         styles.event,
-        {
-          top,
-          height,
-          left: `${(column / columns) * 100}%`,
-          width: `${100 / columns}%`,
-          borderColor: colors.card,
-          opacity: lifted ? 0.4 : 1,
-        },
+        narrow ? besideStrips(placed) : inEqualParts(placed),
+        { top, height, borderColor: colors.card, opacity: lifted ? 0.4 : 1 },
       ]}>
-      <EventBlock
-        occurrence={occurrence}
-        style={styles.block}
-        narrow={narrow}
-        sharing={columns}
-        titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
-        detail={!narrow && height >= heightForDetail ? when : undefined}
-        sticky={
-          height > heightForSticky
-            ? // The hours start this far down the content, and the block keeps room around its text.
-              { scroll, top: space.md + top, height: height - 8 }
-            : undefined
-        }
-      />
+      {isStrip ? (
+        <EventStrip occurrence={occurrence} style={styles.block} />
+      ) : (
+        <EventBlock
+          occurrence={occurrence}
+          style={styles.block}
+          narrow={narrow}
+          besideStrips={narrow && columns > 1}
+          titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
+          detail={!narrow && height >= heightForDetail ? when : undefined}
+          sticky={
+            height > heightForSticky
+              ? // The hours start this far down the content, and the block keeps room around its text.
+                { scroll, top: space.md + top, height: height - 8 }
+              : undefined
+          }
+        />
+      )}
     </PressableScale>
   );
+}
+
+function inEqualParts({ column, columns }: Placed): ViewStyle {
+  return { left: `${(column / columns) * 100}%`, width: `${100 / columns}%` };
+}
+
+/** A name needs most of a week's column, so the first event takes it and the rest are strips. */
+function besideStrips({ column, columns }: Placed): ViewStyle {
+  const strips = columns - 1;
+  const width = Math.min(widestStrip, roomForStrips / strips);
+
+  return column === 0
+    ? { left: 0, right: strips * width }
+    : { right: (strips - column) * width, width };
 }
 
 function NowLine({ scale }: Pick<DayColumnProps, 'scale'>) {

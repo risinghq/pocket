@@ -26,11 +26,11 @@ export function subjectWord(title: string): string {
 }
 
 /** The first words of a title, each short enough for a line of its own. It never ends on a "con" or a "de". */
-export function shortWords(title: string, count: number): string[] {
+export function shortWords(title: string, count: number, longest?: number): string[] {
   const words = title.trim().split(/\s+/).slice(0, count);
   while (words.length > 1 && connectors.has(words.at(-1)!.toLowerCase())) words.pop();
 
-  return words.map((word) => abbreviated(word));
+  return words.map((word) => abbreviated(word, longest));
 }
 
 /** That word, short enough for a badge. */
