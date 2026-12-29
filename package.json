@@ -17,8 +17,14 @@
     "reset": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.expo && bun install"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0"
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0"
+  },
+  "overrides": {
+    "glob": "^15.0.20",
+    "minimatch": "^11.0.31",
+    "parse5": "^8.1.1",
+    "test-exclude": "^8.0.0"
   },
   "trustedDependencies": [
     "react-native-executorch"
