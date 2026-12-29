@@ -1,10 +1,10 @@
 [tools]
-bun = "1.4.5"
-node = "26.14.0"
+bun = "1.5.0"
+node = "26.15.1"
 java = "temurin-25.0.5.1+2.0.LTS"
-android-cli = "1.1.17123800"
+android-cli = "1.1.17205650"
 maestro = "cli-2.13.0"
-"npm:eas-cli" = "28.3.0"
+"npm:eas-cli" = "28.5.0"
 "npm:expo-doctor" = "1.21.9"
 
 [env]
