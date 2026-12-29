@@ -52,7 +52,7 @@ export function MonthScreen({
       <Upcoming onOpen={onOpenEvent} />
       <View style={styles.month}>
         <FullMonthCard today={today} onChoose={onCalendars} />
-        <MonthChips month={month} today={today} onChange={showMonth} />
+        <MonthChips month={month} onChange={showMonth} />
         <MonthCard
           month={month}
           forward={focus.forward}

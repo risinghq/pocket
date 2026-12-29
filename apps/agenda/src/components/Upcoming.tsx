@@ -139,6 +139,7 @@ const styles = StyleSheet.create({
   heading: {
     flexDirection: 'row',
     alignItems: 'baseline',
+    justifyContent: 'space-between',
     gap: space.sm,
     paddingHorizontal: pageMargin + space.xs,
   },

@@ -8,12 +8,11 @@ const yearsAround = 5;
 
 export type MonthChipsProps = {
   month: Day;
-  today: Day;
   onChange: (month: Day) => void;
 };
 
 /** The months, one row that runs from year to year, behind a chip that jumps to another year. */
-export function MonthChips({ month, today, onChange }: MonthChipsProps) {
+export function MonthChips({ month, onChange }: MonthChipsProps) {
   const [choosingYear, setChoosingYear] = useState(false);
   const { year, index } = monthFields(month);
 
@@ -54,7 +53,7 @@ export function MonthChips({ month, today, onChange }: MonthChipsProps) {
           onPress={() => setChoosingYear(true)}
         />
       }
-      options={monthOptions(middle, monthFields(today).year)}
+      options={monthOptions(middle)}
       value={String(month)}
       onChange={(chosen) => onChange(Number(chosen))}
     />
@@ -68,17 +67,15 @@ function yearOptions(year: number) {
   });
 }
 
-/** Three years of months. The January of a year other than this one says which. */
-function monthOptions(middle: number, thisYear: number) {
+/** Three years of months. The year of the chosen one is on the chip before them. */
+function monthOptions(middle: number) {
   return Array.from({ length: 36 }, (_, position) => {
     const month = new Date(middle - 1, position, 1).getTime();
-    const { year, index } = monthFields(month);
-    const name = shortMonth(month);
 
     return {
       value: String(month),
-      label: index === 0 && year !== thisYear ? `${name} ${year}` : name,
-      spoken: `${monthName(month)} ${year}`,
+      label: shortMonth(month),
+      spoken: `${monthName(month)} ${monthFields(month).year}`,
     };
   });
 }
