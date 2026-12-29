@@ -20,16 +20,16 @@ import { useAgenda } from '../data/AgendaProvider';
 export type SearchSheetProps = {
   visible: boolean;
   onClose: () => void;
-  now: number;
   onOpenDay: (day: Day) => void;
 };
 
 const mostResults = 50;
 
 /** Finds events by their words, and opens the day of the one chosen. */
-export function SearchSheet({ visible, onClose, now, onOpenDay }: SearchSheetProps) {
+export function SearchSheet({ visible, onClose, onOpenDay }: SearchSheetProps) {
   const insets = useSafeAreaInsets();
-  const { agenda } = useAgenda();
+  const { agenda, now: clock } = useAgenda();
+  const [now] = useState(clock);
   const [query, setQuery] = useState('');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 

@@ -3,12 +3,21 @@ import { AppState } from 'react-native';
 
 const minute = 60_000;
 
+function itself(now: number): number {
+  return now;
+}
+
 /**
  * The time on `clock`, refreshed at the turn of each minute while the app is in
- * the foreground. It holds no timer in the background. Pass a stable `clock`.
+ * the foreground. It holds no timer in the background. `read` takes what the
+ * component needs from the time, such as its day, and the component renders
+ * again only when that changes. Pass a stable `clock` and `read`.
  */
-export function useMinute(clock: () => number = Date.now): number {
-  const [now, setNow] = useState(() => clock());
+export function useMinute(
+  clock: () => number = Date.now,
+  read: (now: number) => number = itself
+): number {
+  const [now, setNow] = useState(() => read(clock()));
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -17,7 +26,7 @@ export function useMinute(clock: () => number = Date.now): number {
 
     const tick = () => {
       const current = clock();
-      setNow(current);
+      setNow(read(current));
 
       stop();
       timer = setTimeout(tick, minute - (current % minute) + 50);
@@ -36,7 +45,7 @@ export function useMinute(clock: () => number = Date.now): number {
       stop();
       subscription.remove();
     };
-  }, [clock]);
+  }, [clock, read]);
 
   return now;
 }

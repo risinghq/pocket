@@ -15,6 +15,7 @@ const scheduler = recorderOf<'scheduleNotificationAsync' | 'cancelAllScheduledNo
 
 beforeEach(() => {
   scheduler.scheduleNotificationAsync.mockClear();
+  scheduler.scheduleNotificationAsync.mockImplementation(async (id: string) => id);
   jest
     .spyOn(Alert, 'alert')
     .mockClear()
@@ -41,6 +42,28 @@ describe('a new event', () => {
     await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(1));
     const [, content] = scheduler.scheduleNotificationAsync.mock.lastCall ?? [];
     expect(content).toMatchObject({ title: 'Almuerzo' });
+  });
+
+  it('keeps its reminder through a return to the app and the next new event', async () => {
+    const user = userEvent.setup();
+    await renderWith(await freshStore(now), <Shell />);
+
+    async function add(title: string) {
+      await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+      await user.type(screen.getByLabelText('Título'), title);
+      await user.press(screen.getByRole('button', { name: 'Guardar' }));
+    }
+
+    await add('Almuerzo');
+    await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(1));
+    scheduler.cancelAllScheduledNotificationsAsync.mockClear();
+
+    await appGoes('active');
+    await add('Cena');
+
+    await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(2));
+    expect(scheduler.scheduleNotificationAsync.mock.lastCall?.[1]).toMatchObject({ title: 'Cena' });
+    expect(scheduler.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled();
   });
 
   it('reminds as many times as the person marks', async () => {

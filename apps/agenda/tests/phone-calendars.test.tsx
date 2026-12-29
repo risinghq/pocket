@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as Calendar from 'expo-calendar';
 import { Alert } from 'react-native';
 import { Shell } from '../src/Shell';
@@ -41,6 +41,11 @@ function phoneHolds(events: (typeof dentist)[]) {
   native.listEvents.mockImplementation(async (_ids: string[], from: Date, to: Date) =>
     events.filter(({ startDate, endDate }) => startDate < to && endDate > from)
   );
+}
+
+/** The spans of time agenda asked the system for, in order. */
+function spansRead() {
+  return native.listEvents.mock.calls.map(([, from, to]) => [from, to]);
 }
 
 function allow() {
@@ -133,6 +138,34 @@ describe("the phone's calendars", () => {
     expect(
       await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' })
     ).toBeOnTheScreen();
+  });
+
+  it('reads the months near today, and a later one when the person goes there', async () => {
+    const user = userEvent.setup();
+    allow();
+    native.listEvents.mockClear();
+    await renderWith(await freshStore(now), <Shell />);
+    await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' });
+
+    expect(spansRead()).toEqual([[new Date(2026, 6, 1), new Date(2026, 10, 1)]]);
+
+    await user.press(screen.getByRole('radio', { name: 'noviembre 2026' }));
+    await waitFor(() =>
+      expect(spansRead().slice(1)).toEqual([[new Date(2026, 10, 1), new Date(2027, 0, 1)]])
+    );
+  });
+
+  it('leaves the events of a hidden calendar unread', async () => {
+    const user = userEvent.setup();
+    allow();
+    await renderWith(await freshStore(now), <Shell />);
+    await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
+    await user.press(await screen.findByRole('switch', { name: 'Mostrar Consultas' }));
+
+    native.listEvents.mockClear();
+    await appGoes('active');
+
+    expect(native.listEvents).not.toHaveBeenCalled();
   });
 
   it('points to the settings when the system no longer asks', async () => {

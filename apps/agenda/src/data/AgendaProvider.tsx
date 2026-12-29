@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, AppState } from 'react-native';
-import { dayOf, type Day } from '../calendar/dates';
+import type { Day } from '../calendar/dates';
 import {
   isPhoneCalendar,
   type Agenda,
@@ -55,6 +55,8 @@ type AgendaState = AgendaActions & {
   connectPhone: () => Promise<void>;
   /** Reads the phone's events around `day`. Those around today are always there. */
   reachDay: (day: Day) => void;
+  /** Reads more of the phone's events while the person searches. */
+  reachSearch: (searching: boolean) => void;
 };
 
 const AgendaContext = createContext<AgendaState | null>(null);
@@ -202,12 +204,15 @@ function actionsOn(
 
 /**
  * Holds the agenda and the actions that change it. Every change and every
- * return to the app schedules the reminders again, so the pending ones match
+ * return to the app brings the reminders up to date, so the pending ones match
  * the events.
  */
 export function AgendaProvider({ store, children }: { store: Store; children: ReactNode }) {
   const [stored, setStored] = useState<StoredAgenda | null>(null);
-  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(dayOf(store.now()));
+  const { phone, connect, allowChanges, reread, showChange, reach, reachSearch } = usePhone(
+    store.now,
+    stored?.settings.hiddenPhoneCalendars ?? null
+  );
   const actions = useMemo(
     () => actionsOn(store, setStored, { allowChanges, reread, showChange }),
     [store, allowChanges, reread, showChange]
@@ -245,8 +250,9 @@ export function AgendaProvider({ store, children }: { store: Store; children: Re
         now: store.now,
         connectPhone: connect,
         reachDay: reach,
+        reachSearch,
       },
-    [actions, stored, phone, store, connect, reach]
+    [actions, stored, phone, store, connect, reach, reachSearch]
   );
   if (!value) return null;
 

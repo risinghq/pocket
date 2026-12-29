@@ -6,6 +6,7 @@ import {
   PressableScale,
   space,
   Text,
+  useMinute,
   useTheme,
   type IconName,
 } from '@rising/ui';
@@ -40,14 +41,9 @@ function remainingLabel(count: number, now: number): string {
 }
 
 /** The next events, soonest first, and how many the month still holds. */
-export function Upcoming({
-  now,
-  onOpen,
-}: {
-  now: number;
-  onOpen: (occurrence: Occurrence) => void;
-}) {
-  const { agenda } = useAgenda();
+export function Upcoming({ onOpen }: { onOpen: (occurrence: Occurrence) => void }) {
+  const { agenda, now: clock } = useAgenda();
+  const now = useMinute(clock);
 
   const { cards, remaining } = useMemo(() => {
     const pending = occurrencesIn(

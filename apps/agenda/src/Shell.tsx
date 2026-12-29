@@ -46,11 +46,10 @@ function defaultStart(day: Day, now: number): number {
 export function Shell() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { now: clock, reachDay } = useAgenda();
-  const now = useMinute(clock);
+  const { now, reachDay, reachSearch } = useAgenda();
+  const today = useMinute(now, dayOf);
 
   const [span, setSpan] = useState<Span>('month');
-  const today = dayOf(now);
   const [focus, setFocus] = useState(() => ({ day: today, forward: true }));
 
   // At midnight, a view that is on today follows it.
@@ -87,6 +86,7 @@ export function Shell() {
   }
 
   useEffect(() => reachDay(focus.day), [reachDay, focus.day]);
+  useEffect(() => reachSearch(search.open), [reachSearch, search.open]);
 
   useBackToHome(span === 'month', () => setSpan('month'));
 
@@ -106,7 +106,7 @@ export function Shell() {
       {span === 'month' ? (
         <MonthScreen
           header={header}
-          now={now}
+          today={today}
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
@@ -116,7 +116,7 @@ export function Shell() {
         <GridScreen
           header={header}
           span={span}
-          now={now}
+          today={today}
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
@@ -142,7 +142,7 @@ export function Shell() {
           label="Nuevo evento"
           fill="accent"
           size={barHeight}
-          onPress={() => event.show(defaultStart(focus.day, now))}
+          onPress={() => event.show(defaultStart(focus.day, now()))}
         />
       </View>
 
@@ -163,7 +163,6 @@ export function Shell() {
         key={`search ${search.session}`}
         visible={search.open}
         onClose={search.hide}
-        now={now}
         onOpenDay={(day) => {
           search.hide();
           openDay(day);

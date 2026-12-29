@@ -40,18 +40,26 @@ export async function lacksExactAlarms(): Promise<boolean> {
 /** Opens Android's screen for exact alarms. Android never says that the person refused. */
 export async function askExactAlarms(): Promise<void> {
   await Notifications.requestExactAlarmPermissionsAsync();
+  // Those already set stay inexact, so the return to the app sets them again.
+  pending = null;
 }
 
-async function schedule({ at, occurrence }: Reminder): Promise<void> {
+type Alarm = { at: number; title: string; body: string };
+
+function alarmOf({ at, occurrence }: Reminder): Alarm {
   const { event, start } = occurrence;
   const when = `${dayLabel(start, at)}, ${whenLabel(occurrence)}`;
 
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: event.kind === 'birthday' ? `Cumpleaños de ${event.title}` : event.title,
-      body: event.location ? `${when}\n${event.location}` : when,
-      sound: 'default',
-    },
+  return {
+    at,
+    title: event.kind === 'birthday' ? `Cumpleaños de ${event.title}` : event.title,
+    body: event.location ? `${when}\n${event.location}` : when,
+  };
+}
+
+function schedule({ at, title, body }: Alarm): Promise<string> {
+  return Notifications.scheduleNotificationAsync({
+    content: { title, body, sound: 'default' },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: at,
@@ -60,22 +68,51 @@ async function schedule({ at, occurrence }: Reminder): Promise<void> {
   });
 }
 
-async function replaceAll(agenda: StoredAgenda, now: number): Promise<void> {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+/**
+ * The alarms the system holds, as the id it gave each. Null until this process
+ * has set them all: Android drops them when a person stops the app by force,
+ * and still lists them.
+ */
+let pending: Map<string, string> | null = null;
 
+/** Two events can ask for the same words at the same time, so each alarm says which it is. */
+function keyOf(alarm: Alarm, { occurrence }: Reminder): string {
+  return JSON.stringify([occurrence.key, alarm]);
+}
+
+async function bringUpToDate(agenda: StoredAgenda, now: number): Promise<void> {
+  const before = pending;
+  // A failure part way leaves it unknown, so the next call sets them all again.
+  pending = null;
+  if (!before) await Notifications.cancelAllScheduledNotificationsAsync();
+
+  const old = new Map(before);
+  const next = new Map<string, string>();
+
+  /* oxlint-disable no-await-in-loop -- the native scheduler takes one request at a time. */
   for (const reminder of upcomingReminders(agenda, now, windowSize)) {
-    // oxlint-disable-next-line no-await-in-loop -- the native scheduler takes one request at a time.
-    await schedule(reminder);
+    const alarm = alarmOf(reminder);
+    const key = keyOf(alarm, reminder);
+
+    next.set(key, old.get(key) ?? (await schedule(alarm)));
+    old.delete(key);
   }
+
+  // One that has sounded is gone already, and canceling it does nothing.
+  for (const id of old.values()) await Notifications.cancelScheduledNotificationAsync(id);
+  /* oxlint-enable no-await-in-loop */
+
+  pending = next;
 }
 
 let last: Promise<void> = Promise.resolve();
 
 /**
- * Replaces every pending reminder with the next window of them. Calls run one
- * after another: two at once would each cancel, then both schedule.
+ * Makes the pending reminders the next window of them, and leaves alone those
+ * that are right already. Calls run one after another, since each starts from
+ * what the last one left.
  */
 export function scheduleReminders(agenda: StoredAgenda, now: number): Promise<void> {
-  last = last.catch(() => {}).then(() => replaceAll(agenda, now));
+  last = last.catch(() => {}).then(() => bringUpToDate(agenda, now));
   return last;
 }
