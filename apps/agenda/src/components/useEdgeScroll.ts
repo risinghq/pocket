@@ -5,6 +5,7 @@ import type {
   NativeSyntheticEvent,
   ScrollViewInstance,
 } from 'react-native';
+import { useAnimatedRef, useScrollOffset, useSharedValue } from 'react-native-reanimated';
 
 /** How near an edge the finger has to be. */
 const reach = 64;
@@ -21,7 +22,8 @@ export type EdgeScrollOptions = {
 
 /** Scrolls a view while a dragging finger rests near its top or bottom edge. */
 export function useEdgeScroll({ opening, contentHeight, covered }: EdgeScrollOptions) {
-  const scroller = useRef<ScrollViewInstance>(null);
+  const scroller = useAnimatedRef<ScrollViewInstance>();
+  const scroll = useScrollOffset(scroller, useSharedValue(opening));
   const sizes = useRef({ contentHeight, covered });
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export function useEdgeScroll({ opening, contentHeight, covered }: EdgeScrollOpt
     let height = 0;
     let speed = 0;
     let frame: number | null = null;
+    let touched = false;
 
     function clamped(y: number): number {
       return Math.min(Math.max(y, 0), Math.max(0, sizes.current.contentHeight - height));
@@ -64,6 +67,15 @@ export function useEdgeScroll({ opening, contentHeight, covered }: EdgeScrollOpt
 
     return {
       offset: () => clamped(offset),
+      /** Whether the person has scrolled the view or taken something in it. */
+      touched: () => touched,
+      onTouch() {
+        touched = true;
+      },
+      jump(y: number) {
+        offset = clamped(y);
+        scroller.current?.scrollTo({ y: offset, animated: false });
+      },
       start() {
         offset = clamped(offset);
         scroller.current?.measureInWindow((_x, y) => {
@@ -89,7 +101,7 @@ export function useEdgeScroll({ opening, contentHeight, covered }: EdgeScrollOpt
 
   useEffect(() => edge.stop, [edge]);
 
-  return { scroller, edge };
+  return { scroller, scroll, edge };
 }
 
 export type EdgeScroll = ReturnType<typeof useEdgeScroll>['edge'];

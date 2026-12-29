@@ -4,26 +4,28 @@ import Animated, { type CSSTransitionProperties } from 'react-native-reanimated'
 import { addDays, minute, type Day } from '../calendar/dates';
 import type { Grip } from '../calendar/drag';
 import { clockLabel } from '../calendar/format';
-import { hoursWidth } from '../layout';
+import { hourHeight, hoursWidth } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
+import type { HourScale } from './hourScale';
 import type { Lifted } from './useEventDrag';
 
 export type LiftedEventProps = {
   lifted: Lifted;
   days: readonly Day[];
+  scale: HourScale;
   /** Tells what part of the event a touch began on. */
   onGrab: (grip: Grip) => void;
 };
 
 /** The event a person is moving, over the columns, with its times beside the hours. */
-export function LiftedEvent({ lifted, days, onGrab }: LiftedEventProps) {
+export function LiftedEvent({ lifted, days, scale, onGrab }: LiftedEventProps) {
   const { colors } = useTheme();
   const { occurrence, span } = lifted;
   const { start, end } = span;
 
   const pieces = days.flatMap((day, index) =>
-    start < addDays(day, 1) && end > day ? [{ day, index, ...blockFrame(day, span) }] : []
+    start < addDays(day, 1) && end > day ? [{ day, index, ...blockFrame(scale, day, span) }] : []
   );
   const width = 100 / days.length;
 
@@ -35,7 +37,7 @@ export function LiftedEvent({ lifted, days, onGrab }: LiftedEventProps) {
 
   return (
     <>
-      {pieces.map(({ day, index, top, height, minutes }, order) => {
+      {pieces.map(({ day, index, top, height }, order) => {
         const starts = start >= day;
         const ends = end <= addDays(day, 1);
 
@@ -61,7 +63,7 @@ export function LiftedEvent({ lifted, days, onGrab }: LiftedEventProps) {
               <EventBlock
                 occurrence={occurrence}
                 narrow={days.length > 1}
-                titleLines={minutes < 60 ? 1 : 2}
+                titleLines={height < hourHeight ? 1 : 2}
               />
             </View>
             {resizable && starts ? <Handle grip="start" onGrab={onGrab} /> : null}

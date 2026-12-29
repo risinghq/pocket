@@ -1,10 +1,10 @@
 import { haptic } from '@rising/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder } from 'react-native';
-import { dayOf, daysBetween, type Day } from '../calendar/dates';
+import { dayOf, daysBetween, minuteOfDay, type Day } from '../calendar/dates';
 import { dragged, type Grip, type Span } from '../calendar/drag';
 import type { Occurrence } from '../calendar/occurrences';
-import { hourHeight } from '../layout';
+import { minutesIn, type HourScale } from './hourScale';
 import type { EdgeScroll } from './useEdgeScroll';
 
 /** An event off the grid, at the time it would have if it were let go. */
@@ -12,6 +12,7 @@ export type Lifted = { occurrence: Occurrence; span: Span };
 
 export type EventDragOptions = {
   days: readonly Day[];
+  scale: HourScale;
   edge: EdgeScroll;
   /** Saves the new time. The event goes back to the grid when it resolves. */
   onMove: (occurrence: Occurrence, span: Span) => Promise<unknown>;
@@ -38,12 +39,20 @@ function daysAcross(days: readonly Day[], start: number, columns: number): numbe
   return daysBetween(from, days[clamp(column + columns, 0, days.length - 1)]!);
 }
 
+/** The minutes the held part of an event goes when the finger is `down` points from where it began. */
+function minutesDown(scale: HourScale, span: Span, grip: Grip, down: number): number {
+  const lastDay = dayOf(Math.max(span.start, span.end - 1));
+  const from = grip === 'end' ? minutesIn(lastDay, span).to : minuteOfDay(span.start);
+
+  return scale.minuteAt(scale.yAt(from) + down) - from;
+}
+
 /**
  * Moves and resizes events of the grid. Holding an event lifts it, and the same
  * touch can drag it on. Once lifted, it can also be dragged by its ends, until
  * it is let go at a new time or put down.
  */
-export function useEventDrag({ days, edge, onMove }: EventDragOptions) {
+export function useEventDrag({ days, scale, edge, onMove }: EventDragOptions) {
   const [lifted, setLifted] = useState<(Lifted & { days: readonly Day[] }) | null>(null);
   const [held, setHeld] = useState(false);
   const grip = useRef<Grip | null>(null);
@@ -84,9 +93,9 @@ export function useEventDrag({ days, edge, onMove }: EventDragOptions) {
     else if (by === 'whole' && !lifting.current) putDown();
   }
 
-  const latest = useRef({ shown, days, edge, place, drop });
+  const latest = useRef({ shown, days, scale, edge, place, drop });
   useEffect(() => {
-    latest.current = { shown, days, edge, place, drop };
+    latest.current = { shown, days, scale, edge, place, drop };
   });
 
   const { handlers, letGo } = useMemo(() => {
@@ -104,14 +113,14 @@ export function useEventDrag({ days, edge, onMove }: EventDragOptions) {
     function follow() {
       if (!drag) return;
 
-      const { days: columns, edge: scroll, place: put } = latest.current;
+      const { days: columns, scale: hours, edge: scroll, place: put } = latest.current;
       const across = Math.round(drag.dx / (columnsWidth.current / columns.length));
       const down = drag.dy + scroll.offset() - drag.offset;
 
       put(
         dragged(drag.from, drag.grip, {
           days: daysAcross(columns, drag.from.start, across),
-          minutes: (down / hourHeight) * 60,
+          minutes: minutesDown(hours, drag.from, drag.grip, down),
         })
       );
     }

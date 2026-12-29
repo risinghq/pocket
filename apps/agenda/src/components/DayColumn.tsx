@@ -1,19 +1,23 @@
-import { PressableScale, radii, useMinute, useTheme } from '@rising/ui';
+import { PressableScale, radii, space, useMinute, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import { placeInColumns, type Placed } from '../calendar/columns';
 import { atMinute, minuteOfDay, type Day } from '../calendar/dates';
 import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format';
 import { isEditable } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
-import { hourHeight } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
+import type { HourScale } from './hourScale';
 
 export type DayColumnProps = {
   day: Day;
   occurrences: readonly Occurrence[];
+  scale: HourScale;
+  /** How far the grid is scrolled. */
+  scroll: SharedValue<number>;
   today: Day;
   /** Whether the column is one of a week, too thin for a time under each title. */
   narrow: boolean;
@@ -28,7 +32,9 @@ export type DayColumnProps = {
 };
 
 const minutesInDay = 24 * 60;
-const minutesForDetail = 45;
+const heightForDetail = 45;
+/** From here on, a block can fill much of the screen with its name scrolled away. */
+const heightForSticky = 90;
 const holdMs = 350;
 /** The height of a title line in a week's column. */
 const narrowLine = 14;
@@ -37,6 +43,8 @@ const narrowLine = 14;
 export function DayColumn({
   day,
   occurrences,
+  scale,
+  scroll,
   today,
   narrow,
   liftedKey,
@@ -48,12 +56,12 @@ export function DayColumn({
   const placed = useMemo(() => placeInColumns(occurrences), [occurrences]);
 
   function addAt(y: number) {
-    const halfHour = Math.floor((y / hourHeight) * 2) * 30;
-    onAddAt(atMinute(day, Math.min(Math.max(halfHour, 0), minutesInDay - 30)));
+    const halfHour = Math.floor(scale.minuteAt(y) / 30) * 30;
+    onAddAt(atMinute(day, Math.min(halfHour, minutesInDay - 30)));
   }
 
   return (
-    <View style={styles.column}>
+    <View style={{ height: scale.height }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Agregar evento el ${dateLabel(day, today)}`}
@@ -65,6 +73,8 @@ export function DayColumn({
           key={item.occurrence.key}
           placed={item}
           day={day}
+          scale={scale}
+          scroll={scroll}
           narrow={narrow}
           lifted={item.occurrence.key === liftedKey}
           onPress={() => onOpen(item.occurrence)}
@@ -72,25 +82,33 @@ export function DayColumn({
           onLetGo={onLetGo}
         />
       ))}
-      {day === today ? <NowLine /> : null}
+      {day === today ? <NowLine scale={scale} /> : null}
     </View>
   );
 }
 
-type TimedEventProps = {
+type TimedEventProps = Pick<DayColumnProps, 'day' | 'scale' | 'scroll' | 'narrow'> & {
   placed: Placed;
-  day: Day;
-  narrow: boolean;
   lifted: boolean;
   onPress: () => void;
   onHold?: () => void;
   onLetGo: () => void;
 };
 
-function TimedEvent({ placed, day, narrow, lifted, onPress, onHold, onLetGo }: TimedEventProps) {
+function TimedEvent({
+  placed,
+  day,
+  scale,
+  scroll,
+  narrow,
+  lifted,
+  onPress,
+  onHold,
+  onLetGo,
+}: TimedEventProps) {
   const { colors } = useTheme();
   const { occurrence, column, columns } = placed;
-  const { top, height, minutes } = blockFrame(day, occurrence);
+  const { top, height } = blockFrame(scale, day, occurrence);
 
   // Beside another event the full range does not fit, and the height shows the end.
   const when = columns > 1 ? timeLabel(occurrence.start) : whenLabel(occurrence);
@@ -117,15 +135,21 @@ function TimedEvent({ placed, day, narrow, lifted, onPress, onHold, onLetGo }: T
       <EventBlock
         occurrence={occurrence}
         narrow={narrow}
-        split={narrow && columns > 1}
+        sharing={columns}
         titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
-        detail={!narrow && minutes >= minutesForDetail ? when : undefined}
+        detail={!narrow && height >= heightForDetail ? when : undefined}
+        sticky={
+          height > heightForSticky
+            ? // The hours start this far down the content, and the block keeps room around its text.
+              { scroll, top: space.md + top, height: height - 8 }
+            : undefined
+        }
       />
     </PressableScale>
   );
 }
 
-function NowLine() {
+function NowLine({ scale }: Pick<DayColumnProps, 'scale'>) {
   const { colors } = useTheme();
   const { now: clock } = useAgenda();
   const now = useMinute(clock);
@@ -136,7 +160,7 @@ function NowLine() {
       testID="now-line"
       style={[
         styles.now,
-        { top: (minuteOfDay(now) / 60) * hourHeight - 1, backgroundColor: colors.accent },
+        { top: scale.yAt(minuteOfDay(now)) - 1, backgroundColor: colors.accent },
       ]}>
       <View style={[styles.nowDot, { backgroundColor: colors.accent }]} />
     </View>
@@ -144,7 +168,6 @@ function NowLine() {
 }
 
 const styles = StyleSheet.create({
-  column: { height: 24 * hourHeight },
   // The border is the gap between neighbors, in the color of the card.
   event: { position: 'absolute', borderWidth: 1 },
   now: { position: 'absolute', left: 0, right: 0, height: 2 },

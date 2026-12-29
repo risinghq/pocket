@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
-import { hourHeight } from '../src/layout';
+import { quietHourHeight } from '../src/layout';
 import { Shell } from '../src/Shell';
 import { freshStore, renderWith } from './render';
 import { at, meeting, now } from './samples';
@@ -17,10 +17,10 @@ describe('the views', () => {
       screen.getByRole('button', { name: 'Revisión de diseño, 3:00 – 4:00 p. m.' })
     ).toBeOnTheScreen();
 
-    // 60 points an hour: just past 8:30.
+    // Just past 8:30, in the empty stretch before the event.
     await fireEvent.press(
       screen.getByRole('button', { name: 'Agregar evento el jue, 27 de agosto' }),
-      { nativeEvent: { locationY: 8.6 * 60 } }
+      { nativeEvent: { locationY: 8.6 * quietHourHeight } }
     );
     expect(
       screen.getByRole('button', { name: 'Empieza, 8:30 a. m., Jue, 27 de ago' })
@@ -103,6 +103,9 @@ describe('the views', () => {
     const day = await screen.findByRole('button', { name: 'jue, 27 de agosto' });
     expect(within(day).getByText('27')).toBeOnTheScreen();
     expect(day).toBeSelected();
-    expect(screen.getByTestId('hours')).toHaveProp('contentOffset', { x: 0, y: 19 * hourHeight });
+    expect(screen.getByTestId('hours')).toHaveProp('contentOffset', {
+      x: 0,
+      y: 19 * quietHourHeight,
+    });
   });
 });
