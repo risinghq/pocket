@@ -90,6 +90,23 @@ describe("the phone's calendars", () => {
     ).toBeOnTheScreen();
   });
 
+  it('names the account of calendars that share a name', async () => {
+    const user = userEvent.setup();
+    allow();
+    native.getCalendars.mockResolvedValue([
+      { id: 'home', title: 'Principal', color: '#0B8043', source: { name: 'casa@example.com' } },
+      { id: 'work', title: 'Principal', color: '#0B8043', source: { name: 'oficina@example.com' } },
+      { id: 'google', title: 'Consultas', color: '#0B8043', source: { name: 'casa@example.com' } },
+    ]);
+    await renderWith(await freshStore(now), <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
+
+    expect(await screen.findByText('Principal (casa@example.com)')).toBeOnTheScreen();
+    expect(screen.getByText('Principal (oficina@example.com)')).toBeOnTheScreen();
+    expect(screen.getByText('Consultas')).toBeOnTheScreen();
+  });
+
   it("opens an event in the phone's calendar app", async () => {
     const user = userEvent.setup();
     const openInCalendar = jest.fn(async () => {});
