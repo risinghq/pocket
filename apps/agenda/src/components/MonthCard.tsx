@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
+import { mostInDay } from '../calendar/overload';
 import { shortNameOf } from '../calendar/shortName';
 import { useAgenda } from '../data/AgendaProvider';
 import { useTone } from './useTone';
@@ -66,8 +67,6 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
   );
 }
 
-const mostBadges = 3;
-
 type DayCellProps = {
   day: Day;
   today: Day;
@@ -85,8 +84,8 @@ function DayCell({ day, today, outside, occurrences, onPress }: DayCellProps) {
   const { colors } = useTheme();
   const isToday = day === today;
 
-  const fits = occurrences.length <= mostBadges;
-  const shown = fits ? occurrences : occurrences.slice(0, mostBadges - 1);
+  const fits = occurrences.length <= mostInDay;
+  const shown = fits ? occurrences : occurrences.slice(0, mostInDay - 1);
 
   return (
     <Pressable

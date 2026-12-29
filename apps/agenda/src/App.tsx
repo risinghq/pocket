@@ -5,7 +5,7 @@ import { openAppStore } from './data/openAppStore';
 import type { Store } from './data/store';
 import { sweepAttachments } from './files/attachments';
 import { prepareReminders } from './reminders';
-import { Shell } from './Shell';
+import { Root } from './Root';
 
 /** Opens the store and deletes the files its events no longer hold, before a form can add one. */
 async function openStoreAndSweep(): Promise<Store> {
@@ -32,7 +32,7 @@ export function App() {
     <AppRoot prepare={prepare} look={softLook} fonts={softFontAssets}>
       {(store) => (
         <AgendaProvider store={store}>
-          <Shell />
+          <Root />
         </AgendaProvider>
       )}
     </AppRoot>

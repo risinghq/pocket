@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { EventDraft } from '../src/calendar/model';
 import { repeating } from '../src/calendar/repeat';
 import { Shell } from '../src/Shell';
@@ -45,6 +45,13 @@ async function dragMeeting(event: EventDraft, points: number) {
   await renderWith(store, <Shell />);
 
   await user.press(await screen.findByRole('button', { name: /^jue, 27 de agosto/ }));
+  await liftAndDrag(user, { x: 0, y: points });
+
+  return { user, store };
+}
+
+/** Lifts the meeting of the grid on screen and drags it `by` that far. */
+async function liftAndDrag(user: ReturnType<typeof userEvent.setup>, by: Finger) {
   await user.longPress(
     screen.getByRole('button', { name: /^Revisión de diseño, 3:00 – 4:00 p\. m\./ })
   );
@@ -55,13 +62,12 @@ async function dragMeeting(event: EventDraft, points: number) {
   await fireEvent(screen.getByTestId('day-columns'), 'layout', layout);
 
   const from = { x: 200, y: 400 };
+  const to = { x: from.x + by.x, y: from.y + by.y };
   const grid = screen.getByTestId('time-grid');
   await fireEvent(screen.getByTestId('lifted-event'), 'startShouldSetResponder');
   await fireEvent(grid, 'responderGrant', touch(from));
-  await fireEvent(grid, 'responderMove', touch({ x: 200, y: 400 + points }, from));
-  await fireEvent(grid, 'responderRelease', touch({ x: 200, y: 400 + points }, from));
-
-  return { user, store };
+  await fireEvent(grid, 'responderMove', touch(to, from));
+  await fireEvent(grid, 'responderRelease', touch(to, from));
 }
 
 describe('dragging an event', () => {
@@ -76,6 +82,24 @@ describe('dragging an event', () => {
 
     const { events } = await store.load();
     expect(events).toMatchObject([{ start: at(27, 16, 30), end: at(27, 17, 30) }]);
+  });
+
+  it('lands on the day of the next column when the week leaves one out', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.addEvent({ ...meeting, start: at(28, 15), end: at(28, 16) });
+    await store.addEvent({ ...meeting, title: 'Almuerzo', start: at(30, 12), end: at(30, 13) });
+    await renderWith(store, <Shell />);
+    await user.press(await screen.findByRole('tab', { name: 'Semana' }));
+    expect(screen.queryByRole('button', { name: /^sáb, 29 de agosto/ })).toBeNull();
+
+    // Six columns of 50 points: Monday to Friday, and Sunday.
+    await liftAndDrag(user, { x: 50, y: 0 });
+
+    await waitFor(async () => {
+      const { events } = await store.load();
+      expect(events.map(({ start }) => start)).toContain(at(30, 15));
+    });
   });
 
   it('asks how much of a series moves', async () => {

@@ -20,10 +20,22 @@ export type EventDragOptions = {
 /** How far a finger shakes while it only holds an event, which must not scroll the grid. */
 const slack = 10;
 
-/** The days an event can go across, so that it starts on one of those shown. */
-function daysWithin(days: readonly Day[], start: number, wanted: number): number {
-  const index = daysBetween(days[0]!, dayOf(start));
-  return Math.min(Math.max(wanted, Math.min(0, -index)), days.length - 1 - index);
+function clamp(value: number, least: number, most: number): number {
+  return Math.min(Math.max(value, least), most);
+}
+
+/**
+ * The days an event goes when it crosses `columns`, so that it starts on one of
+ * those shown. The columns of a week that leaves out days are not a day apart.
+ */
+function daysAcross(days: readonly Day[], start: number, columns: number): number {
+  const from = dayOf(start);
+  const column = days.indexOf(from);
+
+  // It began before the first column, and only moves forward.
+  if (column < 0) return clamp(columns, 0, daysBetween(from, days.at(-1)!));
+
+  return daysBetween(from, days[clamp(column + columns, 0, days.length - 1)]!);
 }
 
 /**
@@ -98,7 +110,7 @@ export function useEventDrag({ days, edge, onMove }: EventDragOptions) {
 
       put(
         dragged(drag.from, drag.grip, {
-          days: daysWithin(columns, drag.from.start, across),
+          days: daysAcross(columns, drag.from.start, across),
           minutes: (down / hourHeight) * 60,
         })
       );

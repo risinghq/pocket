@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 import { Shell } from '../src/Shell';
 import { freshStore, renderWith } from './render';
-import { meeting, now } from './samples';
+import { at, meeting, now } from './samples';
 
 describe('the views', () => {
   it('opens a day from the month and adds an event at the half hour tapped', async () => {
@@ -49,9 +49,44 @@ describe('the views', () => {
     await renderWith(store, <Shell />);
 
     await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
-    await user.press(screen.getByRole('switch', { name: 'Mostrar Trabajo' }));
+    await user.press(screen.getByRole('button', { name: 'Trabajo: A la vista' }));
+    await user.press(screen.getByRole('tab', { name: 'Oculto' }));
 
     expect(await screen.findByText('Tu agenda está libre')).toBeOnTheScreen();
+  });
+
+  it('shows a calendar for reference over the hours only when asked', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.addEvent(meeting);
+    await store.showCalendars({ work: 'asked' });
+    await renderWith(store, <Shell />);
+    expect(await screen.findByText('Tu agenda está libre')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Semana' }));
+    expect(screen.queryByRole('button', { name: /^Revisión de diseño/ })).toBeNull();
+
+    await user.press(screen.getByRole('checkbox', { name: 'Trabajo' }));
+    expect(screen.getByRole('button', { name: /^Revisión de diseño/ })).toBeOnTheScreen();
+  });
+
+  it('gives the week a Saturday or a Sunday only when it holds something', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.addEvent({ ...meeting, start: at(29, 10), end: at(29, 11) });
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('tab', { name: 'Semana' }));
+
+    expect(screen.getByRole('button', { name: 'vie, 28 de agosto' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'sáb, 29 de agosto' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'dom, 30 de agosto' })).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Calendarios' }));
+    await user.press(screen.getByRole('tab', { name: 'Siempre' }));
+    expect(
+      await screen.findByRole('button', { name: 'dom, 30 de agosto', includeHiddenElements: true })
+    ).toBeOnTheScreen();
   });
 
   it('finds an event by a guest and opens its day', async () => {

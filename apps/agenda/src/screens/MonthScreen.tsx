@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths, monthOf, type Day } from '../calendar/dates';
 import type { Occurrence } from '../calendar/occurrences';
+import { FullMonthCard } from '../components/FullMonthCard';
 import { MonthCard } from '../components/MonthCard';
 import { MonthChips } from '../components/MonthChips';
 import { Upcoming } from '../components/Upcoming';
@@ -17,6 +18,8 @@ export type MonthScreenProps = {
   onFocus: (day: Day) => void;
   onOpenDay: (day: Day) => void;
   onOpenEvent: (occurrence: Occurrence) => void;
+  /** Opens the calendars. */
+  onCalendars: () => void;
 };
 
 /** What comes next, and the month it falls in. */
@@ -27,6 +30,7 @@ export function MonthScreen({
   onFocus,
   onOpenDay,
   onOpenEvent,
+  onCalendars,
 }: MonthScreenProps) {
   const insets = useSafeAreaInsets();
   const month = monthOf(focus.day);
@@ -47,6 +51,7 @@ export function MonthScreen({
       <View style={styles.header}>{header}</View>
       <Upcoming onOpen={onOpenEvent} />
       <View style={styles.month}>
+        <FullMonthCard today={today} onChoose={onCalendars} />
         <MonthChips month={month} today={today} onChange={showMonth} />
         <MonthCard
           month={month}

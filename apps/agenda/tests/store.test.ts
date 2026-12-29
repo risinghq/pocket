@@ -62,6 +62,25 @@ describe('events', () => {
     ]);
   });
 
+  it('keep out of view the calendars that could once only be hidden', async () => {
+    const db = memoryDatabase();
+    await prepareDatabase(db, migrations.slice(0, 6));
+    await db.execAsync(`
+      UPDATE calendars SET hidden = 1 WHERE id = 'work';
+      INSERT INTO settings (key, value) VALUES ('hiddenPhoneCalendars', '["phone:7","phone:8"]');
+    `);
+
+    const { calendars, settings } = await (await openOn(db)).load();
+
+    expect(calendars.map(({ id, show }) => [id, show])).toEqual([
+      ['personal', 'always'],
+      ['work', 'never'],
+      ['family', 'always'],
+      ['health', 'always'],
+    ]);
+    expect(settings.phoneCalendarShow).toEqual({ 'phone:7': 'never', 'phone:8': 'never' });
+  });
+
   it('keep the marks of a series until its rhythm changes', async () => {
     const store = await openOn();
     const chore: EventDraft = { ...meeting, kind: 'task' };

@@ -70,7 +70,7 @@ describe("the phone's calendars", () => {
     allow();
     await user.press(screen.getByRole('button', { name: 'Ver los calendarios del teléfono' }));
 
-    const shown = await screen.findByRole('switch', { name: 'Mostrar Consultas' });
+    const shown = await screen.findByRole('button', { name: 'Consultas: A la vista' });
     for (const day of ['jue, 27', 'vie, 28', 'sáb, 29']) {
       expect(
         screen.getByRole('button', {
@@ -87,6 +87,7 @@ describe("the phone's calendars", () => {
     ).toBeOnTheScreen();
 
     await user.press(shown);
+    await user.press(screen.getByRole('tab', { name: 'Oculto' }));
     expect(
       await screen.findByRole('button', {
         name: 'jue, 27 de agosto, sin eventos',
@@ -155,17 +156,34 @@ describe("the phone's calendars", () => {
     );
   });
 
-  it('leaves the events of a hidden calendar unread', async () => {
+  it('reads the events of a calendar for reference once they are asked for', async () => {
     const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.showCalendars({ 'phone:google': 'asked' });
     allow();
-    await renderWith(await freshStore(now), <Shell />);
-    await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
-    await user.press(await screen.findByRole('switch', { name: 'Mostrar Consultas' }));
-
     native.listEvents.mockClear();
-    await appGoes('active');
+    await renderWith(store, <Shell />);
 
+    await user.press(await screen.findByRole('tab', { name: 'Semana' }));
+    const chip = await screen.findByRole('checkbox', { name: 'Consultas' });
     expect(native.listEvents).not.toHaveBeenCalled();
+
+    await user.press(chip);
+    expect(await screen.findByRole('button', { name: /^Dentista/ })).toBeOnTheScreen();
+  });
+
+  it('finds an event of a calendar for reference and opens its day with it', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.showCalendars({ 'phone:google': 'asked' });
+    allow();
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Buscar' }));
+    await user.type(screen.getByLabelText('Título, lugar o persona'), 'dent');
+    await user.press(await screen.findByRole('button', { name: 'Dentista, Mañana' }));
+
+    expect(await screen.findByRole('button', { name: /^Dentista, 10:00/ })).toBeOnTheScreen();
   });
 
   it('points to the settings when the system no longer asks', async () => {

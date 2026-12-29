@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Alert, AppState } from 'react-native';
 import type { Day } from '../calendar/dates';
 import {
@@ -9,6 +17,7 @@ import {
   type Mark,
   type PhoneAgenda,
   type Settings,
+  type Showing,
   type StoredAgenda,
 } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
@@ -37,10 +46,9 @@ export interface AgendaActions {
   deleteEvent: (occurrence: Occurrence, scope: Scope) => Promise<boolean>;
   markOccurrence: (eventId: string, index: number, mark: Mark | null) => Promise<boolean>;
   saveCalendar: (draft: CalendarDraft, id?: string) => Promise<boolean>;
-  hideCalendar: (id: string, hidden: boolean) => Promise<boolean>;
   deleteCalendar: (id: string, heirId: string) => Promise<boolean>;
-  /** Shows or hides a calendar of the phone. */
-  hidePhoneCalendar: (id: string, hidden: boolean) => Promise<boolean>;
+  /** Changes where calendars show, agenda's own and the phone's, by id. */
+  showCalendars: (changes: Readonly<Record<string, Showing>>) => Promise<boolean>;
   /** Lets agenda change a calendar of the phone, once the system allows it, or stops it. */
   editPhoneCalendar: (id: string, editable: boolean) => Promise<boolean>;
   updateSettings: (change: Partial<Settings>) => Promise<boolean>;
@@ -51,6 +59,9 @@ export interface AgendaActions {
 type AgendaState = AgendaActions & {
   agenda: Agenda;
   now: () => number;
+  /** The calendars for reference the person is looking at, by id. Closing the app forgets them. */
+  asked: ReadonlySet<string>;
+  askFor: (id: string, wanted: boolean) => void;
   /** Asks to read the phone's calendars and shows them once allowed. */
   connectPhone: () => Promise<void>;
   /** Reads the phone's events around `day`. Those around today are always there. */
@@ -62,12 +73,12 @@ type AgendaState = AgendaActions & {
 const AgendaContext = createContext<AgendaState | null>(null);
 
 function withPhone(stored: StoredAgenda, phone: PhoneAgenda): Agenda {
-  const hidden = new Set(stored.settings.hiddenPhoneCalendars);
-  const picked = new Set(stored.settings.editablePhoneCalendars);
+  const { phoneCalendarShow, editablePhoneCalendars } = stored.settings;
+  const picked = new Set(editablePhoneCalendars);
 
   const calendars = phone.calendars.map((calendar) => ({
     ...calendar,
-    hidden: hidden.has(calendar.id),
+    show: phoneCalendarShow[calendar.id] ?? calendar.show,
     editable: calendar.writable && picked.has(calendar.id),
   }));
   const editable = new Set(calendars.filter((each) => each.editable).map(({ id }) => id));
@@ -84,6 +95,17 @@ function withPhone(stored: StoredAgenda, phone: PhoneAgenda): Agenda {
 function withId(ids: readonly string[], id: string, included: boolean): string[] {
   const others = ids.filter((other) => other !== id);
   return included ? [...others, id] : others;
+}
+
+/** The phone's calendars whose events no view needs now. A search looks through those for reference. */
+function unseen(
+  shows: Readonly<Record<string, Showing>>,
+  asked: ReadonlySet<string>,
+  searching: boolean
+): string[] {
+  return Object.entries(shows)
+    .filter(([id, show]) => show === 'never' || (show === 'asked' && !searching && !asked.has(id)))
+    .map(([id]) => id);
 }
 
 function explainUnsaved(error: unknown) {
@@ -137,12 +159,6 @@ function actionsOn(
     return change(store.updateSettings({ editablePhoneCalendars }));
   }
 
-  async function hidePhoneCalendar(id: string, hidden: boolean): Promise<boolean> {
-    const { settings } = await store.load();
-    const hiddenPhoneCalendars = withId(settings.hiddenPhoneCalendars, id, hidden);
-    return change(store.updateSettings({ hiddenPhoneCalendars }));
-  }
-
   async function askForReminders() {
     if (!(await allowNotifications()) || !(await lacksExactAlarms())) return;
 
@@ -193,9 +209,8 @@ function actionsOn(
     markOccurrence: (eventId, index, mark) => change(store.markOccurrence(eventId, index, mark)),
     saveCalendar: (draft, id) =>
       change(id ? store.updateCalendar(id, draft) : store.addCalendar(draft)),
-    hideCalendar: (id, hidden) => change(store.hideCalendar(id, hidden)),
     deleteCalendar: (id, heirId) => change(store.deleteCalendar(id, heirId)),
-    hidePhoneCalendar,
+    showCalendars: (changes) => change(store.showCalendars(changes)),
     editPhoneCalendar,
     updateSettings: (settings) => change(store.updateSettings(settings)),
     replaceAll: (agenda) => saved(agenda.events, store.replaceAll(agenda)),
@@ -209,10 +224,22 @@ function actionsOn(
  */
 export function AgendaProvider({ store, children }: { store: Store; children: ReactNode }) {
   const [stored, setStored] = useState<StoredAgenda | null>(null);
-  const { phone, connect, allowChanges, reread, showChange, reach, reachSearch } = usePhone(
-    store.now,
-    stored?.settings.hiddenPhoneCalendars ?? null
+  const [asked, setAsked] = useState<ReadonlySet<string>>(() => new Set());
+  const [searching, reachSearch] = useState(false);
+
+  const phoneCalendarShow = stored?.settings.phoneCalendarShow;
+  const view = useMemo(
+    () => phoneCalendarShow && { skipped: unseen(phoneCalendarShow, asked, searching), searching },
+    [phoneCalendarShow, asked, searching]
   );
+  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(
+    store.now,
+    view ?? null
+  );
+
+  const askFor = useCallback((id: string, wanted: boolean) => {
+    setAsked((current) => new Set(withId([...current], id, wanted)));
+  }, []);
   const actions = useMemo(
     () => actionsOn(store, setStored, { allowChanges, reread, showChange }),
     [store, allowChanges, reread, showChange]
@@ -248,11 +275,13 @@ export function AgendaProvider({ store, children }: { store: Store; children: Re
         ...actions,
         agenda: withPhone(stored, phone),
         now: store.now,
+        asked,
+        askFor,
         connectPhone: connect,
         reachDay: reach,
         reachSearch,
       },
-    [actions, stored, phone, store, connect, reach, reachSearch]
+    [actions, stored, phone, store, asked, askFor, connect, reach]
   );
   if (!value) return null;
 

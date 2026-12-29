@@ -70,7 +70,10 @@ function calendarsFor({ calendars, phone }: Agenda, kind: EventKind, edited?: Ca
   if (edited?.phone) return phone.calendars.filter(({ id }) => id === edited.calendarId);
   if (edited || kind !== 'event') return calendars;
 
-  return [...calendars, ...phone.calendars.filter(({ editable, hidden }) => editable && !hidden)];
+  return [
+    ...calendars,
+    ...phone.calendars.filter(({ editable, show }) => editable && show !== 'never'),
+  ];
 }
 
 export type EventSheetProps = {

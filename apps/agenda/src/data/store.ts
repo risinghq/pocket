@@ -5,24 +5,28 @@ import {
   type Database,
   type SqlValue,
 } from '@rising/store';
-import type { Tone } from '@rising/ui';
 import { fromUtcDay, toUtcDay } from '../calendar/dates';
-import type {
-  Calendar,
-  CalendarEvent,
-  EventDraft,
-  EventKind,
-  Every,
-  Mark,
-  OccurrenceMark,
-  Settings,
-  StoredAgenda,
+import {
+  isPhoneCalendar,
+  type Calendar,
+  type CalendarEvent,
+  type EventDraft,
+  type EventKind,
+  type Every,
+  type Mark,
+  type OccurrenceMark,
+  type Settings,
+  type Showing,
+  type StoredAgenda,
 } from '../calendar/model';
 
 export const defaultSettings: Settings = {
   weekStart: 1,
   exactAlarmsAsked: false,
-  hiddenPhoneCalendars: [],
+  onboarded: false,
+  calendarsChosen: false,
+  fullWeek: false,
+  phoneCalendarShow: {},
   editablePhoneCalendars: [],
 };
 
@@ -92,15 +96,19 @@ export const migrations: readonly string[] = [
   UPDATE events SET reminders = json_array(reminder) WHERE reminder IS NOT NULL;
   ALTER TABLE events DROP COLUMN reminder;
   `,
-];
+  `
+  ALTER TABLE calendars ADD COLUMN show TEXT NOT NULL DEFAULT 'always'
+    CHECK (show IN ('always', 'asked', 'never'));
+  UPDATE calendars SET show = 'never' WHERE hidden = 1;
+  ALTER TABLE calendars DROP COLUMN hidden;
 
-interface CalendarRow {
-  id: string;
-  name: string;
-  tone: Tone;
-  position: number;
-  hidden: number;
-}
+  INSERT INTO settings (key, value)
+  SELECT 'phoneCalendarShow', json_group_object(turned_off.value, 'never')
+  FROM settings, json_each(settings.value) AS turned_off
+  WHERE settings.key = 'hiddenPhoneCalendars';
+  DELETE FROM settings WHERE key = 'hiddenPhoneCalendars';
+  `,
+];
 
 interface EventRow {
   id: string;
@@ -194,8 +202,8 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
   await prepareDatabase(db, migrations);
 
   async function load(): Promise<StoredAgenda> {
-    const calendars = await db.getAllAsync<CalendarRow>(
-      'SELECT id, name, tone, position, hidden FROM calendars ORDER BY position, id',
+    const calendars = await db.getAllAsync<Calendar>(
+      'SELECT id, name, tone, position, show FROM calendars ORDER BY position, id',
       []
     );
     const events = await db.getAllAsync<EventRow>('SELECT * FROM events ORDER BY start_at, id', []);
@@ -205,13 +213,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     );
 
     return {
-      calendars: calendars.map(({ id, name, tone, position, hidden }) => ({
-        id,
-        name,
-        tone,
-        position,
-        hidden: hidden === 1,
-      })),
+      calendars,
       events: events.map(eventOf),
       marks,
       settings: await readSettings(db, defaultSettings),
@@ -246,8 +248,8 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     await db.withTransactionAsync(async () => {
       await db.execAsync('DELETE FROM events; DELETE FROM calendars;');
 
-      for (const { id, name, tone, position, hidden } of calendars) {
-        await insert('calendars', { id, name, tone, position, hidden: hidden ? 1 : 0 });
+      for (const { id, name, tone, position, show } of calendars) {
+        await insert('calendars', { id, name, tone, position, show });
       }
       for (const event of events) {
         await insert('events', { id: event.id, ...columnsOf(event) });
@@ -401,8 +403,23 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     await db.runAsync('UPDATE calendars SET name = ?, tone = ? WHERE id = ?', [name, tone, id]);
   }
 
-  async function hideCalendar(id: string, hidden: boolean): Promise<void> {
-    await db.runAsync('UPDATE calendars SET hidden = ? WHERE id = ?', [hidden ? 1 : 0, id]);
+  /** Changes where calendars show, agenda's own and the phone's, by id. */
+  async function showCalendars(changes: Readonly<Record<string, Showing>>): Promise<void> {
+    const entries = Object.entries(changes);
+    const ofPhone = entries.filter(([id]) => isPhoneCalendar(id));
+
+    await db.withTransactionAsync(async () => {
+      for (const [id, show] of entries) {
+        // oxlint-disable-next-line no-await-in-loop -- the writes share one transaction.
+        await db.runAsync('UPDATE calendars SET show = ? WHERE id = ?', [show, id]);
+      }
+    });
+    if (ofPhone.length === 0) return;
+
+    const { phoneCalendarShow } = await readSettings(db, defaultSettings);
+    await updateSettings({
+      phoneCalendarShow: { ...phoneCalendarShow, ...Object.fromEntries(ofPhone) },
+    });
   }
 
   /** Moves the calendar's events to `heirId` and deletes it. */
@@ -432,7 +449,7 @@ export async function openStore(db: Database, { newId, now = Date.now }: StoreOp
     markOccurrence,
     addCalendar,
     updateCalendar,
-    hideCalendar,
+    showCalendars,
     deleteCalendar,
     updateSettings,
   };

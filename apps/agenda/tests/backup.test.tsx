@@ -87,7 +87,7 @@ describe('a backup', () => {
     reportFile().delete();
     const other = await freshStore(now);
     await other.addEvent({ ...meeting, title: 'Sobra' });
-    await other.updateSettings({ hiddenPhoneCalendars: ['7'] });
+    await other.showCalendars({ 'phone:7': 'never' });
     await renderWith(other, <Shell />);
     picksFile();
     await pressInCalendars('Restaurar una copia');
@@ -99,7 +99,7 @@ describe('a backup', () => {
         ...saved,
         settings: {
           ...saved.settings,
-          hiddenPhoneCalendars: ['7'],
+          phoneCalendarShow: { 'phone:7': 'never' },
           exactAlarmsAsked: expect.any(Boolean),
         },
       });

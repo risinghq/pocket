@@ -6,6 +6,9 @@ name: Add an event that repeats, find it, and see it in every view
     permissions:
       notifications: allow
 
+- tapOn: 'Empezar'
+- tapOn: 'Ahora no'
+
 - assertVisible: 'Tu agenda está libre'
 - tapOn: 'Nuevo evento'
 - tapOn: 'Título'
@@ -31,12 +34,14 @@ name: Add an event that repeats, find it, and see it in every view
 - tapOn: 'Cerrar'
 
 - tapOn: 'Calendarios'
-- tapOn: 'Mostrar Personal'
+- tapOn: 'Personal: A la vista'
+- tapOn: 'Oculto'
 - back
 - assertVisible: 'Tu agenda está libre'
 
 - tapOn: 'Calendarios'
-- tapOn: 'Mostrar Personal'
+- tapOn: 'Personal: Oculto'
+- tapOn: 'A la vista'
 - back
 - tapOn: 'Caminata, .*'
 - scrollUntilVisible:

@@ -44,31 +44,37 @@ export interface Phone extends Pick<PhoneReader, 'reread' | 'showChange'> {
   allowChanges: () => Promise<boolean>;
   /** Reads the events around `day` as well. */
   reach: (day: Day) => void;
-  /** Reads a year back and a year ahead while the person searches. */
-  reachSearch: (searching: boolean) => void;
+}
+
+export interface PhoneView {
+  /** The calendars whose events are not needed. */
+  skipped: readonly string[];
+  /** Whether to read a year back and a year ahead. */
+  searching: boolean;
 }
 
 /**
  * What the phone's own calendars hold, once the person allows it. Another app
- * changes them, so they are read again on every return to this one. `skipped`
- * names the calendars whose events are not needed, or is null until the
- * settings that say so are loaded.
+ * changes them, so they are read again on every return to this one. `view` is
+ * null until the settings that decide it are loaded.
  */
-export function usePhone(clock: () => number, skipped: readonly string[] | null): Phone {
+export function usePhone(clock: () => number, view: PhoneView | null): Phone {
   const [phone, setPhone] = useState(nothing);
   const [reader] = useState(() => phoneReader(readAllowed, setPhone));
-  const view = useRef({ focus: clock(), searching: false, skipped });
+  const latest = useRef({ focus: clock(), view });
 
   const look = useCallback(async () => {
-    const { focus, searching, skipped: unseen } = view.current;
-    if (unseen)
-      await reader.want({ months: monthsFor(clock(), focus, searching), skipped: unseen });
+    const { focus, view: wanted } = latest.current;
+    if (!wanted) return;
+
+    const { skipped, searching } = wanted;
+    await reader.want({ months: monthsFor(clock(), focus, searching), skipped });
   }, [reader, clock]);
 
   useEffect(() => {
-    view.current.skipped = skipped;
+    latest.current.view = view;
     void look();
-  }, [look, skipped]);
+  }, [look, view]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -99,15 +105,7 @@ export function usePhone(clock: () => number, skipped: readonly string[] | null)
 
   const reach = useCallback(
     (day: Day) => {
-      view.current.focus = day;
-      void look();
-    },
-    [look]
-  );
-
-  const reachSearch = useCallback(
-    (searching: boolean) => {
-      view.current.searching = searching;
+      latest.current.focus = day;
       void look();
     },
     [look]
@@ -121,8 +119,7 @@ export function usePhone(clock: () => number, skipped: readonly string[] | null)
       reread: reader.reread,
       showChange: reader.showChange,
       reach,
-      reachSearch,
     }),
-    [phone, connect, allowChanges, reader, reach, reachSearch]
+    [phone, connect, allowChanges, reader, reach]
   );
 }
