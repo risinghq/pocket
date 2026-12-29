@@ -1,14 +1,9 @@
 import * as Calendar from 'expo-calendar';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { minute, toUtcDay } from '../calendar/dates';
-import {
-  isEditable,
-  systemCalendarId,
-  type CalendarEvent,
-  type EventDraft,
-} from '../calendar/model';
+import { systemCalendarId, type CalendarEvent, type EventDraft } from '../calendar/model';
 import { phoneZone } from '../calendar/zones';
-import { askForCalendars, eventOf, type Access } from './phoneCalendars';
+import { askForCalendars, eventOf, guestsOf, type Access } from './phoneCalendars';
 
 /** What a change left of an event of the phone: `event` is null once it is deleted. */
 export type PhoneChange = { phoneId: string; event: CalendarEvent | null };
@@ -77,25 +72,11 @@ function changedParts(
   return Object.assign({}, ...changed);
 }
 
-async function withGuests(event: Calendar.ExpoCalendarEvent): Promise<boolean> {
-  const attendees = await event.getAttendees();
-  // Some accounts list the person who made the event, even when it has no guests.
-  return attendees.some(({ role }) => role !== Calendar.AttendeeRole.ORGANIZER);
-}
-
-/** Whether agenda can change the event. Its guests are only known by asking for each event. */
-export async function canChange(event: CalendarEvent): Promise<boolean> {
-  if (!event.phone) return true;
-  if (!isEditable(event)) return false;
-
-  return !(await withGuests(await Calendar.ExpoCalendarEvent.get(event.phone.id)));
-}
-
 async function changeable({ phone }: CalendarEvent): Promise<Calendar.ExpoCalendarEvent> {
   if (!phone?.editable) throw new Error('agenda may not change this event.');
 
   const event = await Calendar.ExpoCalendarEvent.get(phone.id);
-  if (await withGuests(event)) throw new GuestsError();
+  if ((await guestsOf(event)).length > 0) throw new GuestsError();
   return event;
 }
 

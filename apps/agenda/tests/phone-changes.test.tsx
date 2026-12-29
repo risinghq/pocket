@@ -30,7 +30,7 @@ const dentist = {
 type PhoneEvent = typeof dentist & { recurrenceRule?: object };
 
 /** A phone with one calendar, which holds `event` and takes the changes to it. */
-function phoneWith(event: PhoneEvent, attendees: { role: string }[] = []) {
+function phoneWith(event: PhoneEvent, attendees: { role: string; name?: string }[] = []) {
   const createEvent = jest.fn(async (details: Partial<PhoneEvent>) => ({
     ...dentist,
     id: 'new',
@@ -129,6 +129,7 @@ describe("changing the phone's calendars", () => {
     const user = await openPicked();
 
     await openDentist(user);
+    await user.press(await screen.findByRole('button', { name: 'Editar' }));
     await user.type(await screen.findByDisplayValue('Dentista'), ' nuevo');
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -142,6 +143,7 @@ describe("changing the phone's calendars", () => {
     const user = await openPicked();
 
     await openDentist(user);
+    await user.press(await screen.findByRole('button', { name: 'Editar' }));
     await user.press(await screen.findByRole('button', { name: 'Eliminar' }));
     const confirm = alert.mock.calls.at(-1)![2]!.find(({ text }) => text === 'Eliminar')!;
     await act(async () => confirm.onPress!());
@@ -152,14 +154,33 @@ describe("changing the phone's calendars", () => {
 
   it.each([
     ['of a series', { ...dentist, recurrenceRule: { frequency: 'weekly' } }, []],
-    ['with guests', dentist, [{ role: 'organizer' }, { role: 'attendee' }]],
-  ])("opens an event %s in the phone's app", async (_, event, attendees) => {
+    ['with guests', dentist, [{ role: 'organizer' }, { role: 'attendee', name: 'Ana' }]],
+  ])("leaves the changes to an event %s to the phone's app", async (_, event, attendees) => {
     const { openInCalendar } = phoneWith(event, attendees);
     const user = await openPicked();
 
     await openDentist(user);
+    if (attendees.length > 0) expect(await screen.findByText('Ana')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: 'Abrir en la app de calendario' }));
 
     await waitFor(() => expect(openInCalendar).toHaveBeenCalledTimes(1));
+  });
+
+  it('asks before it edits a calendar the person has not picked', async () => {
+    phoneWith(dentist);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const store = await freshStore(now);
+    const user = userEvent.setup();
+    await renderWith(store, <Shell />);
+
+    await openDentist(user);
+    await user.press(await screen.findByRole('button', { name: 'Editar' }));
     expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+    const allow = alert.mock.calls.at(-1)![2]!.find(({ text }) => text === 'Permitir')!;
+    await act(async () => allow.onPress!());
+
+    expect(await screen.findByRole('button', { name: 'Guardar' })).toBeOnTheScreen();
+    expect((await store.load()).settings.editablePhoneCalendars).toEqual(['phone:google']);
   });
 });

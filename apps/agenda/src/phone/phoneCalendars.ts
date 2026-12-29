@@ -55,14 +55,29 @@ function remindersOf({ alarms }: Calendar.ExpoCalendarEvent): number[] {
   return [...new Set(minutes)].sort((a, b) => a - b);
 }
 
+/** The names of the people invited to the event. */
+export async function guestsOf(event: Calendar.ExpoCalendarEvent): Promise<string[]> {
+  const attendees = await event.getAttendees();
+
+  // Some accounts list the person who made the event, even when it has no guests.
+  return attendees
+    .filter(({ role }) => role !== Calendar.AttendeeRole.ORGANIZER)
+    .map(({ name, email }) => name || email || 'Sin nombre');
+}
+
+export async function readGuests(phoneId: string): Promise<string[]> {
+  return guestsOf(await Calendar.ExpoCalendarEvent.get(phoneId));
+}
+
 export function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
   const start = new Date(event.startDate).getTime();
   const end = new Date(event.endDate).getTime();
+  const repeats = inSeries(event);
 
   return {
     // Every time a repeating event happens carries the same id.
     id: `phone:${event.id}:${start}`,
-    phone: { id: event.id, editable: !inSeries(event) },
+    phone: { id: event.id, inSeries: repeats, editable: !repeats },
     kind: 'event',
     title: event.title || 'Sin título',
     shortName: '',

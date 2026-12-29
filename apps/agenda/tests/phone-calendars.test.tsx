@@ -122,6 +122,8 @@ describe("the phone's calendars", () => {
 
     await user.press(await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' }));
     await user.press(screen.getByRole('button', { name: /^Dentista/ }));
+    expect(openInCalendar).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: 'Abrir en la app de calendario' }));
 
     expect(getEvent).toHaveBeenCalledWith('7');
     expect(openInCalendar).toHaveBeenCalled();

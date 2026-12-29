@@ -1,6 +1,6 @@
 import { expect, it } from '@jest/globals';
+import { callName } from '../src/calendar/callName';
 import { shortNameOf } from '../src/calendar/shortName';
-import { callName } from '../src/form/callName';
 
 it.each([
   ['Retro', 'Retro'],

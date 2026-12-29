@@ -9,17 +9,16 @@ import {
   useTheme,
 } from '@rising/ui';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { atMinute, dayOf, hour, minute, type Day } from './calendar/dates';
 import type { Occurrence } from './calendar/occurrences';
 import { CalendarsSheet } from './calendars/CalendarsSheet';
 import { Header } from './components/Header';
 import { useAgenda } from './data/AgendaProvider';
+import { EventView } from './event/EventView';
 import { EventSheet } from './form/EventSheet';
 import { barHeight, pageMargin } from './layout';
-import { openInPhone } from './phone/phoneCalendars';
-import { canChange } from './phone/writePhone';
 import { GridScreen } from './screens/GridScreen';
 import { MonthScreen } from './screens/MonthScreen';
 import { SearchSheet } from './screens/SearchSheet';
@@ -60,7 +59,8 @@ export function Shell() {
     if (focus.day === lastToday) setFocus({ day: today, forward: true });
   }
 
-  // The sheet edits an occurrence, or starts an event at a moment.
+  const view = useSheet<Occurrence>();
+  // The form edits an occurrence, or starts an event at a moment.
   const event = useSheet<Occurrence | number>();
   const calendars = useSheet();
   const search = useSheet();
@@ -82,16 +82,9 @@ export function Shell() {
     if (!allDay) setFocus((current) => ({ ...current, found: start }));
   }
 
-  async function openEvent(occurrence: Occurrence) {
-    const { phone } = occurrence.event;
-    if (!phone) return event.show(occurrence);
-
-    try {
-      if (await canChange(occurrence.event)) event.show(occurrence);
-      else await openInPhone(phone.id);
-    } catch {
-      Alert.alert('No se pudo abrir el evento', 'Búscalo en la app de calendario del teléfono.');
-    }
+  function edit(occurrence: Occurrence) {
+    view.hide();
+    event.show(occurrence);
   }
 
   useEffect(() => reachDay(focus.day), [reachDay, focus.day]);
@@ -119,7 +112,7 @@ export function Shell() {
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
-          onOpenEvent={openEvent}
+          onOpenEvent={view.show}
           onCalendars={() => calendars.show()}
         />
       ) : (
@@ -130,7 +123,7 @@ export function Shell() {
           focus={focus}
           onFocus={goTo}
           onOpenDay={openDay}
-          onOpenEvent={openEvent}
+          onOpenEvent={view.show}
           onAddAt={event.show}
         />
       )}
@@ -156,6 +149,15 @@ export function Shell() {
         />
       </View>
 
+      {view.value === undefined ? null : (
+        <EventView
+          key={`view ${view.session}`}
+          visible={view.open}
+          onClose={view.hide}
+          occurrence={view.value}
+          onEdit={edit}
+        />
+      )}
       {event.value === undefined ? null : (
         <EventSheet
           key={event.session}

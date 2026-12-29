@@ -31,6 +31,7 @@ describe('an existing event', () => {
 
     const [next] = await screen.findAllByRole('button', { name: /^Revisión de diseño, Jue 27/ });
     await user.press(next!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.press(screen.getByRole('button', { name: /^Empieza/ }));
     await user.press(screen.getAllByRole('button', { name: 'vie, 28 de agosto' }).at(-1)!);
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
@@ -55,6 +56,7 @@ describe('an existing event', () => {
 
     const [next] = await screen.findAllByRole('button', { name: /^Revisión de diseño, Jue 27/ });
     await user.press(next!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     const title = screen.getByDisplayValue('Revisión de diseño');
     await user.clear(title);
     await user.type(title, 'Comité');
@@ -79,6 +81,7 @@ describe('an existing event', () => {
 
     const [next] = await screen.findAllByRole('button', { name: /^Revisión de diseño, Jue 27/ });
     await user.press(next!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.press(screen.getByRole('button', { name: 'Eliminar' }));
     await user.press(screen.getByRole('button', { name: 'Este y los siguientes' }));
 
@@ -102,6 +105,7 @@ describe('an existing event', () => {
 
     const [next] = await screen.findAllByRole('button', { name: /^Revisión de diseño/ });
     await user.press(next!);
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.press(screen.getByRole('button', { name: 'Cada semana' }));
     await user.press(screen.getByRole('radio', { name: 'No' }));
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
@@ -121,6 +125,7 @@ describe('an existing event', () => {
     await renderWith(store, <Shell />);
 
     await user.press(await screen.findByRole('button', { name: /^Revisión de diseño/ }));
+    await user.press(screen.getByRole('button', { name: 'Editar' }));
     await user.press(screen.getByRole('button', { name: 'Eliminar' }));
     await answerDialog('Eliminar');
 
