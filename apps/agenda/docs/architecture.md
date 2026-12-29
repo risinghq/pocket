@@ -78,7 +78,8 @@ The person chooses how far a change or a deletion reaches:
 Holding an event of the hour grid lifts it: a copy with a handle on each end is
 drawn over the columns, and the event stays faint in its place. The touch that
 lifted it can go on as a drag. Times land on quarters of an hour, and each end
-stays within its day. The phone's events cannot be lifted.
+stays within its day. An event of the phone lifts only when agenda may change
+it.
 
 One responder on the grid, [`useEventDrag`](../src/components/useEventDrag.ts),
 follows every drag. The event and its handles only name the part a touch began
@@ -120,6 +121,9 @@ both together, so every view and the search show them. The system already gives
 each time a repeating event happens, so these events never repeat here. Whole
 years are read: the ones around today and around every day the person has gone
 to. The search finds the phone's events in those years only.
+
+Two accounts can each have a calendar with the same name. Those show their
+account after the name.
 
 The calendars are read again on every return to the app. A read can take seconds
 on a full calendar, so a change agenda makes puts only its own event in place.

@@ -80,6 +80,12 @@ export function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
   };
 }
 
+/** The name of a calendar, with its account when another calendar has the same name. */
+function nameOf(calendar: Calendar.ExpoCalendar, all: readonly Calendar.ExpoCalendar[]): string {
+  const shared = all.some(({ id, title }) => id !== calendar.id && title === calendar.title);
+  return shared ? `${calendar.title} (${calendar.source.name})` : calendar.title;
+}
+
 /**
  * Everything the phone's calendars hold from the start of `firstYear` to the
  * end of `lastYear`. Which of them the person hides or lets agenda change is
@@ -107,12 +113,12 @@ export async function readPhone(firstYear: number, lastYear: number): Promise<Ph
 
   return {
     connected: true,
-    calendars: calendars.map(({ id, title, color, allowsModifications }) => ({
-      id: phoneCalendarId(id),
-      name: title,
-      tone: nearestTone(color),
+    calendars: calendars.map((calendar) => ({
+      id: phoneCalendarId(calendar.id),
+      name: nameOf(calendar, calendars),
+      tone: nearestTone(calendar.color),
       hidden: false,
-      writable: allowsModifications,
+      writable: calendar.allowsModifications,
       editable: false,
     })),
     // An event over New Year comes with both years.
