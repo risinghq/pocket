@@ -56,8 +56,8 @@ describe('the welcome', () => {
     allow();
     await user.press(screen.getByRole('button', { name: 'Conectar mis calendarios' }));
 
-    expect(await screen.findByRole('button', { name: 'Sala 2: De consulta' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Principal: A la vista' })).toBeOnTheScreen();
+    expect(await screen.findByRole('switch', { name: 'Sala 2' })).toBeChecked();
+    expect(screen.getAllByText(/^De consulta/)).toHaveLength(1);
 
     await user.press(screen.getByRole('button', { name: 'Listo' }));
     expect(await screen.findByText('Tu agenda está libre')).toBeOnTheScreen();

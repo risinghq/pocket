@@ -14,6 +14,7 @@ import { useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { defaultCalendar, type Calendar } from '../calendar/model';
 import { useAgenda } from '../data/AgendaProvider';
+import { ReferenceField } from './ReferenceField';
 
 const toneLabels: Record<Tone, string> = {
   sky: 'Celeste',
@@ -33,7 +34,7 @@ export type CalendarFormProps = {
 };
 
 export function CalendarForm({ calendar, onDone }: CalendarFormProps) {
-  const { agenda, saveCalendar, deleteCalendar } = useAgenda();
+  const { agenda, saveCalendar, deleteCalendar, showCalendars } = useAgenda();
   const [name, setName] = useState(calendar?.name ?? '');
   const [tone, setTone] = useState<Tone>(calendar?.tone ?? 'purple');
   const saving = useRef(false);
@@ -74,6 +75,15 @@ export function CalendarForm({ calendar, onDone }: CalendarFormProps) {
         />
       </FieldGroup>
       <ToneChoice value={tone} onChange={setTone} />
+      {calendar ? (
+        <FieldGroup>
+          <ReferenceField
+            value={calendar.show === 'asked'}
+            disabled={calendar.show === 'never'}
+            onChange={(asked) => void showCalendars({ [calendar.id]: asked ? 'asked' : 'always' })}
+          />
+        </FieldGroup>
+      ) : null}
       <Button label="Guardar" disabled={name.trim() === ''} onPress={() => void save()} />
       {calendar && heir ? (
         <Button

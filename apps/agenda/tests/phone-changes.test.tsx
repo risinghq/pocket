@@ -95,8 +95,13 @@ describe("changing the phone's calendars", () => {
     await user.press(screen.getByRole('button', { name: 'Cerrar' }));
 
     await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
-    expect(screen.queryByRole('switch', { name: 'Editar Feriados' })).toBeNull();
-    await user.press(await screen.findByRole('switch', { name: 'Editar Consultas' }));
+    await user.press(await screen.findByRole('button', { name: 'Opciones de Feriados' }));
+    expect(screen.getByRole('switch', { name: 'De consulta' })).toBeOnTheScreen();
+    expect(screen.queryByRole('switch', { name: 'Crear y editar desde agenda' })).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Volver' }));
+    await user.press(screen.getByRole('button', { name: 'Opciones de Consultas' }));
+    await user.press(screen.getByRole('switch', { name: 'Crear y editar desde agenda' }));
 
     await waitFor(async () => {
       const { settings } = await store.load();
@@ -111,6 +116,7 @@ describe("changing the phone's calendars", () => {
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
     await user.type(await screen.findByPlaceholderText('Título'), 'Control');
     await user.press(screen.getByRole('radio', { name: 'Consultas' }));
+    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     expect(screen.queryByPlaceholderText(/^Nombre corto/)).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
 

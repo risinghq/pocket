@@ -50,8 +50,7 @@ describe('the views', () => {
     await renderWith(store, <Shell />);
 
     await user.press(await screen.findByRole('button', { name: 'Calendarios' }));
-    await user.press(screen.getByRole('button', { name: 'Trabajo: A la vista' }));
-    await user.press(screen.getByRole('tab', { name: 'Oculto' }));
+    await user.press(screen.getByRole('switch', { name: 'Trabajo' }));
 
     expect(await screen.findByText('Tu agenda está libre')).toBeOnTheScreen();
   });
@@ -84,6 +83,7 @@ describe('the views', () => {
     expect(screen.queryByRole('button', { name: 'dom, 30 de agosto' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Calendarios' }));
+    await user.press(screen.getByRole('button', { name: 'Ajustes' }));
     await user.press(screen.getByRole('tab', { name: 'Siempre' }));
     expect(
       await screen.findByRole('button', { name: 'dom, 30 de agosto', includeHiddenElements: true })

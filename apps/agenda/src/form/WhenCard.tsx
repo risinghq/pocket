@@ -27,7 +27,6 @@ import {
 import { MonthPicker } from './MonthPicker';
 import { RepeatField } from './RepeatField';
 import { TimePicker } from './TimePicker';
-import { ZoneField } from './ZoneField';
 
 type Edge = 'start' | 'end';
 
@@ -44,13 +43,13 @@ export type WhenCardProps = {
   weekStart: WeekStart;
 };
 
-/** When an event is: its two ends, each opening its own picker, on whose clock, and how it repeats. */
+/** When an event is: its two ends, each opening its own picker, and how it repeats. */
 export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) {
   const { colors } = useTheme();
   const [editing, setEditing] = useState<Edge | null>(null);
 
   const { kind } = fields;
-  const { allDay, repeat, start, end } = settle(fields);
+  const { allDay, repeat } = settle(fields);
   const open = kind === 'event' ? editing : editing && 'start';
 
   function tile(edge: Edge, label: string) {
@@ -112,13 +111,6 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
               />
             }
           />
-          {allDay ? null : (
-            <ZoneField
-              value={fields.zone}
-              span={{ start, end }}
-              onChange={(zone) => onChange({ ...fields, zone })}
-            />
-          )}
           {isPhoneCalendar(fields.calendarId) ? null : (
             <RepeatField
               value={repeat}

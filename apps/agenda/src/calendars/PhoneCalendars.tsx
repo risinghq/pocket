@@ -1,55 +1,51 @@
-import { FieldGroup, space, Text } from '@rising/ui';
-import { StyleSheet, View } from 'react-native';
+import { Field, FieldGroup, Text } from '@rising/ui';
+import { Alert } from 'react-native';
 import { useAgenda } from '../data/AgendaProvider';
 import { ActionRow } from './ActionRow';
 import { CalendarRow } from './CalendarRow';
 
+function explainMissing() {
+  Alert.alert(
+    '¿Falta un calendario?',
+    'agenda ve los que están encendidos en la app de calendario de tu teléfono. Enciéndelo ahí y vuelve.'
+  );
+}
+
 /** The calendars other apps keep on the phone, or the row that asks to see them. */
-export function PhoneCalendars() {
+export function PhoneCalendars({ onOpen }: { onOpen: (id: string) => void }) {
   const { agenda, connectPhone, showCalendars } = useAgenda();
   const { connected, calendars } = agenda.phone;
 
   return (
-    <View style={styles.section}>
-      <View>
-        <Text variant="subheadline" weight="medium" color="textMuted">
-          Del teléfono
-        </Text>
+    <Field label="Del teléfono">
+      {connected && calendars.length === 0 ? (
         <Text variant="footnote" color="textMuted">
-          {connected && calendars.length === 0
-            ? 'Este teléfono no tiene calendarios de otras cuentas.'
-            : 'Los de Google, Outlook y otras cuentas que tengas en este teléfono.'}
+          Este teléfono no tiene calendarios de otras cuentas.
         </Text>
-      </View>
-
-      {connected ? null : (
-        <FieldGroup>
+      ) : null}
+      <FieldGroup>
+        {calendars.map((calendar) => (
+          <CalendarRow
+            key={calendar.id}
+            calendar={calendar}
+            onOpen={() => onOpen(calendar.id)}
+            onShow={(show) => void showCalendars({ [calendar.id]: show })}
+          />
+        ))}
+        {connected ? (
+          <ActionRow
+            icon="help-circle-outline"
+            label="¿Falta un calendario?"
+            onPress={explainMissing}
+          />
+        ) : (
           <ActionRow
             icon="phone-portrait-outline"
             label="Ver los calendarios del teléfono"
             onPress={() => void connectPhone()}
           />
-        </FieldGroup>
-      )}
-      {calendars.length === 0 ? null : (
-        <FieldGroup>
-          {calendars.map((calendar) => (
-            <CalendarRow
-              key={calendar.id}
-              calendar={calendar}
-              onShow={(show) => void showCalendars({ [calendar.id]: show })}
-            />
-          ))}
-        </FieldGroup>
-      )}
-      {connected ? (
-        <Text variant="footnote" color="textMuted">
-          ¿Falta uno? Enciéndelo en la app de calendario de tu teléfono y vuelve. agenda solo ve los
-          que están encendidos ahí.
-        </Text>
-      ) : null}
-    </View>
+        )}
+      </FieldGroup>
+    </Field>
   );
 }
-
-const styles = StyleSheet.create({ section: { gap: space.sm } });

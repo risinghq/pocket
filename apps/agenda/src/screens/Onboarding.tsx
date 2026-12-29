@@ -31,7 +31,7 @@ const points: { icon: IconName; tone: Tone; title: string; text: string }[] = [
     icon: 'eye-outline',
     tone: 'lavender',
     title: 'Un mes fácil de leer',
-    text: 'Cada evento es una palabra corta con el color de su calendario.',
+    text: 'Cada evento es una palabra corta con el color de su tema.',
   },
   {
     icon: 'lock-closed-outline',
@@ -124,7 +124,14 @@ function ChooseCalendars() {
     const at = now();
     return { aside: calendarsToSetAside(agenda, at), counts: comingEvents(agenda, at) };
   }, [agenda, now]);
-  const chosen = { ...setAside(aside), ...picked };
+  const suggested: Record<string, Showing> = setAside(aside);
+  const chosen = { ...suggested, ...picked };
+
+  /** A calendar that is turned off and on again comes back as it was suggested. */
+  function pick(id: string, next: Showing) {
+    const show = next === 'always' ? (suggested[id] ?? next) : next;
+    setPicked((current) => ({ ...current, [id]: show }));
+  }
 
   // The fullest first: those are the ones worth a decision.
   const calendars = [...agenda.phone.calendars].sort(
@@ -146,7 +153,7 @@ function ChooseCalendars() {
       text={
         calendars.length === 0
           ? 'Este teléfono no tiene calendarios de otras cuentas. Si agregas una, sus eventos salen aquí.'
-          : 'Deja a la vista lo tuyo. Lo que miras de vez en cuando va mejor de consulta.'
+          : 'Apaga lo que no usas. Los que llenan el mes quedan de consulta: salen solo cuando los pides.'
       }
       actions={<Button label="Listo" onPress={() => void finish()} busy={busy} />}>
       {calendars.length === 0 ? null : (
@@ -156,7 +163,7 @@ function ChooseCalendars() {
               key={id}
               calendar={{ name, tone, show: chosen[id] ?? show }}
               detail={show === 'always' ? eventsLabel(counts.get(id) ?? 0) : undefined}
-              onShow={(next) => setPicked((current) => ({ ...current, [id]: next }))}
+              onShow={(next) => pick(id, next)}
             />
           ))}
         </FieldGroup>

@@ -154,41 +154,41 @@ the screen behind a sheet, and `knob` is the moving part of a toggle.
 
 ## Components
 
-| Component                     | Use                                                                                                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Text`                        | Any text. Takes a `variant`, `weight`, color name and `tabular`.                                                                                                   |
-| `PressableScale`              | The base of every tappable control: shrinks on a spring while held. `feedback` adds a haptic on press.                                                             |
-| `Button`                      | `primary` (dark accent), `secondary` (grey) or `plain`, in `regular` or `small` (pill) size. `busy` shows a spinner and ignores presses.                           |
-| `HoldButton`                  | Confirms what cannot be undone: it fills while held for a second and drains when let go. A screen reader acts with its double tap.                                 |
-| `Enter`                       | Content that fades in as it mounts, from its place, below or a side.                                                                                               |
-| `Expand`                      | Content that opens under what was pressed and pushes the rest down.                                                                                                |
-| `RollingNumber`               | A number whose digits roll to the new value.                                                                                                                       |
-| `IconTile`                    | A rounded square with an emoji or icon on a tint, for categories and settings rows.                                                                                |
-| `ListSection`, `ListRow`      | A titled grey card of 48-point rows with hairlines between them. A row with `onPress` shows a chevron.                                                             |
-| `SegmentedControl`            | Two to four choices on a grey track; the selected pill slides on a spring. `variant="floating"` is a dark capsule over a screen's content, as its navigation.      |
-| `Toggle`                      | An on/off switch, green when on.                                                                                                                                   |
-| `ProgressBar`                 | How much of a whole is done. The fill springs to its new value.                                                                                                    |
-| `ToastProvider`, `useToast()` | A dark pill near the bottom that confirms an action and leaves on its own.                                                                                         |
-| `TabBar`                      | Icon tabs with the dark add capsule in the middle. It holds no routes: the app maps `active` and `onChange` to its navigator.                                      |
-| `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                               |
-| `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data. |
-| `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim or dragging its title down closes it; it stays mounted until it has slid away.                                |
-| `ChoiceSheet`                 | A sheet that asks one question with a few answers. `destructive` draws the answers as deletions.                                                                   |
-| `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                               |
-| `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                          |
-| `SeparatedRows`               | Hairlines between rows, for a surface that is neither a list nor a form.                                                                                           |
-| `FieldRow`                    | One field of a form. Its choices open under it when `expanded`, so a form needs no second sheet.                                                                   |
-| `FieldInput`                  | A form row the person types into, named by its placeholder.                                                                                                        |
-| `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                        |
-| `Wheel`                       | A short column of values that snaps to the one in the middle, for hours and minutes.                                                                               |
-| `Chip`, `ChipRow`             | A pill that acts or holds a choice. A `ChipRow` is one choice from many: it scrolls sideways, keeps the choice in view and can hold a `leading` control in place.  |
-| `Badge`                       | A short word on a wash of its tone, or `outlined` for something lighter. `small` fits a cell of a grid.                                                            |
-| `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                           |
-| `PersonChip`                  | One person in a field that lists people. Pass `onRemove` once the person is tapped, so the list stays calm.                                                        |
-| `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                      |
-| `Field`                       | A caption over one control, for choices a row cannot hold.                                                                                                         |
-| `EdgeFade`                    | Fades content that scrolls under the status bar or a floating bar into the page.                                                                                   |
-| `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                   |
+| Component                     | Use                                                                                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Text`                        | Any text. Takes a `variant`, `weight`, color name and `tabular`.                                                                                                                                     |
+| `PressableScale`              | The base of every tappable control: shrinks on a spring while held. `feedback` adds a haptic on press.                                                                                               |
+| `Button`                      | `primary` (dark accent), `secondary` (grey) or `plain`, in `regular` or `small` (pill) size. `busy` shows a spinner and ignores presses.                                                             |
+| `HoldButton`                  | Confirms what cannot be undone: it fills while held for a second and drains when let go. A screen reader acts with its double tap.                                                                   |
+| `Enter`                       | Content that fades in as it mounts, from its place, below or a side.                                                                                                                                 |
+| `Expand`                      | Content that opens under what was pressed and pushes the rest down.                                                                                                                                  |
+| `RollingNumber`               | A number whose digits roll to the new value.                                                                                                                                                         |
+| `IconTile`                    | A rounded square with an emoji or icon on a tint, for categories and settings rows.                                                                                                                  |
+| `ListSection`, `ListRow`      | A titled grey card of 48-point rows with hairlines between them. A row with `onPress` shows a chevron.                                                                                               |
+| `SegmentedControl`            | Two to four choices on a grey track; the selected pill slides on a spring. `variant="floating"` is a dark capsule over a screen's content, as its navigation.                                        |
+| `Toggle`                      | An on/off switch, green when on.                                                                                                                                                                     |
+| `ProgressBar`                 | How much of a whole is done. The fill springs to its new value.                                                                                                                                      |
+| `ToastProvider`, `useToast()` | A dark pill near the bottom that confirms an action and leaves on its own.                                                                                                                           |
+| `TabBar`                      | Icon tabs with the dark add capsule in the middle. It holds no routes: the app maps `active` and `onChange` to its navigator.                                                                        |
+| `PeriodPicker`                | The period on screen between back and forward arrows. `canNext={false}` stops at the current period.                                                                                                 |
+| `BarChart`, `showsAverage()`  | Bars on faint tracks with labels under them. While a bar is `current`, the others dim. The dashed average shows only when a quarter of the elapsed bars hold data.                                   |
+| `Sheet`                       | A bottom panel over a dimmed screen. Tapping the dim or dragging its title down closes it; it stays mounted until it has slid away. `onBack` adds a way back from a page inside it.                  |
+| `ChoiceSheet`                 | A sheet that asks one question with a few answers. `destructive` draws the answers as deletions.                                                                                                     |
+| `PageSheet`                   | A sheet as tall as the screen for a task of its own, with a close button, a title and an action that stay while its content scrolls.                                                                 |
+| `Card`, `FieldGroup`          | A large rounded surface. A `FieldGroup` draws hairlines between its rows.                                                                                                                            |
+| `SeparatedRows`               | Hairlines between rows, for a surface that is neither a list nor a form.                                                                                                                             |
+| `FieldRow`                    | One field of a form. Its choices open under it when `expanded`, so a form needs no second sheet.                                                                                                     |
+| `FieldInput`                  | A form row the person types into, named by its placeholder.                                                                                                                                          |
+| `ValueTile`                   | A large value, such as a start time, that opens its editor.                                                                                                                                          |
+| `Wheel`                       | A short column of values that snaps to the one in the middle, for hours and minutes.                                                                                                                 |
+| `Chip`, `ChipRow`             | A pill that acts or holds a choice, `small` when it should stay quiet. A `ChipRow` is one choice from many: it scrolls sideways, keeps the choice in view and can hold a `leading` control in place. |
+| `Badge`                       | A short word on a wash of its tone, or `outlined` for something lighter. `small` fits a cell of a grid.                                                                                              |
+| `Avatar`, `AvatarStack`       | A person's initials on a color of their own. A stack overlaps three and counts the rest.                                                                                                             |
+| `PersonChip`                  | One person in a field that lists people. Pass `onRemove` once the person is tapped, so the list stays calm.                                                                                          |
+| `RoundButton`                 | A circle with one icon: `raised` on a page, `sunken` on a card, `accent` for the main action.                                                                                                        |
+| `Field`                       | A caption over one control, for choices a row cannot hold.                                                                                                                                           |
+| `EdgeFade`                    | Fades content that scrolls under the status bar or a floating bar into the page.                                                                                                                     |
+| `EmptyState`                  | What a screen shows before it has data: an emoji, a title, a line of why and an optional action.                                                                                                     |
 
 React Native's `PanResponder` drags the sheets, so the package needs no gesture
 library.

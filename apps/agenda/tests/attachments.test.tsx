@@ -49,6 +49,7 @@ describe('the files of an event', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
     await user.type(screen.getByLabelText('Título'), 'Reunión');
+    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     await user.press(screen.getByRole('button', { name: 'Adjuntar archivo' }));
     await user.press(await screen.findByRole('button', { name: 'Quitar Borrador.pdf' }));
     await user.press(screen.getByRole('switch', { name: 'Mostrar como ocupado' }));
@@ -68,6 +69,7 @@ describe('the files of an event', () => {
     picker.mockRejectedValueOnce(new Error('unreadable'));
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     await user.press(screen.getByRole('button', { name: 'Adjuntar archivo' }));
 
     await waitFor(() =>
