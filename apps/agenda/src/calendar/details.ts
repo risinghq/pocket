@@ -12,6 +12,15 @@ const entities: Record<string, string> = {
   '&amp;': '&',
 };
 
+const tagOrEntity = /<\/?[a-z][^>]*>|&(?:nbsp|lt|gt|quot|#39|amp);/gi;
+const lineEnd = /^<(?:br\s*\/?|\/(?:p|div|li))>$/i;
+
+/** What a tag or an entity says in plain text. */
+function textOf(markup: string): string {
+  if (lineEnd.test(markup)) return '\n';
+  return entities[markup.toLowerCase()] ?? '';
+}
+
 /**
  * The notes as plain text. Google keeps the notes of its events as HTML, and
  * the phone hands them over as they are.
@@ -20,9 +29,7 @@ export function readableNotes({ notes, phone }: Pick<CalendarEvent, 'notes' | 'p
   if (!phone) return notes;
 
   return notes
-    .replaceAll(/<br\s*\/?>|<\/(?:p|div|li)>/gi, '\n')
-    .replaceAll(/<\/?[a-z][^>]*>/gi, '')
-    .replaceAll(/&(?:nbsp|lt|gt|quot|#39|amp);/g, (entity) => entities[entity] ?? entity)
+    .replaceAll(tagOrEntity, textOf)
     .replaceAll(/\n{3,}/g, '\n\n')
     .trim();
 }
