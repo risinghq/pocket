@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   ruled: { borderTopWidth: 1 },
   weekday: { flex: 1, textAlign: 'center', paddingBottom: space.sm },
-  cell: { flex: 1, minHeight: 92, paddingTop: space.xs, paddingHorizontal: 2, gap: 3 },
+  cell: { flex: 1, minHeight: 92, paddingVertical: space.xs, paddingHorizontal: 2, gap: 3 },
   number: {
     alignSelf: 'center',
     alignItems: 'center',
