@@ -9,8 +9,8 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 import { clearShownChimes, scheduleChimes } from '../chimes';
-import type { Plan } from '../plan';
-import type { Settings, Store } from './store';
+import type { Plan, Settings } from '../plan';
+import type { Store } from './store';
 
 /** The settings that shape the chimes, as opposed to the running session. */
 type PlanSettings = Plan & Pick<Settings, 'voice'>;

@@ -1,6 +1,6 @@
 import { radii, RoundButton, Text, useTheme } from '@rising/ui';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { addMonths, monthOf, weeksOf, type Day } from '../calendar/dates';
 import { capitalize, dateLabel, monthName, weekdayHeaders } from '../calendar/format';
 import type { WeekStart } from '../calendar/model';
@@ -56,6 +56,7 @@ export function MonthPicker({ value, onChange, today, weekStart }: MonthPickerPr
               selected={day === value}
               outside={monthOf(day) !== month}
               onPress={() => onChange(day)}
+              style={styles.column}
             />
           ))}
         </View>
@@ -70,9 +71,10 @@ type PickerDayProps = {
   selected: boolean;
   outside: boolean;
   onPress: () => void;
+  style: StyleProp<ViewStyle>;
 };
 
-function PickerDay({ day, today, selected, outside, onPress }: PickerDayProps) {
+function PickerDay({ day, today, selected, outside, onPress, style }: PickerDayProps) {
   const { colors } = useTheme();
   const rest = day === today ? 'accent' : outside ? 'textFaint' : 'text';
 
@@ -82,7 +84,7 @@ function PickerDay({ day, today, selected, outside, onPress }: PickerDayProps) {
       accessibilityLabel={dateLabel(day, today)}
       aria-selected={selected}
       onPress={onPress}
-      style={styles.day}>
+      style={[styles.day, style]}>
       <View style={[styles.number, selected && { backgroundColor: colors.accent }]}>
         <Text
           variant="subheadline"
@@ -100,7 +102,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   week: { flexDirection: 'row' },
   name: { flex: 1, textAlign: 'center' },
-  day: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 44 },
+  column: { flex: 1 },
+  day: { alignItems: 'center', justifyContent: 'center', height: 44 },
   number: {
     alignItems: 'center',
     justifyContent: 'center',

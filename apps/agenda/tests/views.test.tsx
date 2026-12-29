@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
-import { quietHourHeight } from '../src/layout';
+import { quietHourHeight } from '../src/components/hourScale';
 import { Shell } from '../src/Shell';
 import { freshStore, renderWith } from './render';
 import { at, meeting, now } from './samples';

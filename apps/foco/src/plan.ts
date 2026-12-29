@@ -21,6 +21,25 @@ export interface Focus {
   since: number;
 }
 
+export interface Settings extends Plan {
+  /** Whether each chime also speaks; Android only. */
+  voice: boolean;
+  active: boolean;
+  focus: Focus | null;
+  /** Whether the person has passed the welcome screen. */
+  onboarded: boolean;
+}
+
+export type EventKind = 'start' | 'stop' | 'switch';
+
+/** The person started or stopped the chimes, or moved to something else. */
+export interface FocusEvent {
+  id: string;
+  at: number;
+  kind: EventKind;
+  label: string;
+}
+
 export const jitterShare = 0.4;
 
 function localMidnight(at: number): number {

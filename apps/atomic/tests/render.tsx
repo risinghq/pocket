@@ -1,8 +1,9 @@
 import { openStore, type Store } from '@rising/expenses';
 import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider, ToastProvider } from '@rising/ui';
+import { quietLook } from '@rising/ui/quiet';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccountProvider } from '../src/account/AccountProvider';
 import { DataProvider } from '../src/data/DataProvider';
@@ -39,17 +40,30 @@ export async function confirmHeld(name: string) {
   });
 }
 
+function Theme({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider look={quietLook} scheme="light">
+      {children}
+    </ThemeProvider>
+  );
+}
+
+/** Renders a component that needs the app's look and none of its data. */
+export function renderThemed(ui: ReactElement) {
+  return render(ui, { wrapper: Theme });
+}
+
 /** Renders `ui` with the app's providers over `store`. */
 export function renderWith(store: Store, ui: ReactNode) {
   return render(
     <SafeAreaProvider initialMetrics={phone}>
-      <ThemeProvider scheme="light">
+      <Theme>
         <ToastProvider>
           <DataProvider store={store}>
             <AccountProvider store={store}>{ui}</AccountProvider>
           </DataProvider>
         </ToastProvider>
-      </ThemeProvider>
+      </Theme>
     </SafeAreaProvider>
   );
 }

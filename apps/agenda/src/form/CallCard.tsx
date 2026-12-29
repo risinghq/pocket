@@ -13,7 +13,7 @@ import {
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { callName } from '../calendar/callName';
-import { JoinButton } from './JoinButton';
+import { JoinButton } from '../event/JoinButton';
 
 export type CallCardProps = {
   link: string;

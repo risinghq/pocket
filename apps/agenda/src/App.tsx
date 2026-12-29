@@ -4,7 +4,7 @@ import { AgendaProvider } from './data/AgendaProvider';
 import { openAppStore } from './data/openAppStore';
 import type { Store } from './data/store';
 import { sweepAttachments } from './files/attachments';
-import { prepareReminders } from './reminders';
+import { prepareReminders } from './phone/reminders';
 import { Root } from './Root';
 
 /** Opens the store and deletes the files its events no longer hold, before a form can add one. */

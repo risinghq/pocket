@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -75,6 +75,7 @@ export function BarChart({
             fill={withAlpha(fill, emphasis && !bar.current ? 0.7 : 1)}
             label={`${bar.accessibilityLabel ?? bar.label}, ${formatValue(bar.value)}`}
             onPress={onSelect && bar.value > 0 && !bar.future ? () => onSelect(bar) : undefined}
+            style={styles.column}
           />
         ))}
         {showsAverage(bars, average) ? (
@@ -120,6 +121,7 @@ function Bar({
   fill,
   label,
   onPress,
+  style,
 }: {
   bar: ChartBar;
   index: number;
@@ -130,6 +132,7 @@ function Bar({
   fill: string;
   label: string;
   onPress?: () => void;
+  style: StyleProp<ViewStyle>;
 }) {
   const target = bar.value > 0 ? Math.max(6, height * share) : 0;
 
@@ -147,7 +150,7 @@ function Bar({
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      style={[styles.bar, { borderRadius: radius, backgroundColor: track }]}>
+      style={[styles.bar, { borderRadius: radius, backgroundColor: track }, style]}>
       <Animated.View
         testID={`bar-${bar.key}`}
         style={[
@@ -193,7 +196,8 @@ function AverageLine({ y, text, height }: { y: number; text: string; height: num
 const styles = StyleSheet.create({
   root: { gap: space.sm },
   bars: { flexDirection: 'row', alignItems: 'stretch' },
-  bar: { flex: 1, justifyContent: 'flex-end', overflow: 'hidden' },
+  column: { flex: 1 },
+  bar: { justifyContent: 'flex-end', overflow: 'hidden' },
   fill: { width: '100%' },
   labels: { flexDirection: 'row' },
   label: { flex: 1, textAlign: 'center' },

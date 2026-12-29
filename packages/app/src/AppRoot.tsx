@@ -29,8 +29,9 @@ function usePreparation<Ready>(prepare: () => Promise<Ready>): Preparation<Ready
 export type AppRootProps<Ready> = {
   /** Opens what the app needs before its first frame. Define it outside the component. */
   prepare: () => Promise<Ready>;
-  look?: Look;
-  /** The font files of `look`, from the same entry of `@rising/ui`. */
+  /** The app's colors and typeface, from an entry of `@rising/ui` such as `@rising/ui/soft`. */
+  look: Look;
+  /** The font files of `look`, from the same entry. */
   fonts: Record<string, FontSource>;
   /** Draws the app with what `prepare` returned. */
   children: (ready: Ready) => ReactNode;

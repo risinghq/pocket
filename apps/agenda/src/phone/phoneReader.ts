@@ -1,15 +1,9 @@
 import type { Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
+import type { Reading } from './phoneCalendars';
 import type { PhoneChange } from './writePhone';
 
 export const nothing: PhoneAgenda = { connected: false, calendars: [], events: [] };
-
-export interface Reading {
-  /** The first day of each month to read. */
-  months: readonly Day[];
-  /** The calendars whose events nobody is looking at, by id. */
-  skipped: readonly string[];
-}
 
 export interface PhoneReader {
   /** Reads what `reading` needs and is not held yet. */

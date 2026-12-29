@@ -1,7 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { Text } from '@rising/ui';
+import { quietLook } from '@rising/ui/quiet';
 import { render, screen } from '@testing-library/react-native';
 import { Component, type ReactNode } from 'react';
+import { Text } from 'react-native';
 import { AppRoot } from '../src';
 
 // The provider draws nothing until the phone reports its insets, and Jest has no phone.
@@ -29,7 +30,7 @@ const failToOpen = () => Promise.reject<string>(new Error('the database is broke
 function renderRoot(prepare: () => Promise<string>) {
   return render(
     <Crash>
-      <AppRoot prepare={prepare} fonts={{}}>
+      <AppRoot prepare={prepare} look={quietLook} fonts={{}}>
         {(store) => <Text>{`app with ${store}`}</Text>}
       </AppRoot>
     </Crash>

@@ -1,7 +1,8 @@
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 import type { Colors } from '../theme/colors';
-import { tabularNumbers, type FontWeight, type TextVariant } from '../theme/typography';
+import type { FontWeight } from '../theme/look';
 import { useTheme } from '../theme/ThemeProvider';
+import { tabularNumbers, type TextVariant } from '../theme/typography';
 
 export type ColorName = keyof Colors;
 

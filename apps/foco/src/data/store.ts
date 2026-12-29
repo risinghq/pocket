@@ -1,24 +1,5 @@
 import { prepareDatabase, readSettings, writeSettings, type Database } from '@rising/store';
-import type { Focus, Plan } from '../plan';
-
-export type EventKind = 'start' | 'stop' | 'switch';
-
-/** The person started or stopped the chimes, or moved to something else. */
-export interface FocusEvent {
-  id: string;
-  at: number;
-  kind: EventKind;
-  label: string;
-}
-
-export interface Settings extends Plan {
-  /** Whether each chime also speaks; Android only. */
-  voice: boolean;
-  active: boolean;
-  focus: Focus | null;
-  /** Whether the person has passed the welcome screen. */
-  onboarded: boolean;
-}
+import type { EventKind, FocusEvent, Settings } from '../plan';
 
 export const defaultSettings: Settings = {
   interval: 5,

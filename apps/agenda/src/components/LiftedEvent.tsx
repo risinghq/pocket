@@ -4,10 +4,10 @@ import Animated, { type CSSTransitionProperties } from 'react-native-reanimated'
 import { addDays, minute, type Day } from '../calendar/dates';
 import type { Grip } from '../calendar/drag';
 import { clockLabel } from '../calendar/format';
-import { hourHeight, hoursWidth } from '../layout';
+import { hoursWidth } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
-import type { HourScale } from './hourScale';
+import { hourHeight, type HourScale } from './hourScale';
 import type { Lifted } from './useEventDrag';
 
 export type LiftedEventProps = {
@@ -64,6 +64,7 @@ export function LiftedEvent({ lifted, days, scale, onGrab }: LiftedEventProps) {
                 occurrence={occurrence}
                 narrow={days.length > 1}
                 titleLines={height < hourHeight ? 1 : 2}
+                style={styles.fill}
               />
             </View>
             {resizable && starts ? <Handle grip="start" onGrab={onGrab} /> : null}
@@ -123,6 +124,7 @@ const styles = StyleSheet.create({
   piece: { position: 'absolute' },
   block: { flex: 1, borderWidth: 1.5, borderRadius: radii.md, boxShadow: shadows.medium },
   narrow: { borderRadius: radii.xs },
+  fill: { flex: 1 },
   handle: {
     position: 'absolute',
     width: handleSize,

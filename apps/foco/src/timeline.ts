@@ -1,4 +1,4 @@
-import type { FocusEvent } from './data/store';
+import type { FocusEvent } from './plan';
 
 /** A stretch of time spent on one thing. */
 export interface Segment {

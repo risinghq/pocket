@@ -3,9 +3,15 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import { addDays, addMonths, dayOf, fromUtcDay, type Day } from '../calendar/dates';
 import { phoneCalendarId, type CalendarEvent, type PhoneAgenda } from '../calendar/model';
 import { nearestTone } from './nearestTone';
-import type { Reading } from './phoneReader';
 
 export type Access = 'granted' | 'denied' | 'blocked';
+
+export interface Reading {
+  /** The first day of each month to read. */
+  months: readonly Day[];
+  /** The calendars whose events nobody is looking at, by id. */
+  skipped: readonly string[];
+}
 
 // expo-calendar asks Android for reading and writing together. agenda asks to
 // write only once the person lets it change a calendar.

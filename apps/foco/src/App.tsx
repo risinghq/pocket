@@ -1,5 +1,5 @@
 import { AppRoot } from '@rising/app';
-import { quietFontAssets } from '@rising/ui/quiet';
+import { quietFontAssets, quietLook } from '@rising/ui/quiet';
 import { prepareChimes } from './chimes';
 import { FocoProvider } from './data/FocoProvider';
 import { openAppStore } from './data/openAppStore';
@@ -13,7 +13,7 @@ async function prepare(): Promise<Store> {
 
 export function App() {
   return (
-    <AppRoot prepare={prepare} fonts={quietFontAssets}>
+    <AppRoot prepare={prepare} look={quietLook} fonts={quietFontAssets}>
       {(store) => (
         <FocoProvider store={store}>
           <Root />

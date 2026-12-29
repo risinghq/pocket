@@ -1,7 +1,6 @@
 import type { Day } from '../calendar/dates';
 import type { Span } from '../calendar/drag';
-import { hourHeight } from '../layout';
-import { minutesIn, type HourScale } from './hourScale';
+import { hourHeight, minutesIn, type HourScale } from './hourScale';
 
 export type BlockFrame = { top: number; height: number };
 

@@ -35,7 +35,7 @@ export function AllDayRow({ days, byDay, onOpen }: AllDayRowProps) {
               accessibilityLabel={spokenLabel(occurrence)}
               onPress={() => onOpen(occurrence)}
               style={styles.event}>
-              <EventBlock occurrence={occurrence} narrow={days.length > 1} />
+              <EventBlock occurrence={occurrence} narrow={days.length > 1} style={styles.block} />
             </PressableScale>
           ))}
         </View>
@@ -53,4 +53,5 @@ const styles = StyleSheet.create({
   label: { width: hoursWidth, textAlign: 'center' },
   day: { flex: 1, gap: 2 },
   event: { height: 26, paddingRight: 2 },
+  block: { flex: 1 },
 });

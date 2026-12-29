@@ -8,18 +8,19 @@ and motion are the same in every look.
 
 A `Look` is a light and a dark palette plus a typeface.
 
-| Look        | Fonts                                   | Design                                                                                                   |
-| ----------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `quietLook` | `quietFontAssets` in `@rising/ui/quiet` | The default. White or pure-black screens, grey surfaces, one dark accent, Inter. atomic and foco use it. |
-| `softLook`  | `softFontAssets` in `@rising/ui/soft`   | White cards on a blue-grey page, a blue accent, black floating controls, Google Sans. agenda uses it.    |
+| Entry              | Holds                          | Design                                                                                                |
+| ------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `@rising/ui/quiet` | `quietLook`, `quietFontAssets` | White or pure-black screens, grey surfaces, one dark accent, Inter. atomic and foco use it.           |
+| `@rising/ui/soft`  | `softLook`, `softFontAssets`   | White cards on a blue-grey page, a blue accent, black floating controls, Google Sans. agenda uses it. |
 
 The quiet palette, the sizes and the motion follow the design of the
 [Dime](https://github.com/rafsoh/dimeApp) iOS app. Dime is GPL-3.0, so this
 package reuses only its design values and none of its code or assets.
 
-The fonts of a look have an import path of their own, so an app bundles only the
-ones it draws. To add a look, write `src/looks/<name>.ts`, give it a path in the
-package's `exports`, and show it in the catalog.
+There is no default look: the theme and the components know none by name. Each
+has an entry of its own, so an app bundles only the fonts it draws. To add a
+look, write `src/looks/<name>.ts`, give it a path in the package's `exports`,
+and show it in the catalog.
 
 Inter and Google Sans cover many scripts, up to 2 MB a weight. The kit keeps
 Latin cuts of them in `packages/ui/assets`. Text in another script is drawn in
@@ -33,13 +34,13 @@ the cuts again:
 ## Using it
 
 Add `"@rising/ui": "workspace:*"` to the app's dependencies and start the app
-from [`AppRoot`](architecture.md#starting-an-app), which loads the fonts and
-wraps the app in `ThemeProvider`.
+from [`AppRoot`](architecture.md#starting-an-app), which loads the fonts of its
+look and wraps the app in `ThemeProvider`.
 
 `ThemeProvider` follows the system light or dark setting. Pass `scheme="light"`
-or `scheme="dark"` to force one, and `look={softLook}` for a look other than the
-quiet one. `useTheme()` returns the scheme, its `colors`, `textStyle()`, `space`
-and `radii`.
+or `scheme="dark"` to force one. `useTheme()` returns the scheme, its `colors`,
+`textStyle()`, `space` and `radii`. Every component calls it, so a test renders
+one inside a `ThemeProvider` too.
 
 ## Styling
 
@@ -50,18 +51,21 @@ plain style objects.
 A component styles what is inside its own box: fill, padding, radius, and the
 gaps between its parts. The parent decides where that box goes and how much room
 it takes. So the root of a component sets no `margin`, `flex` or `alignSelf`,
-and a screen that needs one passes it as `style`:
+and a parent that needs one passes it as `style`:
 
 ```tsx
 <ValueTile label="Empieza" value="9:00" style={styles.half} />
 ```
+
+Lint holds this in the apps too, with `pocket/own-box`. Only a screen may set
+`flex` on its root, because it fills the phone.
 
 ## Entry points
 
 | Import             | Holds                                         |
 | ------------------ | --------------------------------------------- |
 | `@rising/ui`       | The theme and the components any app can use. |
-| `@rising/ui/quiet` | The fonts of the quiet look.                  |
+| `@rising/ui/quiet` | The quiet look and its fonts.                 |
 | `@rising/ui/soft`  | The soft look and its fonts.                  |
 
 A part that knows a subject stays in the app that has it. atomic keeps its

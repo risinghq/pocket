@@ -1,5 +1,6 @@
 import { memoryDatabase } from '@rising/store/testing';
 import { ThemeProvider } from '@rising/ui';
+import { quietLook } from '@rising/ui/quiet';
 import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -42,7 +43,7 @@ export function freshStore({ now = Date.now }: { now?: () => number } = {}): Pro
 export function renderWith(store: Store, ui: ReactNode) {
   return render(
     <SafeAreaProvider initialMetrics={phone}>
-      <ThemeProvider scheme="light">
+      <ThemeProvider look={quietLook} scheme="light">
         <FocoProvider store={store}>{ui}</FocoProvider>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -12,10 +12,12 @@ index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (u
                      │      │                          ├─► EventView ─► EventSheet
                      │      │                          ├─► SearchSheet
                      │      │                          └─► CalendarsSheet
-                     │      ├─ reminders.ts ─► expo-notifications
-                     │      └─ phone/ ─► expo-calendar
+                     │      └─ phone/ ─► expo-calendar, expo-notifications
                      └─ store.ts (expo-sqlite)
 ```
+
+Its folders stand in [layers](../../../docs/architecture.md#layers) that lint
+keeps in order.
 
 ## Code map
 
@@ -24,7 +26,9 @@ index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (u
 | [`src/App.tsx`](../src/App.tsx)                                 | Loads the fonts, opens the store and registers the notification channel.             |
 | [`src/data/store.ts`](../src/data/store.ts)                     | The schema and every read and write of `agenda.db`.                                  |
 | [`src/data/backup.ts`](../src/data/backup.ts)                   | What a backup file holds.                                                            |
-| [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
+| [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory, through `useAgenda()`.                                         |
+| [`src/data/actions.ts`](../src/data/actions.ts)                 | Every change of the agenda, kept in the store or in the phone's calendar.            |
+| [`src/data/phoneView.ts`](../src/data/phoneView.ts)             | Joins what is stored with what the phone holds.                                      |
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
 | [`src/calendar/overload.ts`](../src/calendar/overload.ts)       | When a month is too full to read, and which calendars to set aside.                  |
@@ -38,9 +42,9 @@ index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (u
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/calendar/subject.ts`](../src/calendar/subject.ts)         | The color of what an event is about.                                                 |
 | [`src/calendar/details.ts`](../src/calendar/details.ts)         | The notes and the call of an event another app wrote.                                |
-| [`src/reminders.ts`](../src/reminders.ts)                       | Asks for permission and hands the next window of reminders to the system.            |
 | [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
-| [`src/files/`](../src/files)                                    | The files attached to events, the invitations and the backups.                       |
+| [`src/phone/reminders.ts`](../src/phone/reminders.ts)           | Asks for permission and hands the next window of reminders to the system.            |
+| [`src/files/`](../src/files)                                    | The files attached to events, and the invitations.                                   |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
 | [`src/event/`](../src/event)                                    | What an event says, and the way to change it.                                        |
@@ -217,7 +221,7 @@ event. Each start of the app deletes the folders no event lists.
 A backup is a SQLite file with the schema of `agenda.db` and one more table,
 `backup_files`, with the content of every attachment.
 [`backup.ts`](../src/data/backup.ts) writes and reads it, and
-[`backupFile.ts`](../src/files/backupFile.ts) shares and picks the file. The
+[`backupFile.ts`](../src/data/backupFile.ts) shares and picks the file. The
 migrations bring an older backup up to date as they do the app's own database. A
 backup from a later version is refused, and so is any file without agenda's
 `application_id`.

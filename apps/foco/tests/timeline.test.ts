@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import type { EventKind, FocusEvent } from '../src/data/store';
+import type { EventKind, FocusEvent } from '../src/plan';
 import { timeline } from '../src/timeline';
 
 const minute = 60_000;

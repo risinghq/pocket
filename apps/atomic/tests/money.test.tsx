@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Amount } from '../src/money/Amount';
@@ -9,6 +9,7 @@ import { BudgetMeter } from '../src/money/BudgetMeter';
 import { CategoryPicker } from '../src/money/CategoryPicker';
 import { NumberPad } from '../src/money/NumberPad';
 import { TransactionRow } from '../src/money/TransactionRow';
+import { renderThemed as render } from './render';
 
 describe('Amount', () => {
   it('reads a signed income with its symbol', async () => {
