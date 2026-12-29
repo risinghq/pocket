@@ -5,19 +5,24 @@ import type { Zone } from './zones';
 
 export type { Every, WeekStart };
 
+/**
+ * Where a calendar's events show: in every view, over the hours when the person
+ * asks for them, or nowhere. Their reminders sound all the same.
+ */
+export type Showing = 'always' | 'asked' | 'never';
+
 /** A named color that groups events. */
 export interface Calendar {
   id: string;
   name: string;
   tone: Tone;
   position: number;
-  /** Its events stay out of every view, and their reminders still sound. */
-  hidden: boolean;
+  show: Showing;
 }
 
-/** The calendar that takes an event nobody placed: the first one shown, if any is. */
+/** The calendar that takes an event nobody placed: the first one in view, if any is. */
 export function defaultCalendar(calendars: readonly Calendar[]): Calendar | undefined {
-  return calendars.find(({ hidden }) => !hidden) ?? calendars[0];
+  return calendars.find(({ show }) => show === 'always') ?? calendars[0];
 }
 
 export type EventKind = 'event' | 'task' | 'birthday';
@@ -98,8 +103,14 @@ export interface Settings {
   weekStart: WeekStart;
   /** Whether Android's screen for exact alarms was opened. It opens once, whatever the answer. */
   exactAlarmsAsked: boolean;
-  /** The phone's calendars the person turned off, by id. A new one starts shown. */
-  hiddenPhoneCalendars: string[];
+  /** Whether the person passed the welcome. */
+  onboarded: boolean;
+  /** Whether the person decided what a full month keeps in view, so agenda stops proposing it. */
+  calendarsChosen: boolean;
+  /** Whether the week shows a Saturday and a Sunday that hold nothing. */
+  fullWeek: boolean;
+  /** Where the phone's calendars show, by id. A new one starts in view. */
+  phoneCalendarShow: Record<string, Showing>;
   /** The phone's calendars the person lets agenda change, by id. A new one starts out of it. */
   editablePhoneCalendars: string[];
 }
@@ -113,6 +124,8 @@ export interface StoredAgenda {
 }
 
 export interface PhoneCalendar extends Omit<Calendar, 'position'> {
+  /** Whether it is the main one of its account. Only Android tells. */
+  main: boolean;
   /** Whether the system lets an app change it. A calendar of holidays, for one, only shows. */
   writable: boolean;
   /** Whether the person lets agenda change it. */

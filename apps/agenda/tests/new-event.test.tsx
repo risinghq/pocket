@@ -166,7 +166,7 @@ describe('a new event', () => {
   it('goes to a calendar that is shown, once however often it is saved', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    await store.hideCalendar('personal', true);
+    await store.showCalendars({ personal: 'never' });
     await renderWith(store, <Shell />);
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));

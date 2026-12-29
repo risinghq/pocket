@@ -6,7 +6,7 @@ import { CalendarRow } from './CalendarRow';
 
 /** The calendars other apps keep on the phone, or the row that asks to see them. */
 export function PhoneCalendars() {
-  const { agenda, connectPhone, hidePhoneCalendar } = useAgenda();
+  const { agenda, connectPhone, showCalendars } = useAgenda();
   const { connected, calendars } = agenda.phone;
 
   return (
@@ -37,7 +37,7 @@ export function PhoneCalendars() {
             <CalendarRow
               key={calendar.id}
               calendar={calendar}
-              onHide={(hidden) => void hidePhoneCalendar(calendar.id, hidden)}
+              onShow={(show) => void showCalendars({ [calendar.id]: show })}
             />
           ))}
         </FieldGroup>

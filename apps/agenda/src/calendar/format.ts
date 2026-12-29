@@ -34,7 +34,7 @@ export function capitalize(text: string): string {
 }
 
 /** "lun, mié y vie". */
-function listed(items: readonly string[]): string {
+export function listed(items: readonly string[]): string {
   if (items.length < 2) return items.join('');
   return `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
 }

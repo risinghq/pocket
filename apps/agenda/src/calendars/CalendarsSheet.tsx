@@ -15,6 +15,11 @@ const weekStarts = [
   { value: '0', label: 'Domingo' },
 ] as const;
 
+const weekends = [
+  { value: 'used', label: 'Si hay eventos' },
+  { value: 'always', label: 'Siempre' },
+] as const;
+
 /** The calendars and the settings. Choosing a calendar puts its form in place of the list. */
 export function CalendarsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets();
@@ -46,6 +51,17 @@ export function CalendarsSheet({ visible, onClose }: { visible: boolean; onClose
               segments={weekStarts}
               value={agenda.settings.weekStart === 1 ? '1' : '0'}
               onChange={(day) => void updateSettings({ weekStart: day === '1' ? 1 : 0 })}
+            />
+          </View>
+          <View style={styles.setting}>
+            <Text variant="subheadline" weight="medium" color="textMuted">
+              Sábado y domingo en Semana
+            </Text>
+            <SegmentedControl
+              label="Sábado y domingo en Semana"
+              segments={weekends}
+              value={agenda.settings.fullWeek ? 'always' : 'used'}
+              onChange={(shown) => void updateSettings({ fullWeek: shown === 'always' })}
             />
           </View>
           <BackupSection onRestored={onClose} />

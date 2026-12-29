@@ -5,7 +5,9 @@ import { useAgenda } from '../data/AgendaProvider';
 /** Which of the phone's calendars the person lets agenda change. */
 export function EditablePhoneCalendars() {
   const { agenda, editPhoneCalendar } = useAgenda();
-  const calendars = agenda.phone.calendars.filter(({ writable, hidden }) => writable && !hidden);
+  const calendars = agenda.phone.calendars.filter(
+    ({ writable, show }) => writable && show !== 'never'
+  );
   if (calendars.length === 0) return null;
 
   return (

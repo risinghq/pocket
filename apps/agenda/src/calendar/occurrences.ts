@@ -1,7 +1,7 @@
 import type { Every } from '@rising/dates';
 import { addDays, atMinute, dayOf, daysBetween, hour, minute, type Day } from './dates';
 import { plain } from './format';
-import type { Agenda, CalendarEvent, Mark } from './model';
+import type { Agenda, Calendar, CalendarEvent, Mark } from './model';
 import { dayAt } from './repeat';
 import { momentAt, wallTimeAt } from './zones';
 
@@ -118,12 +118,28 @@ export function occurrencesIn(
   return found.sort(byStart);
 }
 
-/** The events whose calendar is shown, the phone's among them. */
-export function visibleEvents({ calendars, events, phone }: Agenda): CalendarEvent[] {
-  const hidden = new Set(
-    [...calendars, ...phone.calendars].filter(({ hidden: off }) => off).map(({ id }) => id)
+/** agenda's events and the phone's, without those of the calendars `leftOut` picks. */
+function eventsWithout(
+  { calendars, events, phone }: Agenda,
+  leftOut: (calendar: Pick<Calendar, 'id' | 'show'>) => boolean
+): CalendarEvent[] {
+  const out = new Set([...calendars, ...phone.calendars].filter(leftOut).map(({ id }) => id));
+  return [...events, ...phone.events].filter(({ calendarId }) => !out.has(calendarId));
+}
+
+const none: ReadonlySet<string> = new Set();
+
+/** The events of the calendars in view, and of those for reference whose id is in `asked`. */
+export function visibleEvents(agenda: Agenda, asked = none): CalendarEvent[] {
+  return eventsWithout(
+    agenda,
+    ({ id, show }) => show === 'never' || (show === 'asked' && !asked.has(id))
   );
-  return [...events, ...phone.events].filter(({ calendarId }) => !hidden.has(calendarId));
+}
+
+/** The events a search looks through: all but those of hidden calendars. */
+export function findableEvents(agenda: Agenda): CalendarEvent[] {
+  return eventsWithout(agenda, ({ show }) => show === 'never');
 }
 
 /** The occurrences on each of `days`. One that lasts several days is on each. */

@@ -6,11 +6,12 @@ a small SQLite store, every view derives the days it shows from it, and
 reminders are local notifications the system holds.
 
 ```text
-index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
-                     │      │                ├─► GridScreen (day and week)
-                     │      │                ├─► EventSheet
-                     │      │                ├─► SearchSheet
-                     │      │                └─► CalendarsSheet
+index.ts ─► App ─► AgendaProvider ─► Root ─┬─► Onboarding (until it is passed)
+                     │      │               └─► Shell ─┬─► MonthScreen
+                     │      │                          ├─► GridScreen (day and week)
+                     │      │                          ├─► EventSheet
+                     │      │                          ├─► SearchSheet
+                     │      │                          └─► CalendarsSheet
                      │      ├─ reminders.ts ─► expo-notifications
                      │      └─ phone/ ─► expo-calendar
                      └─ store.ts (expo-sqlite)
@@ -26,6 +27,7 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/data/AgendaProvider.tsx`](../src/data/AgendaProvider.tsx) | The agenda in memory and the actions that change it, through `useAgenda()`.          |
 | [`src/calendar/model.ts`](../src/calendar/model.ts)             | The types: calendar, event, repeat, mark.                                            |
 | [`src/calendar/occurrences.ts`](../src/calendar/occurrences.ts) | Turns events into the times they happen, and finds search results and reminders.     |
+| [`src/calendar/overload.ts`](../src/calendar/overload.ts)       | When a month is too full to read, and which calendars to set aside.                  |
 | [`src/calendar/repeat.ts`](../src/calendar/repeat.ts)           | The rhythm of a series: the day each occurrence falls on, and its weekdays.          |
 | [`src/calendar/series.ts`](../src/calendar/series.ts)           | How far an edit of one occurrence reaches, and what it does to its series.           |
 | [`src/calendar/zones.ts`](../src/calendar/zones.ts)             | What the clock of a time zone reads at a moment, and back.                           |
@@ -38,10 +40,35 @@ index.ts ─► App ─► AgendaProvider ─► Shell ─┬─► MonthScreen
 | [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
 | [`src/files/`](../src/files)                                    | The files attached to events, the invitations and the backups.                       |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
-| [`src/screens/`](../src/screens)                                | Mes, the hour grid of Semana and Día, and search.                                    |
+| [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
 | [`src/calendars/`](../src/calendars)                            | The sheet of the calendars, the settings and the backup.                             |
 | [`scripts/icon.ts`](../scripts/icon.ts)                         | Draws the icon and splash images in `assets/`.                                       |
+
+## What is in view
+
+A month reads at a glance only while its days have room, so agenda keeps in view
+what the person acts on. Each calendar has one of three values in `show`:
+
+- **`always`** (A la vista). In every view.
+- **`asked`** (De consulta). A calendar to look things up in, such as the
+  timetable of a room. It stays out of Mes and of the next events. Día and
+  Semana show it while its chip is on, and the chips start off with the app.
+  Search finds its events and turns its chip on to open one.
+- **`never`** (Oculto). Nowhere, and not read from the phone.
+
+Reminders of agenda's own events sound whatever the value.
+
+[`overload.ts`](../src/calendar/overload.ts) calls a month too full when more
+than two days a week, over the next four, hold more events than a day of Mes can
+draw. It then names the calendars of the phone to keep for reference, those the
+person cannot change first. It never names agenda's own or the main one of an
+account. The welcome opens with that choice made, and Mes proposes it in a card
+when a month fills up later. Nothing changes until the person accepts, the card
+does not return once answered, and no calendar is deleted from an account.
+
+Semana shows Monday to Friday. A Saturday or a Sunday has a column when it is
+today or holds an event in view, and always when `fullWeek` is set.
 
 ## Repeating events
 
@@ -122,7 +149,8 @@ each time a repeating event happens, so these events never repeat here.
 
 Only what is in use is read, since `expo-calendar` makes one more query for
 every event it returns: the months near today and near the day in focus, and
-none of the hidden calendars. An open search reads a year back and a year ahead.
+only the calendars in view, with those for reference once they are asked for. An
+open search reads a year back and a year ahead, for reference too.
 [`phoneReader`](../src/phone/phoneReader.ts) keeps the months it has read, so
 going to another one reads only what is missing.
 
@@ -131,7 +159,8 @@ account after the name.
 
 The months in use are read again on every return to the app, and the others are
 let go. A change agenda makes puts only its own event in place. The setting
-keeps the calendars turned off, so a new account shows up on its own.
+keeps only the calendars that are not in view, so a new account shows up on its
+own.
 
 [`writePhone.ts`](../src/phone/writePhone.ts) changes the calendars the person
 picks, and none until then. The phone's own sync carries the change to the
@@ -174,8 +203,8 @@ backup from a later version is refused, and so is any file without agenda's
 Restoring replaces everything stored, in one transaction, after the person has
 seen what the file holds. The attachments are written before it, so a failure
 there leaves the events as they were. Of the settings only the start of the week
-is restored. The others, such as the hidden calendars of the phone, belong to
-the phone they were set on.
+is restored. The others, such as which calendars of the phone are in view,
+belong to the phone they were set on.
 
 ## Invitations
 

@@ -46,7 +46,7 @@ function defaultStart(day: Day, now: number): number {
 export function Shell() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { now, reachDay, reachSearch } = useAgenda();
+  const { now, askFor, reachDay, reachSearch } = useAgenda();
   const today = useMinute(now, dayOf);
 
   const [span, setSpan] = useState<Span>('month');
@@ -111,6 +111,7 @@ export function Shell() {
           onFocus={goTo}
           onOpenDay={openDay}
           onOpenEvent={openEvent}
+          onCalendars={() => calendars.show()}
         />
       ) : (
         <GridScreen
@@ -163,9 +164,11 @@ export function Shell() {
         key={`search ${search.session}`}
         visible={search.open}
         onClose={search.hide}
-        onOpenDay={(day) => {
+        onOpen={({ event: found, start }) => {
           search.hide();
-          openDay(day);
+          // The day opens with the event found, even when its calendar is for reference.
+          askFor(found.calendarId, true);
+          openDay(dayOf(start));
         }}
       />
     </View>

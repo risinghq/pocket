@@ -8,7 +8,7 @@ export type CalendarListProps = { onEdit: (calendar: Calendar) => void; onAdd: (
 
 /** The calendars kept in agenda, and the row that adds one. */
 export function CalendarList({ onEdit, onAdd }: CalendarListProps) {
-  const { agenda, hideCalendar } = useAgenda();
+  const { agenda, showCalendars } = useAgenda();
 
   return (
     <FieldGroup>
@@ -17,7 +17,7 @@ export function CalendarList({ onEdit, onAdd }: CalendarListProps) {
           key={calendar.id}
           calendar={calendar}
           onEdit={() => onEdit(calendar)}
-          onHide={(hidden) => void hideCalendar(calendar.id, hidden)}
+          onShow={(show) => void showCalendars({ [calendar.id]: show })}
         />
       ))}
       <ActionRow icon="add" label="Nuevo calendario" onPress={onAdd} />

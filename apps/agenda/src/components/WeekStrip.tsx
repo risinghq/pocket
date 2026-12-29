@@ -1,11 +1,11 @@
 import { PressableScale, radii, space, Text, useTheme } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
-import { daysFrom, type Day } from '../calendar/dates';
+import type { Day } from '../calendar/dates';
 import { capitalize, dateLabel, shortWeekday } from '../calendar/format';
 import { hoursWidth, pageMargin } from '../layout';
 
 export type WeekStripProps = {
-  week: Day;
+  days: readonly Day[];
   today: Day;
   selected: Day | null;
   /** Whether each day stands over its column of the time grid. */
@@ -13,10 +13,10 @@ export type WeekStripProps = {
   onSelect: (day: Day) => void;
 };
 
-export function WeekStrip({ week, today, selected, aligned, onSelect }: WeekStripProps) {
+export function WeekStrip({ days, today, selected, aligned, onSelect }: WeekStripProps) {
   return (
     <View style={[styles.strip, aligned && styles.aligned]}>
-      {daysFrom(week, 7).map((day) => (
+      {days.map((day) => (
         <StripDay
           key={day}
           day={day}

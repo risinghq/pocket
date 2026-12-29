@@ -11,32 +11,29 @@ import {
 import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dayOf, type Day } from '../calendar/dates';
 import { dayLabel, whenLabel } from '../calendar/format';
-import { search, visibleEvents, type Occurrence } from '../calendar/occurrences';
+import { findableEvents, search, type Occurrence } from '../calendar/occurrences';
 import { useTone } from '../components/useTone';
 import { useAgenda } from '../data/AgendaProvider';
 
 export type SearchSheetProps = {
   visible: boolean;
   onClose: () => void;
-  onOpenDay: (day: Day) => void;
+  onOpen: (occurrence: Occurrence) => void;
 };
 
 const mostResults = 50;
 
-/** Finds events by their words, and opens the day of the one chosen. */
-export function SearchSheet({ visible, onClose, onOpenDay }: SearchSheetProps) {
+/** Finds events by their words, those of the calendars for reference too. */
+export function SearchSheet({ visible, onClose, onOpen }: SearchSheetProps) {
   const insets = useSafeAreaInsets();
   const { agenda, now: clock } = useAgenda();
   const [now] = useState(clock);
   const [query, setQuery] = useState('');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const results = search({ events: visibleEvents(agenda), marks: agenda.marks }, query, now).slice(
-    0,
-    mostResults
-  );
+  const findable = { events: findableEvents(agenda), marks: agenda.marks };
+  const results = search(findable, query, now).slice(0, mostResults);
 
   return (
     <PageSheet
@@ -65,7 +62,7 @@ export function SearchSheet({ visible, onClose, onOpenDay }: SearchSheetProps) {
               key={occurrence.key}
               occurrence={occurrence}
               now={now}
-              onPress={() => onOpenDay(dayOf(occurrence.start))}
+              onPress={() => onOpen(occurrence)}
             />
           ))}
         </FieldGroup>

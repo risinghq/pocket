@@ -102,8 +102,8 @@ function spansOf(months: readonly Day[]): { start: Day; end: Day }[] {
 
 /**
  * Every calendar of the phone, and what those not in `skipped` hold in
- * `months`. Which of them the person hides or lets agenda change is a setting,
- * so every calendar comes shown and closed to changes.
+ * `months`. Where each one shows and whether agenda may change it are settings,
+ * so every calendar comes in view and closed to changes.
  */
 export async function readPhone({ months, skipped }: Reading): Promise<PhoneAgenda> {
   // Both systems keep calendars the person turned off in the calendar app.
@@ -129,7 +129,9 @@ export async function readPhone({ months, skipped }: Reading): Promise<PhoneAgen
       id: phoneCalendarId(calendar.id),
       name: nameOf(calendar, calendars),
       tone: nearestTone(calendar.color),
-      hidden: false,
+      show: 'always',
+      // Android says so of any calendar owned by its account, even a read-only one.
+      main: calendar.isPrimary === true && calendar.allowsModifications,
       writable: calendar.allowsModifications,
       editable: false,
     })),

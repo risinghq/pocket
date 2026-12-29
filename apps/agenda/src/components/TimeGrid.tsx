@@ -13,11 +13,14 @@ import { useEdgeScroll } from './useEdgeScroll';
 import { useEventDrag } from './useEventDrag';
 
 export type TimeGridProps = {
+  /** Names the day or week shown. The columns come in when it changes. */
+  page: string;
+  /** Its columns, in order. A week may leave out days. */
   days: readonly Day[];
   /** The occurrences of each day that have an hour. */
   byDay: ReadonlyMap<Day, readonly Occurrence[]>;
   today: Day;
-  /** How the columns come in when the days change. The hours stay in place. */
+  /** How the columns come in. The hours stay in place. */
   enterFrom: EnterFrom;
   /** Room under the last hour for the bar that floats over it. */
   bottomPadding: number;
@@ -37,6 +40,7 @@ function openingHour(days: readonly Day[], now: number): number {
 }
 
 export function TimeGrid({
+  page,
   days,
   byDay,
   today,
@@ -48,7 +52,6 @@ export function TimeGrid({
 }: TimeGridProps) {
   const { colors } = useTheme();
   const { now } = useAgenda();
-  const [first] = days;
 
   // Kept from the first render: a new offset would scroll the grid under the reader.
   const [opening] = useState(() => ({ x: 0, y: openingHour(days, now()) * hourHeight }));
@@ -73,7 +76,7 @@ export function TimeGrid({
       contentContainerStyle={{ paddingTop: space.md, paddingBottom: bottomPadding }}>
       <View testID="time-grid" style={styles.grid} {...drag.handlers}>
         <HourLines />
-        <Enter key={`${first} ${days.length}`} from={enterFrom} style={styles.days}>
+        <Enter key={page} from={enterFrom} style={styles.days}>
           {days.map((day, index) => (
             <View
               key={day}

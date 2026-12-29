@@ -48,6 +48,11 @@ export function daysFrom(first: Day, count: number): Day[] {
   return Array.from({ length: count }, (_, index) => addDays(first, index));
 }
 
+export function isWeekend(day: Day): boolean {
+  const weekday = new Date(day).getDay();
+  return weekday === 0 || weekday === 6;
+}
+
 /** The whole weeks that cover a month, so its first and last rows hold days of its neighbors. */
 export function weeksOf(month: Day, weekStart: WeekStart): Day[][] {
   const end = addMonths(month, 1);
