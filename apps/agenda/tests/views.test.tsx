@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
+import { hourHeight } from '../src/layout';
 import { Shell } from '../src/Shell';
 import { freshStore, renderWith } from './render';
 import { at, meeting, now } from './samples';
@@ -89,10 +90,10 @@ describe('the views', () => {
     ).toBeOnTheScreen();
   });
 
-  it('finds an event by a guest and opens its day', async () => {
+  it('finds an event by a guest and opens its day at its hour', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
-    await store.addEvent(meeting);
+    await store.addEvent({ ...meeting, start: at(27, 20), end: at(27, 21) });
     await renderWith(store, <Shell />);
 
     await user.press(await screen.findByRole('button', { name: 'Buscar' }));
@@ -102,5 +103,6 @@ describe('the views', () => {
     const day = await screen.findByRole('button', { name: 'jue, 27 de agosto' });
     expect(within(day).getByText('27')).toBeOnTheScreen();
     expect(day).toBeSelected();
+    expect(screen.getByTestId('hours')).toHaveProp('contentOffset', { x: 0, y: 19 * hourHeight });
   });
 });

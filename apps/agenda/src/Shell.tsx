@@ -23,6 +23,7 @@ import { canChange } from './phone/writePhone';
 import { GridScreen } from './screens/GridScreen';
 import { MonthScreen } from './screens/MonthScreen';
 import { SearchSheet } from './screens/SearchSheet';
+import type { Focus } from './screens/focus';
 
 type Span = 'day' | 'week' | 'month';
 
@@ -50,7 +51,7 @@ export function Shell() {
   const today = useMinute(now, dayOf);
 
   const [span, setSpan] = useState<Span>('month');
-  const [focus, setFocus] = useState(() => ({ day: today, forward: true }));
+  const [focus, setFocus] = useState<Focus>(() => ({ day: today, forward: true }));
 
   // At midnight, a view that is on today follows it.
   const [lastToday, setLastToday] = useState(today);
@@ -65,12 +66,20 @@ export function Shell() {
   const search = useSheet();
 
   function goTo(day: Day) {
-    setFocus((current) => ({ day, forward: day >= current.day }));
+    setFocus((current) => ({ ...current, day, forward: day >= current.day }));
   }
 
   function openDay(day: Day) {
     goTo(day);
     setSpan('day');
+  }
+
+  /** Opens the day of an event at its hour, even when its calendar is for reference. */
+  function openFound({ event: { calendarId, allDay }, start }: Occurrence) {
+    search.hide();
+    askFor(calendarId, true);
+    openDay(dayOf(start));
+    if (!allDay) setFocus((current) => ({ ...current, found: start }));
   }
 
   async function openEvent(occurrence: Occurrence) {
@@ -164,12 +173,7 @@ export function Shell() {
         key={`search ${search.session}`}
         visible={search.open}
         onClose={search.hide}
-        onOpen={({ event: found, start }) => {
-          search.hide();
-          // The day opens with the event found, even when its calendar is for reference.
-          askFor(found.calendarId, true);
-          openDay(dayOf(start));
-        }}
+        onOpen={openFound}
       />
     </View>
   );

@@ -42,6 +42,12 @@ export function PhoneCalendars() {
           ))}
         </FieldGroup>
       )}
+      {connected ? (
+        <Text variant="footnote" color="textMuted">
+          ¿Falta uno? Enciéndelo en la app de calendario de tu teléfono y vuelve. agenda solo ve los
+          que están encendidos ahí.
+        </Text>
+      ) : null}
     </View>
   );
 }
