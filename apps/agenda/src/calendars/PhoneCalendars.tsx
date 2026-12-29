@@ -6,13 +6,8 @@ import { CalendarRow } from './CalendarRow';
 
 /** The calendars other apps keep on the phone, or the row that asks to see them. */
 export function PhoneCalendars() {
-  const { agenda, connectPhone, updateSettings } = useAgenda();
+  const { agenda, connectPhone, hidePhoneCalendar } = useAgenda();
   const { connected, calendars } = agenda.phone;
-
-  function hide(id: string, hidden: boolean) {
-    const others = agenda.settings.hiddenPhoneCalendars.filter((other) => other !== id);
-    void updateSettings({ hiddenPhoneCalendars: hidden ? [...others, id] : others });
-  }
 
   return (
     <View style={styles.section}>
@@ -23,7 +18,7 @@ export function PhoneCalendars() {
         <Text variant="footnote" color="textMuted">
           {connected && calendars.length === 0
             ? 'Este teléfono no tiene calendarios de otras cuentas.'
-            : 'Google, Outlook y otras cuentas. Aquí solo se ven; se editan en su app.'}
+            : 'Los de Google, Outlook y otras cuentas que tengas en este teléfono.'}
         </Text>
       </View>
 
@@ -42,7 +37,7 @@ export function PhoneCalendars() {
             <CalendarRow
               key={calendar.id}
               calendar={calendar}
-              onHide={(hidden) => hide(calendar.id, hidden)}
+              onHide={(hidden) => void hidePhoneCalendar(calendar.id, hidden)}
             />
           ))}
         </FieldGroup>

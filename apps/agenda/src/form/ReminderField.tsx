@@ -14,6 +14,13 @@ export type ReminderFieldProps = {
 export function ReminderField({ value, allDay, onChange }: ReminderFieldProps) {
   const [open, setOpen] = useState(false);
 
+  // An event of the phone can remind at a time that is no choice here. Its chip
+  // stays after a tap, so the person can take the tap back.
+  const [others] = useState(() =>
+    value.filter((each) => !dayReminders.includes(each) && !timedReminders.includes(each))
+  );
+  const choices = [...(allDay ? dayReminders : timedReminders), ...others].sort((a, b) => a - b);
+
   function toggle(reminder: number) {
     haptic('selection');
     onChange(
@@ -29,7 +36,7 @@ export function ReminderField({ value, allDay, onChange }: ReminderFieldProps) {
       expanded={open}
       onPress={() => setOpen(!open)}>
       <View style={styles.choices}>
-        {(allDay ? dayReminders : timedReminders).map((reminder) => (
+        {choices.map((reminder) => (
           <Chip
             key={reminder}
             accessibilityRole="checkbox"

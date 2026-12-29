@@ -1,7 +1,7 @@
 import { addDays, atMinute, dayOf, hour, minuteOfDay, type Day } from '../calendar/dates';
 import { lastDayOf } from '../calendar/format';
 import type { Span } from '../calendar/drag';
-import type { EventDraft, Weekday } from '../calendar/model';
+import { isPhoneCalendar, type EventDraft, type Weekday } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { firstOn, inWeekOrder, movedRepeat, repeating, settledRepeat } from '../calendar/repeat';
 import { momentAt, phoneZone, wallTimeAt, type Zone } from '../calendar/zones';
@@ -53,7 +53,7 @@ function momentIn(zone: Zone, shown: number): number {
 }
 
 export function fieldsOf({ event, start, end }: Occurrence): Fields {
-  const { id: _, ...draft } = event;
+  const { id: _id, phone: _phone, ...draft } = event;
   const fields = { ...draft, zone: event.zone ?? phoneZone() };
 
   if (!event.allDay) {
@@ -111,13 +111,17 @@ export const timedReminders = [0, 5, 10, 15, 30, 60, 2 * 60, 24 * 60];
 /** At 9:00 on the day itself, the day before and a week before. */
 export const dayReminders = [defaultDayReminder, 15 * 60, (7 * 24 - 9) * 60];
 
-/** The reminders that suit the event. When none of them does, the usual one takes their place. */
+/**
+ * The reminders that suit the event, which are all but the choices of the other
+ * kind. An event of the phone can have one that is no choice here, such as 45
+ * minutes. When none suits, the usual one takes their place.
+ */
 function remindersFor({ reminders }: Fields, allDay: boolean): number[] {
   if (reminders.length === 0) return [];
 
-  const choices = allDay ? dayReminders : timedReminders;
-  const kept = choices.filter((choice) => reminders.includes(choice));
-  if (kept.length > 0) return kept;
+  const unsuited = allDay ? timedReminders : dayReminders;
+  const kept = reminders.filter((reminder) => !unsuited.includes(reminder));
+  if (kept.length > 0) return kept.sort((a, b) => a - b);
 
   return [allDay ? defaultDayReminder : defaultReminder];
 }
@@ -131,7 +135,19 @@ function momentsOf({ zone, start, end }: Fields): Span {
   return { start: from, end: Math.max(momentIn(zone, end), from) };
 }
 
-/** The event the fields stand for: only what its kind has, and whole days when it lasts all day. */
+/** What only agenda's own calendars keep, left empty for an event of the phone's. */
+const notInPhone = {
+  shortName: '',
+  repeat: null,
+  link: '',
+  guests: [],
+  attachments: [],
+} satisfies Partial<EventDraft>;
+
+/**
+ * The event the fields stand for: only what its kind and its calendar have, and
+ * whole days when it lasts all day.
+ */
 export function settle(fields: Fields): EventDraft {
   const { kind } = fields;
   const birthday = kind === 'birthday';
@@ -157,6 +173,7 @@ export function settle(fields: Fields): EventDraft {
     guests: birthday || task ? [] : fields.guests,
     notes: fields.notes.trim(),
     busy: kind !== 'event' || fields.busy,
+    ...(isPhoneCalendar(fields.calendarId) ? notInPhone : null),
   };
 }
 

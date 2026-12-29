@@ -43,6 +43,7 @@ describe('the reminders of an event that becomes all-day', () => {
   it.each([
     ['turn into the usual one', [10, 60], [-540]],
     ['stay when they suit it', [-540, 900], [-540, 900]],
+    ['stay when only the phone has them', [420], [420]],
     ['stay off', [], []],
   ])('%s', (_, reminders, settled) => {
     const fields = { ...newFields(at(26, 10), 'work'), reminders, allDay: true };

@@ -112,9 +112,8 @@ Spanish; `Intl` has no such list.
 ## The phone's calendars
 
 [`src/phone/`](../src/phone) reads the calendars the system keeps, such as those
-of a Google account, once the person allows it. agenda asks only to read: the
-Android manifest blocks the permission to write. Nothing it reads is stored, and
-those events get no reminder, since their own app gives it.
+of a Google account, once the person allows it. Nothing it reads is stored, and
+agenda schedules no reminder for those events, since their own app gives it.
 
 `agenda.phone` holds them apart from what agenda stores. `visibleEvents` puts
 both together, so every view and the search show them. The system already gives
@@ -122,8 +121,26 @@ each time a repeating event happens, so these events never repeat here. Whole
 years are read: the ones around today and around every day the person has gone
 to. The search finds the phone's events in those years only.
 
-The calendars are read again on every return to the app. The setting keeps the
-ones turned off, so a new account shows up on its own.
+The calendars are read again on every return to the app. A read can take seconds
+on a full calendar, so a change agenda makes puts only its own event in place.
+The setting keeps the calendars turned off, so a new account shows up on its
+own.
+
+[`writePhone.ts`](../src/phone/writePhone.ts) changes the calendars the person
+picks, and none until then. The phone's own sync carries the change to the
+account. agenda asks for the permission to write when the person picks the first
+one.
+
+- **One-off events only.** `expo-calendar` changes a whole series at once and
+  loses the weekdays of its rule. An event of a series opens in the phone's app.
+- **No guests.** agenda cannot tell them of a change, so an event with guests
+  opens in the phone's app too. The guests are only known by asking for each
+  event, so it is asked for when it opens and again before every change.
+- **Only what changed.** An edit writes the parts that differ from the event as
+  it was read. What agenda does not show stays as it was.
+- **Only what the phone keeps.** `settle` leaves out the repeat, guests, call
+  link, attachments and short name, and the form hides them. An event does not
+  move between a calendar of agenda and one of the phone.
 
 ## Attachments
 

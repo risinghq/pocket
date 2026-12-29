@@ -32,7 +32,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "agenda muestra los eventos de tus otros calendarios junto a los tuyos. No los cambia."
+          "calendarPermission": "agenda muestra los eventos de tus otros calendarios junto a los tuyos. Solo cambia los calendarios que elijas."
         }
       ],
       "expo-sharing"
@@ -52,7 +52,6 @@
         "backgroundColor": "#0B57D0"
       },
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
-      "blockedPermissions": ["android.permission.WRITE_CALENDAR"],
       "package": "com.risinghq.agenda"
     },
     "platforms": ["ios", "android"],

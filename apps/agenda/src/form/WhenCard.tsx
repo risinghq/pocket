@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { capitalize, shortDateLabel, shortWeekday, timeLabel } from '../calendar/format';
-import type { EventKind, WeekStart } from '../calendar/model';
+import { isPhoneCalendar, type EventKind, type WeekStart } from '../calendar/model';
 import {
   lastDay,
   settle,
@@ -119,14 +119,16 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
               onChange={(zone) => onChange({ ...fields, zone })}
             />
           )}
-          <RepeatField
-            value={repeat}
-            onChange={(next) => onChange({ ...fields, repeat: next })}
-            onWeekdays={(weekdays) => onChange(withWeekdays(fields, weekdays))}
-            start={dayOf(fields.start)}
-            today={today}
-            weekStart={weekStart}
-          />
+          {isPhoneCalendar(fields.calendarId) ? null : (
+            <RepeatField
+              value={repeat}
+              onChange={(next) => onChange({ ...fields, repeat: next })}
+              onWeekdays={(weekdays) => onChange(withWeekdays(fields, weekdays))}
+              start={dayOf(fields.start)}
+              today={today}
+              weekStart={weekStart}
+            />
+          )}
         </SeparatedRows>
       )}
     </Card>

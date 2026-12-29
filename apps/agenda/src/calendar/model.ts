@@ -67,11 +67,22 @@ export interface CalendarEvent {
   attachments: Attachment[];
   /** Whether it takes up the person's time. Only an event can leave them free. */
   busy: boolean;
-  /** Its id in the phone's own calendars. agenda shows such an event and never changes it. */
-  phoneId?: string;
+  /** Set for an event of the phone's own calendars. */
+  phone?: PhoneEvent;
 }
 
-export type EventDraft = Omit<CalendarEvent, 'id' | 'phoneId'>;
+export interface PhoneEvent {
+  /** Its id in the phone's calendars. */
+  id: string;
+  /** Whether agenda may change it. */
+  editable: boolean;
+}
+
+export type EventDraft = Omit<CalendarEvent, 'id' | 'phone'>;
+
+export function isEditable({ phone }: CalendarEvent): boolean {
+  return phone?.editable ?? true;
+}
 
 /** What the person did to one occurrence: finished a task, or removed it from its series. */
 export type Mark = 'done' | 'skipped';
@@ -89,6 +100,8 @@ export interface Settings {
   exactAlarmsAsked: boolean;
   /** The phone's calendars the person turned off, by id. A new one starts shown. */
   hiddenPhoneCalendars: string[];
+  /** The phone's calendars the person lets agenda change, by id. A new one starts out of it. */
+  editablePhoneCalendars: string[];
 }
 
 /** Everything agenda stores. A personal calendar fits in memory. */
@@ -99,11 +112,33 @@ export interface StoredAgenda {
   settings: Settings;
 }
 
+export interface PhoneCalendar extends Omit<Calendar, 'position'> {
+  /** Whether the system lets an app change it. A calendar of holidays, for one, only shows. */
+  writable: boolean;
+  /** Whether the person lets agenda change it. */
+  editable: boolean;
+}
+
+const phonePrefix = 'phone:';
+
+/** agenda's id for a calendar of the phone, which no calendar of its own can have. */
+export function phoneCalendarId(systemId: string): string {
+  return phonePrefix + systemId;
+}
+
+export function systemCalendarId(calendarId: string): string {
+  return calendarId.slice(phonePrefix.length);
+}
+
+export function isPhoneCalendar(calendarId: string): boolean {
+  return calendarId.startsWith(phonePrefix);
+}
+
 /** What the phone's own calendars hold around the days on screen. */
 export interface PhoneAgenda {
   /** Whether the person lets agenda read them. */
   connected: boolean;
-  calendars: Omit<Calendar, 'position'>[];
+  calendars: PhoneCalendar[];
   events: CalendarEvent[];
 }
 

@@ -1,7 +1,9 @@
 import { ChipRow, toneColors, useTheme } from '@rising/ui';
-import { useAgenda } from '../data/AgendaProvider';
+import type { Calendar } from '../calendar/model';
 
 export type CalendarChipsProps = {
+  /** The calendars to choose from. */
+  calendars: readonly Pick<Calendar, 'id' | 'name' | 'tone'>[];
   /** The id of the chosen calendar. */
   value: string;
   onChange: (id: string) => void;
@@ -10,11 +12,10 @@ export type CalendarChipsProps = {
 };
 
 /** Which calendar an event belongs to. */
-export function CalendarChips({ value, onChange, bleed }: CalendarChipsProps) {
+export function CalendarChips({ calendars, value, onChange, bleed }: CalendarChipsProps) {
   const { scheme } = useTheme();
-  const { agenda } = useAgenda();
 
-  const options = agenda.calendars.map(({ id, name, tone }) => ({
+  const options = calendars.map(({ id, name, tone }) => ({
     value: id,
     label: name,
     dot: toneColors(tone, scheme).dot,
