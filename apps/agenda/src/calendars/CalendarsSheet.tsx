@@ -7,6 +7,7 @@ import { useAgenda } from '../data/AgendaProvider';
 import { BackupSection } from './BackupSection';
 import { CalendarForm } from './CalendarForm';
 import { CalendarList } from './CalendarList';
+import { EditablePhoneCalendars } from './EditablePhoneCalendars';
 import { PhoneCalendars } from './PhoneCalendars';
 
 const weekStarts = [
@@ -35,6 +36,7 @@ export function CalendarsSheet({ visible, onClose }: { visible: boolean; onClose
         <ScrollView style={{ maxHeight: height * 0.65 }} contentContainerStyle={styles.content}>
           <CalendarList onEdit={setForm} onAdd={() => setForm('new')} />
           <PhoneCalendars />
+          <EditablePhoneCalendars />
           <View style={styles.setting}>
             <Text variant="subheadline" weight="medium" color="textMuted">
               La semana empieza el

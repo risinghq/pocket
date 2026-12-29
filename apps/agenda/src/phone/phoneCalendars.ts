@@ -1,13 +1,13 @@
 import * as Calendar from 'expo-calendar';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { addDays, dayOf, fromUtcDay } from '../calendar/dates';
-import type { CalendarEvent, PhoneAgenda } from '../calendar/model';
+import { phoneCalendarId, type CalendarEvent, type PhoneAgenda } from '../calendar/model';
 import { nearestTone } from './nearestTone';
 
 export type Access = 'granted' | 'denied' | 'blocked';
 
-// expo-calendar asks Android for reading and writing together, and reports a
-// refusal when the app declares only one of them. agenda only reads.
+// expo-calendar asks Android for reading and writing together. agenda asks to
+// write only once the person lets it change a calendar.
 const readCalendar = 'android.permission.READ_CALENDAR';
 
 export async function calendarsAllowed(): Promise<boolean> {
@@ -38,27 +38,39 @@ function allDaySpan(start: number, end: number) {
   return { start: dayOf(start), end: addDays(dayOf(Math.max(start, end - 1)), 1) };
 }
 
-function calendarIdOf(id: string): string {
-  return `phone:${id}`;
+/**
+ * expo-calendar changes a whole series at once and loses the weekdays of its
+ * rule, so an event of a series is left to the phone's own app.
+ */
+function inSeries(event: Calendar.ExpoCalendarEvent): boolean {
+  return Boolean(event.recurrenceRule || event.originalId || event.isDetached);
 }
 
-function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
+/** The minutes before the event of each alarm. iOS also has alarms at a place or a fixed time. */
+function remindersOf({ alarms }: Calendar.ExpoCalendarEvent): number[] {
+  const minutes = (alarms ?? []).flatMap(({ relativeOffset }) =>
+    relativeOffset === undefined ? [] : [-relativeOffset]
+  );
+  return [...new Set(minutes)].sort((a, b) => a - b);
+}
+
+export function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
   const start = new Date(event.startDate).getTime();
   const end = new Date(event.endDate).getTime();
 
   return {
     // Every time a repeating event happens carries the same id.
     id: `phone:${event.id}:${start}`,
-    phoneId: event.id,
+    phone: { id: event.id, editable: !inSeries(event) },
     kind: 'event',
     title: event.title || 'Sin título',
     shortName: '',
-    calendarId: calendarIdOf(event.calendarId),
+    calendarId: phoneCalendarId(event.calendarId),
     ...(event.allDay ? allDaySpan(start, end) : { start, end }),
     allDay: event.allDay,
-    zone: null,
+    zone: event.allDay ? null : (event.timeZone ?? null),
     repeat: null,
-    reminders: [],
+    reminders: remindersOf(event),
     location: event.location ?? '',
     link: event.url ?? '',
     notes: event.notes ?? '',
@@ -68,7 +80,11 @@ function eventOf(event: Calendar.ExpoCalendarEvent): CalendarEvent {
   };
 }
 
-/** Everything the phone's calendars hold from the start of `firstYear` to the end of `lastYear`. */
+/**
+ * Everything the phone's calendars hold from the start of `firstYear` to the
+ * end of `lastYear`. Which of them the person hides or lets agenda change is
+ * a setting, so every calendar comes shown and closed to changes.
+ */
 export async function readPhone(firstYear: number, lastYear: number): Promise<PhoneAgenda> {
   // Both systems keep calendars the person turned off in the calendar app.
   const calendars = (await Calendar.getCalendars(Calendar.EntityTypes.EVENT)).filter(
@@ -91,11 +107,13 @@ export async function readPhone(firstYear: number, lastYear: number): Promise<Ph
 
   return {
     connected: true,
-    calendars: calendars.map(({ id, title, color }) => ({
-      id: calendarIdOf(id),
+    calendars: calendars.map(({ id, title, color, allowsModifications }) => ({
+      id: phoneCalendarId(id),
       name: title,
       tone: nearestTone(color),
       hidden: false,
+      writable: allowsModifications,
+      editable: false,
     })),
     // An event over New Year comes with both years.
     events: [...new Map(events.map((event) => [event.id, event])).values()],

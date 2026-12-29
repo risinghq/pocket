@@ -19,6 +19,7 @@ import { useAgenda } from './data/AgendaProvider';
 import { EventSheet } from './form/EventSheet';
 import { barHeight, pageMargin } from './layout';
 import { openInPhone } from './phone/phoneCalendars';
+import { canChange } from './phone/writePhone';
 import { GridScreen } from './screens/GridScreen';
 import { MonthScreen } from './screens/MonthScreen';
 import { SearchSheet } from './screens/SearchSheet';
@@ -73,13 +74,16 @@ export function Shell() {
     setSpan('day');
   }
 
-  function openEvent(occurrence: Occurrence) {
-    const { phoneId } = occurrence.event;
-    if (!phoneId) return event.show(occurrence);
+  async function openEvent(occurrence: Occurrence) {
+    const { phone } = occurrence.event;
+    if (!phone) return event.show(occurrence);
 
-    openInPhone(phoneId).catch(() =>
-      Alert.alert('No se pudo abrir el evento', 'Búscalo en la app de calendario del teléfono.')
-    );
+    try {
+      if (await canChange(occurrence.event)) event.show(occurrence);
+      else await openInPhone(phone.id);
+    } catch {
+      Alert.alert('No se pudo abrir el evento', 'Búscalo en la app de calendario del teléfono.');
+    }
   }
 
   useEffect(() => reachDay(focus.day), [reachDay, focus.day]);

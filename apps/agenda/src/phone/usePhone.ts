@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
 import { monthFields, type Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
 import { askForCalendars, calendarsAllowed, readPhone } from './phoneCalendars';
+import { askToChangeCalendars, type PhoneChange } from './writePhone';
 
 const nothing: PhoneAgenda = { connected: false, calendars: [], events: [] };
 
@@ -14,21 +15,27 @@ function widen({ first, last }: Years, day: Day): Years {
   return { first: Math.min(first, year - 1), last: Math.max(last, year + 1) };
 }
 
-function explainBlocked() {
-  Alert.alert(
-    'agenda no puede ver los calendarios del teléfono',
-    'Dale permiso en los ajustes del teléfono.',
-    [
-      { text: 'Ahora no', style: 'cancel' },
-      { text: 'Abrir ajustes', onPress: () => void Linking.openSettings() },
-    ]
-  );
+async function readAllowed({ first, last }: Years): Promise<PhoneAgenda> {
+  return (await calendarsAllowed()) ? readPhone(first, last) : nothing;
+}
+
+function explainBlocked(problem: string) {
+  Alert.alert(problem, 'Dale permiso en los ajustes del teléfono.', [
+    { text: 'Ahora no', style: 'cancel' },
+    { text: 'Abrir ajustes', onPress: () => void Linking.openSettings() },
+  ]);
 }
 
 export interface Phone {
   phone: PhoneAgenda;
   /** Asks to read the phone's calendars and shows them once allowed. */
   connect: () => Promise<void>;
+  /** Asks to change the phone's calendars. Resolves to whether agenda may. */
+  allowChanges: () => Promise<boolean>;
+  /** Reads the calendars again. Resolves once the events on screen are the new ones. */
+  reread: () => Promise<void>;
+  /** Shows a change agenda made, without the seconds that reading every event can take. */
+  showChange: (change: PhoneChange) => void;
   /** Reads the events around `day` as well. */
   reach: (day: Day) => void;
 }
@@ -39,47 +46,75 @@ export interface Phone {
  */
 export function usePhone(today: Day): Phone {
   const [phone, setPhone] = useState(nothing);
-  const [years, setYears] = useState(() => widen({ first: Infinity, last: -Infinity }, today));
+  const [firstYears] = useState(() => widen({ first: Infinity, last: -Infinity }, today));
+  const years = useRef(firstYears);
+  const latest = useRef(0);
+  const shown = useRef(0);
 
-  useEffect(() => {
-    let latest = 0;
-
-    async function refresh() {
-      latest += 1;
-      const turn = latest;
-
-      const read = (await calendarsAllowed()) ? await readPhone(years.first, years.last) : nothing;
-      if (turn === latest) setPhone(read);
-    }
+  const reread = useCallback(async () => {
+    latest.current += 1;
+    const turn = latest.current;
 
     // The person can take the permission back while a read is under way.
-    const update = () => void refresh().catch(() => setPhone(nothing));
+    const read = await readAllowed(years.current).catch(() => nothing);
+    if (turn !== latest.current) return;
 
-    update();
+    shown.current = turn;
+    setPhone(read);
+  }, []);
+
+  const showChange = useCallback(
+    ({ phoneId, event }: PhoneChange) => {
+      setPhone((current) => {
+        const others = current.events.filter((each) => each.phone?.id !== phoneId);
+        return { ...current, events: event ? [...others, event] : others };
+      });
+
+      // A read under way may have passed the event before it changed.
+      if (shown.current !== latest.current) void reread();
+    },
+    [reread]
+  );
+
+  useEffect(() => {
+    void reread();
+
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') update();
+      if (state === 'active') void reread();
     });
-
-    return () => {
-      latest = -1;
-      subscription.remove();
-    };
-  }, [years]);
+    return () => subscription.remove();
+  }, [reread]);
 
   const connect = useCallback(async () => {
     const access = await askForCalendars();
 
-    // The same years in a new object are read again, now with permission.
-    if (access === 'granted') setYears((current) => ({ ...current }));
-    if (access === 'blocked') explainBlocked();
+    if (access === 'granted') await reread();
+    if (access === 'blocked') explainBlocked('agenda no puede ver los calendarios del teléfono');
+  }, [reread]);
+
+  const allowChanges = useCallback(async () => {
+    const access = await askToChangeCalendars();
+
+    if (access === 'blocked') {
+      explainBlocked('agenda no puede cambiar los calendarios del teléfono');
+    }
+    return access === 'granted';
   }, []);
 
-  const reach = useCallback((day: Day) => {
-    setYears((current) => {
-      const next = widen(current, day);
-      return next.first === current.first && next.last === current.last ? current : next;
-    });
-  }, []);
+  const reach = useCallback(
+    (day: Day) => {
+      const { first, last } = years.current;
+      const next = widen(years.current, day);
+      if (next.first === first && next.last === last) return;
 
-  return useMemo(() => ({ phone, connect, reach }), [phone, connect, reach]);
+      years.current = next;
+      void reread();
+    },
+    [reread]
+  );
+
+  return useMemo(
+    () => ({ phone, connect, allowChanges, reread, showChange, reach }),
+    [phone, connect, allowChanges, reread, showChange, reach]
+  );
 }

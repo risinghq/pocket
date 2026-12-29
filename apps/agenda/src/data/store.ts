@@ -23,6 +23,7 @@ export const defaultSettings: Settings = {
   weekStart: 1,
   exactAlarmsAsked: false,
   hiddenPhoneCalendars: [],
+  editablePhoneCalendars: [],
 };
 
 // Each entry moves the schema one version forward. Append; never edit an entry

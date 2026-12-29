@@ -1,17 +1,26 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, AppState } from 'react-native';
 import { dayOf, type Day } from '../calendar/dates';
-import type {
-  Agenda,
-  EventDraft,
-  Mark,
-  PhoneAgenda,
-  Settings,
-  StoredAgenda,
+import {
+  isPhoneCalendar,
+  type Agenda,
+  type CalendarEvent,
+  type EventDraft,
+  type Mark,
+  type PhoneAgenda,
+  type Settings,
+  type StoredAgenda,
 } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { followingDraft, onSeries, type Scope } from '../calendar/series';
-import { usePhone } from '../phone/usePhone';
+import { usePhone, type Phone } from '../phone/usePhone';
+import {
+  addToPhone,
+  changeInPhone,
+  deleteFromPhone,
+  GuestsError,
+  type PhoneChange,
+} from '../phone/writePhone';
 import {
   allowNotifications,
   askExactAlarms,
@@ -30,6 +39,10 @@ export interface AgendaActions {
   saveCalendar: (draft: CalendarDraft, id?: string) => Promise<boolean>;
   hideCalendar: (id: string, hidden: boolean) => Promise<boolean>;
   deleteCalendar: (id: string, heirId: string) => Promise<boolean>;
+  /** Shows or hides a calendar of the phone. */
+  hidePhoneCalendar: (id: string, hidden: boolean) => Promise<boolean>;
+  /** Lets agenda change a calendar of the phone, once the system allows it, or stops it. */
+  editPhoneCalendar: (id: string, editable: boolean) => Promise<boolean>;
   updateSettings: (change: Partial<Settings>) => Promise<boolean>;
   /** Puts the agenda of a backup in place of everything stored. */
   replaceAll: (agenda: StoredAgenda) => Promise<boolean>;
@@ -48,24 +61,84 @@ const AgendaContext = createContext<AgendaState | null>(null);
 
 function withPhone(stored: StoredAgenda, phone: PhoneAgenda): Agenda {
   const hidden = new Set(stored.settings.hiddenPhoneCalendars);
+  const picked = new Set(stored.settings.editablePhoneCalendars);
+
   const calendars = phone.calendars.map((calendar) => ({
     ...calendar,
     hidden: hidden.has(calendar.id),
+    editable: calendar.writable && picked.has(calendar.id),
   }));
+  const editable = new Set(calendars.filter((each) => each.editable).map(({ id }) => id));
 
-  return { ...stored, phone: { ...phone, calendars } };
+  const events = phone.events.map((event): CalendarEvent => {
+    if (!event.phone?.editable || editable.has(event.calendarId)) return event;
+    return { ...event, phone: { ...event.phone, editable: false } };
+  });
+
+  return { ...stored, phone: { ...phone, calendars, events } };
 }
 
-function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaActions {
+/** `ids` with `id` in it or out of it. */
+function withId(ids: readonly string[], id: string, included: boolean): string[] {
+  const others = ids.filter((other) => other !== id);
+  return included ? [...others, id] : others;
+}
+
+function explainUnsaved(error: unknown) {
+  if (error instanceof GuestsError) {
+    Alert.alert(
+      'Este evento tiene invitados',
+      'Cámbialo en la app de calendario del teléfono para que se enteren.'
+    );
+    return;
+  }
+  Alert.alert('No se pudo guardar el cambio', 'Inténtalo de nuevo.');
+}
+
+type PhoneAccess = Pick<Phone, 'allowChanges' | 'reread' | 'showChange'>;
+
+function actionsOn(
+  store: Store,
+  show: (stored: StoredAgenda) => void,
+  { allowChanges, reread, showChange }: PhoneAccess
+): AgendaActions {
   async function change(writing: Promise<unknown>): Promise<boolean> {
     try {
       await writing;
       show(await store.load());
       return true;
-    } catch {
-      Alert.alert('No se pudo guardar el cambio', 'Inténtalo de nuevo.');
+    } catch (error) {
+      explainUnsaved(error);
       return false;
     }
+  }
+
+  async function changePhone(write: () => Promise<PhoneChange>): Promise<boolean> {
+    if (!(await allowChanges())) return false;
+
+    try {
+      showChange(await write());
+      return true;
+    } catch (error) {
+      explainUnsaved(error);
+      // Another app may have changed or deleted the event since it was read.
+      void reread();
+      return false;
+    }
+  }
+
+  async function editPhoneCalendar(id: string, editable: boolean): Promise<boolean> {
+    if (editable && !(await allowChanges())) return false;
+
+    const { settings } = await store.load();
+    const editablePhoneCalendars = withId(settings.editablePhoneCalendars, id, editable);
+    return change(store.updateSettings({ editablePhoneCalendars }));
+  }
+
+  async function hidePhoneCalendar(id: string, hidden: boolean): Promise<boolean> {
+    const { settings } = await store.load();
+    const hiddenPhoneCalendars = withId(settings.hiddenPhoneCalendars, id, hidden);
+    return change(store.updateSettings({ hiddenPhoneCalendars }));
   }
 
   async function askForReminders() {
@@ -103,14 +176,25 @@ function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaAc
   }
 
   return {
-    addEvent: (draft) => saved([draft], store.addEvent(draft)),
-    editEvent: (draft, edited, scope) => saved([draft], writeEdit(draft, edited, scope)),
-    deleteEvent: (occurrence, scope) => change(erase(occurrence, scope)),
+    addEvent: (draft) =>
+      isPhoneCalendar(draft.calendarId)
+        ? changePhone(() => addToPhone(draft))
+        : saved([draft], store.addEvent(draft)),
+    editEvent: (draft, edited, scope) =>
+      edited.event.phone
+        ? changePhone(() => changeInPhone(edited.event, draft))
+        : saved([draft], writeEdit(draft, edited, scope)),
+    deleteEvent: (occurrence, scope) =>
+      occurrence.event.phone
+        ? changePhone(() => deleteFromPhone(occurrence.event))
+        : change(erase(occurrence, scope)),
     markOccurrence: (eventId, index, mark) => change(store.markOccurrence(eventId, index, mark)),
     saveCalendar: (draft, id) =>
       change(id ? store.updateCalendar(id, draft) : store.addCalendar(draft)),
     hideCalendar: (id, hidden) => change(store.hideCalendar(id, hidden)),
     deleteCalendar: (id, heirId) => change(store.deleteCalendar(id, heirId)),
+    hidePhoneCalendar,
+    editPhoneCalendar,
     updateSettings: (settings) => change(store.updateSettings(settings)),
     replaceAll: (agenda) => saved(agenda.events, store.replaceAll(agenda)),
   };
@@ -123,8 +207,11 @@ function actionsOn(store: Store, show: (stored: StoredAgenda) => void): AgendaAc
  */
 export function AgendaProvider({ store, children }: { store: Store; children: ReactNode }) {
   const [stored, setStored] = useState<StoredAgenda | null>(null);
-  const actions = useMemo(() => actionsOn(store, setStored), [store]);
-  const { phone, connect, reach } = usePhone(dayOf(store.now()));
+  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(dayOf(store.now()));
+  const actions = useMemo(
+    () => actionsOn(store, setStored, { allowChanges, reread, showChange }),
+    [store, allowChanges, reread, showChange]
+  );
 
   useEffect(() => {
     let current = true;

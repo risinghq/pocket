@@ -14,7 +14,13 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayOf } from '../calendar/dates';
-import { defaultCalendar, type EventKind } from '../calendar/model';
+import {
+  defaultCalendar,
+  isPhoneCalendar,
+  type Agenda,
+  type CalendarEvent,
+  type EventKind,
+} from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
 import { longestShortName, shortened } from '../calendar/shortName';
@@ -56,6 +62,17 @@ function shortNamePrompt(title: string): string {
   return name ? `Nombre corto: ${name}` : 'Nombre corto';
 }
 
+/**
+ * The calendars the form offers. An event stays on its side, agenda's or the
+ * phone's, since the two do not keep the same things of it.
+ */
+function calendarsFor({ calendars, phone }: Agenda, kind: EventKind, edited?: CalendarEvent) {
+  if (edited?.phone) return phone.calendars.filter(({ id }) => id === edited.calendarId);
+  if (edited || kind !== 'event') return calendars;
+
+  return [...calendars, ...phone.calendars.filter(({ editable, hidden }) => editable && !hidden)];
+}
+
 export type EventSheetProps = {
   visible: boolean;
   onClose: () => void;
@@ -69,10 +86,9 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   const insets = useSafeAreaInsets();
   const editing = typeof target === 'number' ? null : target;
 
+  const ownCalendar = defaultCalendar(agenda.calendars)?.id ?? '';
   const [initial] = useState(() =>
-    typeof target === 'number'
-      ? newFields(target, defaultCalendar(agenda.calendars)?.id ?? '')
-      : fieldsOf(target)
+    typeof target === 'number' ? newFields(target, ownCalendar) : fieldsOf(target)
   );
   const [fields, setFields] = useState(initial);
   const [guest, setGuest] = useState<string | null>(null);
@@ -81,8 +97,15 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   const asking = useSheet();
 
   const { kind } = fields;
+  const inPhone = isPhoneCalendar(fields.calendarId);
   const draft = settle({ ...fields, guests: withGuest(fields.guests, guest) });
   const unchanged = fields === initial && !guest?.trim();
+
+  /** The phone's calendars hold only events, so another kind goes to one of agenda's. */
+  function changeKind(next: EventKind) {
+    const calendarId = inPhone && next !== 'event' ? ownCalendar : fields.calendarId;
+    setFields({ ...fields, kind: next, calendarId });
+  }
 
   function close() {
     if (unchanged) {
@@ -140,12 +163,9 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
         value={fields.title}
         onChange={(text) => setFields({ ...fields, title: text })}
       />
-      <ChipRow
-        label="Tipo"
-        options={kinds}
-        value={kind}
-        onChange={(next) => setFields({ ...fields, kind: next })}
-      />
+      {editing?.event.phone ? null : (
+        <ChipRow label="Tipo" options={kinds} value={kind} onChange={changeKind} />
+      )}
 
       {editing?.event.kind === 'task' && kind === 'task' ? (
         <DoneField occurrence={editing} />
@@ -158,12 +178,13 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
         weekStart={agenda.settings.weekStart}
       />
       <CalendarChips
+        calendars={calendarsFor(agenda, kind, editing?.event)}
         bleed={space.md}
         value={fields.calendarId}
         onChange={(calendarId) => setFields({ ...fields, calendarId })}
       />
 
-      {kind === 'event' ? (
+      {kind === 'event' && !inPhone ? (
         <>
           <GuestsCard
             guests={fields.guests}
@@ -199,22 +220,26 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
           value={fields.notes}
           onChangeText={(notes) => setFields({ ...fields, notes })}
         />
-        <AttachmentsField
-          attachments={fields.attachments}
-          onChange={(change) =>
-            setFields((current) => ({ ...current, attachments: change(current.attachments) }))
-          }
-        />
+        {inPhone ? null : (
+          <AttachmentsField
+            attachments={fields.attachments}
+            onChange={(change) =>
+              setFields((current) => ({ ...current, attachments: change(current.attachments) }))
+            }
+          />
+        )}
       </FieldGroup>
 
       <FieldGroup>
-        <FieldInput
-          icon="pricetag-outline"
-          placeholder={shortNamePrompt(fields.title)}
-          maxLength={longestShortName}
-          value={fields.shortName}
-          onChangeText={(shortName) => setFields({ ...fields, shortName })}
-        />
+        {inPhone ? null : (
+          <FieldInput
+            icon="pricetag-outline"
+            placeholder={shortNamePrompt(fields.title)}
+            maxLength={longestShortName}
+            value={fields.shortName}
+            onChangeText={(shortName) => setFields({ ...fields, shortName })}
+          />
+        )}
         {kind === 'event' ? (
           <FieldRow
             icon="briefcase-outline"

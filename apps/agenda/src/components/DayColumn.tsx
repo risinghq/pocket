@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { placeInColumns, type Placed } from '../calendar/columns';
 import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format';
+import { isEditable } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { hourHeight } from '../layout';
 import { blockFrame } from './blockFrame';
@@ -18,7 +19,7 @@ export type DayColumnProps = {
   /** The occurrence that is off the grid, which leaves a faint copy in its place. */
   liftedKey: string | null;
   onOpen: (occurrence: Occurrence) => void;
-  /** Holding an event of the agenda's own. The phone's events cannot move. */
+  /** Holding an event that agenda may change. */
   onHold: (occurrence: Occurrence) => void;
   /** The end of a touch on an event. */
   onLetGo: () => void;
@@ -66,7 +67,7 @@ export function DayColumn({
           narrow={narrow}
           lifted={item.occurrence.key === liftedKey}
           onPress={() => onOpen(item.occurrence)}
-          onHold={item.occurrence.event.phoneId ? undefined : () => onHold(item.occurrence)}
+          onHold={isEditable(item.occurrence.event) ? () => onHold(item.occurrence) : undefined}
           onLetGo={onLetGo}
         />
       ))}
