@@ -48,10 +48,12 @@ export function CalendarRow({ calendar, onShow, onEdit, detail }: CalendarRowPro
         <View style={[styles.dot, { backgroundColor: toneColors(tone, scheme).dot }]} />
       </View>
       <View style={styles.text}>
+        {/* Two calendars of the same name differ in the account at the end. */}
         <Text
           variant="callout"
           weight="medium"
           color={show === 'never' ? 'textMuted' : 'text'}
+          ellipsizeMode="middle"
           numberOfLines={1}>
           {name}
         </Text>

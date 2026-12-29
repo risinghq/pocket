@@ -15,6 +15,8 @@ import { useEventDrag } from './useEventDrag';
 export type TimeGridProps = {
   /** Names the day or week shown. The columns come in when it changes. */
   page: string;
+  /** The start of an event to open at. It counts on the first render. */
+  found?: number;
   /** Its columns, in order. A week may leave out days. */
   days: readonly Day[];
   /** The occurrences of each day that have an hour. */
@@ -32,15 +34,17 @@ export type TimeGridProps = {
 
 const usualFirstHour = 7;
 
-/** An hour before now when today is shown, so the next events are in sight. */
-function openingHour(days: readonly Day[], now: number): number {
-  if (!days.includes(dayOf(now))) return usualFirstHour;
+/** An hour before the event found, or before now when today is shown, so what comes is in sight. */
+function openingHour(days: readonly Day[], now: number, found?: number): number {
+  const moment = [found, now].find((at) => at !== undefined && days.includes(dayOf(at)));
+  if (moment === undefined) return usualFirstHour;
 
-  return Math.max(0, Math.floor(minuteOfDay(now) / 60) - 1);
+  return Math.max(0, Math.floor(minuteOfDay(moment) / 60) - 1);
 }
 
 export function TimeGrid({
   page,
+  found,
   days,
   byDay,
   today,
@@ -54,7 +58,7 @@ export function TimeGrid({
   const { now } = useAgenda();
 
   // Kept from the first render: a new offset would scroll the grid under the reader.
-  const [opening] = useState(() => ({ x: 0, y: openingHour(days, now()) * hourHeight }));
+  const [opening] = useState(() => ({ x: 0, y: openingHour(days, now(), found) * hourHeight }));
 
   const { scroller, edge } = useEdgeScroll({
     opening: opening.y,

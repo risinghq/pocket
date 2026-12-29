@@ -1,12 +1,14 @@
 import {
-  Badge,
   Card,
   FieldGroup,
   FieldInput,
   PageSheet,
   PressableScale,
+  radii,
   space,
   Text,
+  toneColors,
+  useTheme,
 } from '@rising/ui';
 import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View, type TextInput } from 'react-native';
@@ -89,6 +91,7 @@ function Result({
   onPress: () => void;
 }) {
   const { event, start } = occurrence;
+  const { scheme } = useTheme();
   const tone = useTone(event);
   const day = dayLabel(start, now);
 
@@ -98,20 +101,21 @@ function Result({
       onPress={onPress}
       scaleTo={0.98}
       style={styles.result}>
+      <View style={[styles.dot, { backgroundColor: toneColors(tone, scheme).dot }]} />
       <View style={styles.text}>
-        <Text variant="callout" weight="medium" numberOfLines={1}>
+        <Text variant="callout" weight="medium" numberOfLines={2}>
           {event.title}
         </Text>
         <Text variant="footnote" color="textMuted" numberOfLines={1}>
-          {whenLabel(occurrence)}
+          {day} · {whenLabel(occurrence)}
         </Text>
       </View>
-      <Badge label={day} tone={tone} />
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   result: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  dot: { width: 14, height: 14, borderRadius: radii.full },
   text: { flex: 1 },
 });

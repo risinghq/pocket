@@ -111,13 +111,12 @@ function Connect({ onSkip }: { onSkip: () => void }) {
 }
 
 function eventsLabel(count: number): string {
-  if (count === 0) return 'Sin eventos este mes';
+  if (count === 0) return 'Nada en 4 semanas';
   return `${count} ${count === 1 ? 'evento' : 'eventos'} al mes`;
 }
 
 function ChooseCalendars() {
   const { agenda, now, showCalendars, updateSettings } = useAgenda();
-  const { calendars } = agenda.phone;
   const [picked, setPicked] = useState<Record<string, Showing>>({});
   const [busy, setBusy] = useState(false);
 
@@ -126,6 +125,11 @@ function ChooseCalendars() {
     return { aside: calendarsToSetAside(agenda, at), counts: comingEvents(agenda, at) };
   }, [agenda, now]);
   const chosen = { ...setAside(aside), ...picked };
+
+  // The fullest first: those are the ones worth a decision.
+  const calendars = [...agenda.phone.calendars].sort(
+    (a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)
+  );
 
   async function finish() {
     setBusy(true);
