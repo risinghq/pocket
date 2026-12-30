@@ -9,8 +9,8 @@ import { openStore, type Store } from '../src/data/store';
 import { recorderOf } from './native';
 
 // The person allowed notifications.
-const allowed = { status: 'granted', granted: true, canAskAgain: true, expires: 'never' };
-const permissions = recorderOf<'getPermissionsAsync' | 'requestPermissionsAsync'>(
+export const allowed = { status: 'granted', granted: true, canAskAgain: true, expires: 'never' };
+export const permissions = recorderOf<'getPermissionsAsync' | 'requestPermissionsAsync'>(
   'expo-notifications',
   'NotificationPermissionsModule'
 );

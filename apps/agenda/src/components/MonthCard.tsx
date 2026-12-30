@@ -1,4 +1,4 @@
-import { Badge, Card, Enter, radii, space, Text, toneColors, useSwipe, useTheme } from '@rising/ui';
+import { Badge, Card, Disc, Enter, space, Text, toneColors, useSwipe, useTheme } from '@rising/ui';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
@@ -99,14 +99,16 @@ function DayCell({ day, today, outside, over, occurrences, onPress, style }: Day
       accessibilityLabel={`${dateLabel(day, today)}, ${countLabel(occurrences.length)}`}
       onPress={onPress}
       style={[styles.cell, over && styles.over, style]}>
-      <View style={[styles.number, isToday && { backgroundColor: colors.accent }]}>
-        <Text
-          variant="subheadline"
-          weight={isToday ? 'semibold' : 'medium'}
-          maxFontSizeMultiplier={1.2}
-          color={isToday ? 'onAccent' : outside ? 'textFaint' : over ? 'textMuted' : 'text'}>
-          {new Date(day).getDate()}
-        </Text>
+      <View style={styles.number}>
+        <Disc size={28} color={isToday ? colors.accent : undefined}>
+          <Text
+            variant="subheadline"
+            weight={isToday ? 'semibold' : 'medium'}
+            maxFontSizeMultiplier={1.2}
+            color={isToday ? 'onAccent' : outside ? 'textFaint' : over ? 'textMuted' : 'text'}>
+            {new Date(day).getDate()}
+          </Text>
+        </Disc>
       </View>
       <View style={outside && styles.faint}>
         {over ? <Dots occurrences={occurrences} /> : <Badges occurrences={occurrences} />}
@@ -149,7 +151,7 @@ function EventDot({ event }: Pick<Occurrence, 'event'>) {
   const { scheme } = useTheme();
   const { dot } = toneColors(useTone(event), scheme);
 
-  return <View style={[styles.dot, { backgroundColor: dot }]} />;
+  return <Disc size={5} color={dot} />;
 }
 
 function EventBadge({ occurrence: { event, done } }: { occurrence: Occurrence }) {
@@ -167,18 +169,10 @@ const styles = StyleSheet.create({
   weekday: { flex: 1, textAlign: 'center', paddingBottom: space.sm },
   column: { flex: 1 },
   cell: { minHeight: 92, paddingVertical: space.xs, paddingHorizontal: 2, gap: 3 },
-  number: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 28,
-    height: 28,
-    borderRadius: radii.full,
-  },
+  number: { alignItems: 'center' },
   over: { minHeight: 46 },
   badges: { gap: 3 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 3 },
-  dot: { width: 5, height: 5, borderRadius: radii.full },
   faint: { opacity: 0.5 },
   more: { paddingHorizontal: space.xs },
 });

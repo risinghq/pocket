@@ -13,7 +13,6 @@ export function PhoneCalendarOptions({ calendar }: { calendar: PhoneCalendar }) 
     <FieldGroup>
       <ReferenceField
         value={show === 'asked'}
-        disabled={off}
         onChange={(asked) => void showCalendars({ [id]: asked ? 'asked' : 'always' })}
       />
       {writable ? (

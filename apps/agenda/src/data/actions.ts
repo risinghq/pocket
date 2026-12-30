@@ -34,6 +34,8 @@ export interface AgendaActions {
   showCalendars: (changes: Readonly<Record<string, Showing>>) => Promise<boolean>;
   /** Lets agenda change a calendar of the phone, once the system allows it, or stops it. */
   editPhoneCalendar: (id: string, editable: boolean) => Promise<boolean>;
+  /** Starts new events in a calendar. One of the phone's becomes agenda's to change. */
+  sendNewEventsTo: (id: string) => Promise<boolean>;
   updateSettings: (change: Partial<Settings>) => Promise<boolean>;
   /** Puts the agenda of a backup in place of everything stored. */
   replaceAll: (agenda: StoredAgenda) => Promise<boolean>;
@@ -91,11 +93,23 @@ export function actionsOn(
     return change(store.updateSettings({ editablePhoneCalendars }));
   }
 
-  async function askForReminders() {
-    if (!(await allowNotifications()) || !(await lacksExactAlarms())) return;
+  async function sendNewEventsTo(id: string): Promise<boolean> {
+    if (!isPhoneCalendar(id)) return change(store.updateSettings({ newEventsIn: id }));
+    if (!(await allowChanges())) return false;
 
     const { settings } = await store.load();
-    if (settings.exactAlarmsAsked) return;
+    const editablePhoneCalendars = withId(settings.editablePhoneCalendars, id, true);
+    return change(store.updateSettings({ newEventsIn: id, editablePhoneCalendars }));
+  }
+
+  async function askForReminders() {
+    const allowed = await allowNotifications();
+    const { settings } = await store.load();
+    if (!settings.notificationsAsked) {
+      await change(store.updateSettings({ notificationsAsked: true }));
+    }
+
+    if (!allowed || settings.exactAlarmsAsked || !(await lacksExactAlarms())) return;
 
     // Android can end the app while its settings are open, so the note goes first.
     await store.updateSettings({ exactAlarmsAsked: true });
@@ -144,6 +158,7 @@ export function actionsOn(
     deleteCalendar: (id, heirId) => change(store.deleteCalendar(id, heirId)),
     showCalendars: (changes) => change(store.showCalendars(changes)),
     editPhoneCalendar,
+    sendNewEventsTo,
     updateSettings: (settings) => change(store.updateSettings(settings)),
     replaceAll: (agenda) => saved(agenda.events, store.replaceAll(agenda)),
   };

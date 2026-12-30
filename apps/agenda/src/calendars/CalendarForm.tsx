@@ -79,7 +79,6 @@ export function CalendarForm({ calendar, onDone }: CalendarFormProps) {
         <FieldGroup>
           <ReferenceField
             value={calendar.show === 'asked'}
-            disabled={calendar.show === 'never'}
             onChange={(asked) => void showCalendars({ [calendar.id]: asked ? 'asked' : 'always' })}
           />
         </FieldGroup>

@@ -3,7 +3,7 @@ import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/rea
 import { Alert } from 'react-native';
 import { Shell } from '../src/Shell';
 import { appGoes, recorderOf } from './native';
-import { freshStore, renderWith } from './render';
+import { allowed, freshStore, permissions, renderWith } from './render';
 import { at, now } from './samples';
 
 // The native scheduler behind expo-notifications. jest-expo stands it in with
@@ -14,6 +14,8 @@ const scheduler = recorderOf<'scheduleNotificationAsync' | 'cancelAllScheduledNo
 );
 
 beforeEach(() => {
+  permissions.getPermissionsAsync.mockResolvedValue(allowed);
+  permissions.requestPermissionsAsync.mockResolvedValue(allowed);
   scheduler.scheduleNotificationAsync.mockClear();
   scheduler.scheduleNotificationAsync.mockImplementation(async (id: string) => id);
   jest
@@ -73,7 +75,6 @@ describe('a new event', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
     await user.type(screen.getByLabelText('Título'), 'Vuelo');
-    await user.press(screen.getByRole('button', { name: 'Más opciones' }));
     await user.press(screen.getByRole('button', { name: '30 minutos antes' }));
     await user.press(screen.getByRole('checkbox', { name: '10 minutos antes' }));
     expect(
@@ -82,6 +83,28 @@ describe('a new event', () => {
     await user.press(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() => expect(scheduler.scheduleNotificationAsync).toHaveBeenCalledTimes(2));
+  });
+
+  it('says that its reminder will not sound once the person refused notifications', async () => {
+    const refused = { status: 'denied', granted: false, canAskAgain: false, expires: 'never' };
+    permissions.getPermissionsAsync.mockResolvedValue(refused);
+    permissions.requestPermissionsAsync.mockResolvedValue(refused);
+
+    const user = userEvent.setup();
+    await renderWith(await freshStore(now), <Shell />);
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    expect(screen.queryByText('Avisos apagados')).toBeNull();
+    await user.type(screen.getByLabelText('Título'), 'Almuerzo');
+    await user.press(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('button', { name: /^Almuerzo/ });
+
+    await user.press(screen.getByRole('button', { name: 'Nuevo evento' }));
+    expect(await screen.findByText('Avisos apagados')).toBeOnTheScreen();
+
+    permissions.getPermissionsAsync.mockResolvedValue(allowed);
+    await appGoes('active');
+    await waitFor(() => expect(screen.queryByText('Avisos apagados')).toBeNull());
   });
 
   it('can be written in the time of another city', async () => {

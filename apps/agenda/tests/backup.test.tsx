@@ -102,6 +102,7 @@ describe('a backup', () => {
           ...saved.settings,
           phoneCalendarShow: { 'phone:7': 'never' },
           exactAlarmsAsked: expect.any(Boolean),
+          notificationsAsked: true,
         },
       });
     });

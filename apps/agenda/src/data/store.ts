@@ -23,11 +23,13 @@ import {
 export const defaultSettings: Settings = {
   weekStart: 1,
   exactAlarmsAsked: false,
+  notificationsAsked: false,
   onboarded: false,
   calendarsChosen: false,
   fullWeek: false,
   phoneCalendarShow: {},
   editablePhoneCalendars: [],
+  newEventsIn: null,
 };
 
 // Each entry moves the schema one version forward. Append; never edit an entry

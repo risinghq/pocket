@@ -45,6 +45,7 @@ export { Sheet, type SheetProps } from './components/Sheet';
 export { ChoiceSheet, type ChoiceSheetProps } from './components/ChoiceSheet';
 export { PageSheet, type PageSheetProps } from './components/PageSheet';
 export { Card, FieldGroup } from './components/Card';
+export { Disc, type DiscProps } from './components/Disc';
 export {
   Field,
   FieldInput,

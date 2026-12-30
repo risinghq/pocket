@@ -36,19 +36,25 @@ const startLabels: Record<EventKind, string> = {
   birthday: 'Qué día',
 };
 
-export type WhenCardProps = {
+type DayChoice = {
   fields: Fields;
   onChange: (fields: Fields) => void;
   today: Day;
   weekStart: WeekStart;
 };
 
+export type WhenCardProps = DayChoice & {
+  /** Whether the event is being written, so it can still go to a calendar where it repeats. */
+  isNew: boolean;
+};
+
 /** When an event is: its two ends, each opening its own picker, and how it repeats. */
-export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) {
+export function WhenCard({ fields, onChange, isNew, today, weekStart }: WhenCardProps) {
   const { colors } = useTheme();
   const [editing, setEditing] = useState<Edge | null>(null);
 
   const { kind } = fields;
+  const inPhone = isPhoneCalendar(fields.calendarId);
   const { allDay, repeat } = settle(fields);
   const open = kind === 'event' ? editing : editing && 'start';
 
@@ -111,7 +117,15 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
               />
             }
           />
-          {isPhoneCalendar(fields.calendarId) ? null : (
+          {inPhone && isNew ? (
+            <FieldRow
+              icon="repeat-outline"
+              title="No se repite"
+              subtitle="Para repetirlo, elige abajo un calendario de agenda."
+              empty
+            />
+          ) : null}
+          {inPhone ? null : (
             <RepeatField
               value={repeat}
               onChange={(next) => onChange({ ...fields, repeat: next })}
@@ -127,7 +141,7 @@ export function WhenCard({ fields, onChange, today, weekStart }: WhenCardProps) 
   );
 }
 
-type EdgePickerProps = WhenCardProps & { edge: Edge; timed: boolean };
+type EdgePickerProps = DayChoice & { edge: Edge; timed: boolean };
 
 function EdgePicker({ edge, fields, timed, onChange, today, weekStart }: EdgePickerProps) {
   const isStart = edge === 'start';

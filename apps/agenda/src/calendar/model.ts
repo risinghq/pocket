@@ -105,6 +105,8 @@ export interface Settings {
   weekStart: WeekStart;
   /** Whether Android's screen for exact alarms was opened. It opens once, whatever the answer. */
   exactAlarmsAsked: boolean;
+  /** Whether agenda asked to notify. Until then Android says "denied" of what nobody refused. */
+  notificationsAsked: boolean;
   /** Whether the person passed the welcome. */
   onboarded: boolean;
   /** Whether the person decided what a full month keeps in view, so agenda stops proposing it. */
@@ -115,6 +117,8 @@ export interface Settings {
   phoneCalendarShow: Record<string, Showing>;
   /** The phone's calendars the person lets agenda change, by id. A new one starts out of it. */
   editablePhoneCalendars: string[];
+  /** The calendar a new event starts in, by id. Null for the first of agenda's in view. */
+  newEventsIn: string | null;
 }
 
 /** Everything agenda stores. A personal calendar fits in memory. */
@@ -160,4 +164,37 @@ export interface PhoneAgenda {
 /** Everything the app shows. */
 export interface Agenda extends StoredAgenda {
   phone: PhoneAgenda;
+}
+
+/** The calendars a new event can go in: agenda's own, and the phone's that it may change. */
+export function calendarsForNew({ calendars, phone }: Agenda): (Calendar | PhoneCalendar)[] {
+  return [
+    ...calendars,
+    ...phone.calendars.filter(({ editable, show }) => editable && show !== 'never'),
+  ];
+}
+
+/**
+ * The calendars that new events can start in: the phone's in view, with the main
+ * one of an account first, then agenda's. One of the phone's may still need the
+ * person's permission.
+ */
+export function homesForNew({ calendars, phone }: Agenda): (Calendar | PhoneCalendar)[] {
+  const inPhone = phone.calendars.filter(({ writable, show }) => writable && show === 'always');
+  const own = defaultCalendar(calendars);
+
+  return [...inPhone.sort((a, b) => Number(b.main) - Number(a.main)), ...(own ? [own] : [])];
+}
+
+/**
+ * The calendar a new event starts in:the one the person chose, while it takes
+ * events and is in view, so that what they write does not vanish.
+ */
+export function calendarForNew(agenda: Agenda): Calendar | PhoneCalendar | undefined {
+  const { newEventsIn } = agenda.settings;
+  const chosen = calendarsForNew(agenda).find(
+    ({ id, show }) => id === newEventsIn && show === 'always'
+  );
+
+  return chosen ?? defaultCalendar(agenda.calendars);
 }

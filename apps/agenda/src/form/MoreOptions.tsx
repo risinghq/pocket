@@ -9,7 +9,6 @@ import { CallCard } from './CallCard';
 import type { Fields } from './fields';
 import { GuestsCard } from './GuestsCard';
 import { InvitationAction } from './InvitationAction';
-import { ReminderField } from './ReminderField';
 import { ZoneField } from './ZoneField';
 
 /** Whether an event already holds something that only these options show. */
@@ -44,7 +43,7 @@ export type MoreOptionsProps = {
   changed: boolean;
 };
 
-/** What most events do without: guests, a call, reminders, notes, files and the like. */
+/** What most events do without: guests, a call, notes, files and the like. */
 export function MoreOptions({
   fields,
   onChange,
@@ -76,11 +75,6 @@ export function MoreOptions({
       ) : null}
 
       <FieldGroup>
-        <ReminderField
-          value={draft.reminders}
-          allDay={draft.allDay}
-          onChange={(reminders) => set({ reminders })}
-        />
         <FieldInput
           icon="reorder-three-outline"
           placeholder="Agregar descripción"

@@ -47,6 +47,7 @@ keeps in order.
 | [`src/files/`](../src/files)                                    | The files attached to events, and the invitations.                                   |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
+| [`src/onboarding/`](../src/onboarding)                          | The steps of the welcome, one file each.                                             |
 | [`src/event/`](../src/event)                                    | What an event says, and the way to change it.                                        |
 | [`src/form/`](../src/form)                                      | The event sheet. [`fields.ts`](../src/form/fields.ts) holds the rules of its fields. |
 | [`src/calendars/`](../src/calendars)                            | The sheet of the calendars, the settings and the backup.                             |
@@ -59,9 +60,9 @@ what the person acts on. Each calendar has one of three values in `show`, set by
 its switch in Calendarios and by **De consulta** in its own page:
 
 - **`always`** (on). In every view.
-- **`asked`** (on, De consulta). A calendar to look things up in, such as the
-  timetable of a room. It stays out of Mes and of the next events. Día and
-  Semana show it while its chip is on, and the chips start off with the app.
+- **`asked`** (off, marked De consulta). A calendar to look things up in, such
+  as the timetable of a room. It stays out of Mes and of the next events. Día
+  and Semana show it while its chip is on, and the chips start off with the app.
   Search finds its events and turns its chip on to open one.
 - **`never`** (off). Nowhere, and not read from the phone.
 
@@ -69,11 +70,14 @@ Reminders of agenda's own events sound whatever the value.
 
 [`overload.ts`](../src/calendar/overload.ts) calls a month too full when more
 than two days a week, over the next four, hold more events than a day of Mes can
-draw. It then names the calendars of the phone to keep for reference, those the
-person cannot change first. It never names agenda's own or the main one of an
-account. The welcome opens with that choice made, and Mes proposes it in a card
-when a month fills up later. Nothing changes until the person accepts, the card
-does not return once answered, and no calendar is deleted from an account.
+draw. It then names the calendars of the phone to keep for reference. How full a
+calendar is does not decide it, since a full one can be the person's own
+classes. It names those that are not about the person's own time: first the ones
+they cannot change, then the ones with more hours than one person could attend,
+such as the bookings of a team. It never names agenda's own or the main one of
+an account. The welcome opens with that choice made, and Mes proposes it in a
+card when a month fills up later. Nothing changes until the person accepts, the
+card does not return once answered, and no calendar is deleted from an account.
 
 Semana shows Monday to Friday. A Saturday or a Sunday has a column when it is
 today or holds an event in view, and always when `fullWeek` is set.
@@ -198,6 +202,10 @@ picks, and none until then. The phone's own sync carries the change to the
 account. agenda asks for the permission to write when the person picks the first
 one.
 
+A new event starts in the calendar kept in `newEventsIn`, which the welcome asks
+for and the settings change. While that calendar is out of view or takes no
+events, it starts in agenda's own.
+
 - **One-off events only.** `expo-calendar` changes a whole series at once and
   loses the weekdays of its rule. An event of a series opens in the phone's app.
 - **No guests.** agenda cannot tell them of a change, so an event with guests
@@ -234,8 +242,8 @@ backup from a later version is refused, and so is any file without agenda's
 Restoring replaces everything stored, in one transaction, after the person has
 seen what the file holds. The attachments are written before it, so a failure
 there leaves the events as they were. Of the settings only the start of the week
-is restored. The others, such as which calendars of the phone are in view,
-belong to the phone they were set on.
+is restored. The others, such as which calendars of the phone are in view and
+where new events go, belong to the phone they were set on.
 
 ## Invitations
 
@@ -265,3 +273,8 @@ iOS, which keeps at most 64 pending notifications, and 144 on Android. Android
 14 and later hold back exact alarms, which keep a reminder on its minute. The
 first event saved with a reminder opens the system's screen for them, once:
 Android does not report a refusal.
+
+The form says when the phone blocks notifications, and leads to where they are
+turned on. It does so only once agenda has asked for them
+(`notificationsAsked`), because Android can answer "denied" before the first
+question.
