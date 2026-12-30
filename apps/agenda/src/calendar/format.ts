@@ -136,6 +136,17 @@ export function whenLabel({ event, start, end }: Occurrence): string {
   return days > 1 ? `Todo el día, ${days} días` : 'Todo el día';
 }
 
+/** What is left to know about the time of a coming event: when it starts, or when it ends once it has. */
+export function nextTimeLabel(occurrence: Occurrence, now: number): string {
+  const { event, start, end } = occurrence;
+  if (event.kind === 'birthday' || event.allDay) return whenLabel(occurrence);
+  if (start > now || end <= start) return timeLabel(start);
+
+  if (dayOf(end) !== dayOf(now)) return `Hasta el ${shortDateLabel(end)}`;
+  const isOne = Math.floor(minuteOfDay(end) / 60) % 12 === 1;
+  return `Hasta ${isOne ? 'la' : 'las'} ${timeLabel(end)}`;
+}
+
 /** What a screen reader says for an occurrence in a day or a week. */
 export function spokenLabel(occurrence: Occurrence): string {
   const { event, done } = occurrence;

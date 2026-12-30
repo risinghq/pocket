@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   small: {
-    paddingHorizontal: space.xs - outline,
+    paddingHorizontal: 1,
     paddingVertical: 2 - outline,
     borderWidth: outline,
     borderRadius: radii.xs,

@@ -13,7 +13,7 @@ import {
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { addDays, addMonths, dayOf, monthOf } from '../calendar/dates';
-import { capitalize, monthName, shortWeekday, whenLabel } from '../calendar/format';
+import { capitalize, monthName, nextTimeLabel, shortWeekday, whenLabel } from '../calendar/format';
 import { occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
 import { pageMargin } from '../layout';
@@ -109,25 +109,23 @@ function UpcomingCard({
   const { event, start } = occurrence;
   const tone = useTone(event);
   const date = dateBadge(start, now);
-  const when = whenLabel(occurrence);
+  const spoken = [event.title, date, whenLabel(occurrence)].join(', ');
 
   return (
-    <PressableScale accessibilityLabel={[event.title, date, when].join(', ')} onPress={onPress}>
+    <PressableScale accessibilityLabel={spoken} onPress={onPress}>
       <Card style={styles.card}>
         <View style={styles.top}>
           <Badge label={date} tone={tone} />
           <AvatarStack names={event.guests} />
         </View>
-        <View>
-          <Text variant="headline" numberOfLines={1}>
-            {event.title}
+        <Text variant="headline" numberOfLines={2}>
+          {event.title}
+        </Text>
+        <View style={styles.when}>
+          <Ionicons name={iconOf(occurrence)} size={15} color={colors.textMuted} />
+          <Text variant="subheadline" color="textMuted" numberOfLines={1}>
+            {nextTimeLabel(occurrence, now)}
           </Text>
-          <View style={styles.when}>
-            <Ionicons name={iconOf(occurrence)} size={15} color={colors.textMuted} />
-            <Text variant="subheadline" color="textMuted" numberOfLines={1}>
-              {when}
-            </Text>
-          </View>
         </View>
       </Card>
     </PressableScale>
@@ -144,13 +142,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: pageMargin + space.xs,
   },
   cards: { paddingHorizontal: pageMargin, gap: space.sm },
-  card: { width: 208, gap: space.md },
+  // As tall as the tallest of the row, with the times on one line.
+  card: { width: 208, flexGrow: 1 },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 32,
+    marginBottom: space.md,
   },
-  when: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  when: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 'auto' },
   empty: { marginHorizontal: pageMargin, gap: space.xs },
 });

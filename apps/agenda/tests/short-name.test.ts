@@ -4,12 +4,22 @@ import { shortNameOf, shortWords } from '../src/calendar/shortName';
 
 it.each([
   ['Retro', 'Retro'],
-  ['Desayuno', 'Desay.'],
-  ['Gimnasio con Luis', 'Gimnas.'],
+  ['Desayuno', 'Desayuno'],
+  ['Gimnasio con Luis', 'Gimnasio'],
+  ['Entrevista', 'Entrev.'],
   ['La reunión', 'Reunión'],
   ['El', 'El'],
 ])('shortens "%s" to "%s"', (title, short) => {
   expect(shortNameOf({ title, shortName: '' }).toLowerCase()).toBe(short.toLowerCase());
+});
+
+it.each([
+  ['Cumpleaños de Ana', undefined, 'Cumple'],
+  ['videollamada', undefined, 'llamada'],
+  ['Gimnasio', 5, 'Gym'],
+  ['Videollamada', 5, 'Vid.'],
+])('says "%s" in %s letters as people do, when that fits', (title, longest, short) => {
+  expect(shortNameOf({ title, shortName: '' }, longest)).toBe(short);
 });
 
 it('keeps the short name the person gave', () => {

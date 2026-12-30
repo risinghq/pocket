@@ -27,6 +27,22 @@ describe('the views', () => {
     ).toBeOnTheScreen();
   });
 
+  it('shows the names of a past week before it opens one of its days', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    await store.addEvent({ ...meeting, start: at(11, 15), end: at(11, 16) });
+    await renderWith(store, <Shell />);
+
+    const day = await screen.findByRole('button', { name: 'mar, 11 de agosto, 1 evento' });
+    expect(screen.queryByText('Revisión')).toBeNull();
+
+    await user.press(day);
+    expect(screen.getByText('Revisión')).toBeOnTheScreen();
+
+    await user.press(day);
+    expect(screen.getByRole('button', { name: /^Revisión de diseño/ })).toBeOnTheScreen();
+  });
+
   it('shows another month from its chip, and comes back with today', async () => {
     const user = userEvent.setup();
     await renderWith(await freshStore(now), <Shell />);
