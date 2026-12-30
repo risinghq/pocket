@@ -21,13 +21,21 @@ export function abbreviated(word: string, longest = longestShortName): string {
 
 /** The first word of a title that says something. */
 export function subjectWord(title: string): string {
-  const words = title.trim().split(/\s+/);
+  const words = wordsOf(title);
   return words.find((each) => !articles.has(each.toLowerCase())) ?? words[0] ?? '';
+}
+
+/** The words of a title, without the marks that stand alone between them, as in "Semana 8 · Repaso". */
+function wordsOf(title: string): string[] {
+  const parts = title.trim().split(/\s+/);
+  const words = parts.filter((each) => !/^[\p{P}\p{Sm}]+$/u.test(each));
+
+  return words.length > 0 ? words : parts;
 }
 
 /** The first words of a title, each short enough for a line of its own. It never ends on a "con" or a "de". */
 export function shortWords(title: string, count: number, longest?: number): string[] {
-  const words = title.trim().split(/\s+/).slice(0, count);
+  const words = wordsOf(title).slice(0, count);
   while (words.length > 1 && connectors.has(words.at(-1)!.toLowerCase())) words.pop();
 
   return words.map((word) => abbreviated(word, longest));

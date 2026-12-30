@@ -38,22 +38,19 @@ export function EventBlock({
 
   const text = (
     <>
-      {lines.map((line, index) => (
-        <Text
-          // oxlint-disable-next-line no-array-index-key -- a title can hold a word twice.
-          key={index}
-          variant={narrow ? 'caption2' : 'subheadline'}
-          weight="semibold"
-          maxFontSizeMultiplier={1.2}
-          numberOfLines={1}
-          ellipsizeMode={narrow ? 'clip' : 'tail'}
-          // Android shrinks far below the minimum scale, so only a word that nearly fits may shrink.
-          adjustsFontSizeToFit={narrow}
-          minimumFontScale={0.8}
-          style={[{ color: ink }, done && styles.done]}>
-          {line}
-        </Text>
-      ))}
+      {/* One text for all the lines, so they shrink together and keep one size. */}
+      <Text
+        variant={narrow ? 'caption2' : 'subheadline'}
+        weight="semibold"
+        maxFontSizeMultiplier={1.2}
+        numberOfLines={lines.length}
+        ellipsizeMode={narrow ? 'clip' : 'tail'}
+        // Android shrinks far below the minimum scale, so only a word that nearly fits may shrink.
+        adjustsFontSizeToFit={narrow}
+        minimumFontScale={0.8}
+        style={[{ color: ink }, done && styles.done]}>
+        {lines.join('\n')}
+      </Text>
       {detail ? (
         <Text
           variant={narrow ? 'caption2' : 'footnote'}
