@@ -47,7 +47,7 @@ describe('the welcome', () => {
     );
   });
 
-  it('leaves the calendar that fills the month for reference', async () => {
+  it('turns off the calendar that fills the month, and asks where new events go', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
     await renderWith(store, <Root />);
@@ -56,9 +56,18 @@ describe('the welcome', () => {
     allow();
     await user.press(screen.getByRole('button', { name: 'Conectar mis calendarios' }));
 
-    expect(await screen.findByRole('switch', { name: 'Sala 2' })).toBeChecked();
+    const room = await screen.findByRole('switch', { name: 'Sala 2' });
+    expect(room).not.toBeChecked();
     expect(screen.getAllByText(/^De consulta/)).toHaveLength(1);
 
+    await user.press(room);
+    expect(room).toBeChecked();
+    await user.press(room);
+    expect(screen.getAllByText(/^De consulta/)).toHaveLength(1);
+    await user.press(screen.getByRole('button', { name: 'Listo' }));
+
+    expect(await screen.findByRole('radio', { name: 'Principal' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Sala 2' })).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Listo' }));
     expect(await screen.findByText('Tu agenda está libre')).toBeOnTheScreen();
 
@@ -67,6 +76,9 @@ describe('the welcome', () => {
       onboarded: true,
       phoneCalendarShow: { 'phone:room': 'asked' },
     });
+
+    await user.press(screen.getByRole('button', { name: 'Nuevo evento' }));
+    expect(screen.getByRole('radio', { name: 'Principal' })).toBeChecked();
   });
 
   it('can be passed without the calendars of the phone, once', async () => {

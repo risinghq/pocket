@@ -50,7 +50,7 @@
             ["phone", "files"],
             ["data"],
             ["components", "event", "calendars"],
-            ["form"],
+            ["form", "onboarding"],
             ["screens"]
           ]
         ]

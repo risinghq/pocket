@@ -34,7 +34,7 @@ export function PageSheet({
         <View style={styles.side}>
           <RoundButton icon="close" label={closeLabel} onPress={frame.onClose} />
         </View>
-        <Text variant="headline" accessibilityRole="header">
+        <Text variant="headline" accessibilityRole="header" numberOfLines={2} style={styles.title}>
           {title}
         </Text>
         <View style={[styles.side, styles.end]}>{action}</View>
@@ -57,9 +57,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: space.lg,
     paddingVertical: space.lg,
+    gap: space.sm,
   },
-  // Equal sides keep the title in the middle whatever the action's width.
-  side: { flex: 1, alignItems: 'flex-start' },
+  // Sides that share the room keep the title near the middle. Large text wraps
+  // the title and never the action.
+  side: { flexGrow: 1, flexShrink: 0, minWidth: 88, alignItems: 'flex-start' },
   end: { alignItems: 'flex-end' },
+  title: { flexShrink: 1, textAlign: 'center' },
   content: { paddingHorizontal: space.md, gap: space.md },
 });

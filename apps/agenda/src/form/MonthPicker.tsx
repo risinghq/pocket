@@ -1,4 +1,4 @@
-import { radii, RoundButton, Text, useTheme } from '@rising/ui';
+import { Disc, RoundButton, Text, useTheme } from '@rising/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { addMonths, monthOf, weeksOf, type Day } from '../calendar/dates';
@@ -85,7 +85,7 @@ function PickerDay({ day, today, selected, outside, onPress, style }: PickerDayP
       aria-selected={selected}
       onPress={onPress}
       style={[styles.day, style]}>
-      <View style={[styles.number, selected && { backgroundColor: colors.accent }]}>
+      <Disc size={34} color={selected ? colors.accent : undefined}>
         <Text
           variant="subheadline"
           weight={selected || day === today ? 'semibold' : 'medium'}
@@ -93,7 +93,7 @@ function PickerDay({ day, today, selected, outside, onPress, style }: PickerDayP
           maxFontSizeMultiplier={1.2}>
           {new Date(day).getDate()}
         </Text>
-      </View>
+      </Disc>
     </Pressable>
   );
 }
@@ -104,11 +104,4 @@ const styles = StyleSheet.create({
   name: { flex: 1, textAlign: 'center' },
   column: { flex: 1 },
   day: { alignItems: 'center', justifyContent: 'center', height: 44 },
-  number: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 34,
-    height: 34,
-    borderRadius: radii.full,
-  },
 });

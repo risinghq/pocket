@@ -10,7 +10,7 @@ function calendar(id: string, change: Partial<PhoneCalendar> = {}): PhoneCalenda
   return { ...base, id, writable: true, editable: false, ...change };
 }
 
-/** `count` events of one calendar every day from Monday to Friday. */
+/** `count` events of an hour in one calendar, every day from Monday to Friday. */
 function weekdays(calendarId: string, count: number): CalendarEvent[] {
   return Array.from({ length: count }, (_, index) => ({
     ...meeting,
@@ -44,10 +44,24 @@ describe('a full month', () => {
   });
 
   it('sets aside as many as it takes', () => {
-    const calendars = [calendar('mine', { main: true }), calendar('team'), calendar('room')];
+    const calendars = [
+      calendar('mine', { main: true }),
+      calendar('team', { writable: false }),
+      calendar('room', { writable: false }),
+    ];
     const events = [...weekdays('mine', 1), ...weekdays('team', 4), ...weekdays('room', 4)];
 
     expect(namesAside(agendaOf(calendars, events)).sort()).toEqual(['room', 'team']);
+  });
+
+  it('keeps the classes of a person in view, and sets aside more than one could attend', () => {
+    const calendars = [calendar('classes'), calendar('team')];
+    const classes = weekdays('classes', 4);
+
+    expect(namesAside(agendaOf(calendars, classes))).toEqual([]);
+    expect(namesAside(agendaOf(calendars, [...classes, ...weekdays('team', 12)]))).toEqual([
+      'team',
+    ]);
   });
 
   it('leaves alone a month that can be read, and the main calendar of an account', () => {

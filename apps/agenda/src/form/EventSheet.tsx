@@ -14,6 +14,8 @@ import { Alert, StyleSheet, View, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayOf } from '../calendar/dates';
 import {
+  calendarForNew,
+  calendarsForNew,
   defaultCalendar,
   isPhoneCalendar,
   type Agenda,
@@ -24,11 +26,14 @@ import type { Occurrence } from '../calendar/occurrences';
 import { scopesOf } from '../calendar/series';
 import { useAgenda } from '../data/AgendaProvider';
 import { DoneField } from '../event/DoneField';
+import { useNotificationAccess } from '../phone/useNotificationAccess';
 import { CalendarChips } from './CalendarChips';
 import { DeleteButton } from './DeleteButton';
 import { fieldsOf, newFields, settle } from './fields';
 import { withGuest } from './GuestsCard';
 import { hasMoreOptions, MoreOptions } from './MoreOptions';
+import { NotificationsOff } from './NotificationsOff';
+import { ReminderField } from './ReminderField';
 import { ScopeSheet } from './ScopeSheet';
 import { TitleInput } from './TitleInput';
 import { WhenCard } from './WhenCard';
@@ -51,18 +56,22 @@ const headings: Record<EventKind, { add: string; edit: string }> = {
   birthday: { add: 'Nuevo cumpleaños', edit: 'Editar cumpleaños' },
 };
 
+/** What waits under "Más opciones" for an event of agenda's. */
+const moreLabels: Record<EventKind, string> = {
+  event: 'Invitados, videollamada, notas',
+  task: 'Notas, archivos',
+  birthday: 'Notas, archivos',
+};
+
 /**
  * The calendars the form offers. An event stays on its side, agenda's or the
  * phone's, since the two do not keep the same things of it.
  */
-function calendarsFor({ calendars, phone }: Agenda, kind: EventKind, edited?: CalendarEvent) {
-  if (edited?.phone) return phone.calendars.filter(({ id }) => id === edited.calendarId);
-  if (edited || kind !== 'event') return calendars;
+function calendarsFor(agenda: Agenda, kind: EventKind, edited?: CalendarEvent) {
+  if (edited?.phone) return agenda.phone.calendars.filter(({ id }) => id === edited.calendarId);
+  if (edited || kind !== 'event') return agenda.calendars;
 
-  return [
-    ...calendars,
-    ...phone.calendars.filter(({ editable, show }) => editable && show !== 'never'),
-  ];
+  return calendarsForNew(agenda);
 }
 
 export type EventSheetProps = {
@@ -76,11 +85,14 @@ export type EventSheetProps = {
 export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   const { agenda, now, addEvent, editEvent } = useAgenda();
   const insets = useSafeAreaInsets();
+  const access = useNotificationAccess();
   const editing = typeof target === 'number' ? null : target;
 
   const ownCalendar = defaultCalendar(agenda.calendars)?.id ?? '';
   const [initial] = useState(() =>
-    typeof target === 'number' ? newFields(target, ownCalendar) : fieldsOf(target)
+    typeof target === 'number'
+      ? newFields(target, calendarForNew(agenda)?.id ?? '')
+      : fieldsOf(target)
   );
   const [fields, setFields] = useState(initial);
   const [guest, setGuest] = useState<string | null>(null);
@@ -93,6 +105,10 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   const inPhone = isPhoneCalendar(fields.calendarId);
   const draft = settle({ ...fields, guests: withGuest(fields.guests, guest) });
   const unchanged = fields === initial && !guest?.trim();
+
+  // The app of the phone's calendars gives the reminders of their events.
+  const silent =
+    !inPhone && draft.reminders.length > 0 && agenda.settings.notificationsAsked && !access.allowed;
 
   /** The phone's calendars hold only events, so another kind goes to one of agenda's. */
   function changeKind(next: EventKind) {
@@ -167,6 +183,7 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
       <WhenCard
         fields={fields}
         onChange={setFields}
+        isNew={!editing}
         today={dayOf(now())}
         weekStart={agenda.settings.weekStart}
       />
@@ -177,30 +194,30 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
         onChange={(calendarId) => setFields({ ...fields, calendarId })}
       />
 
-      {kind === 'event' || !more ? (
-        <FieldGroup>
-          {kind === 'event' ? (
-            <FieldInput
-              icon="location-outline"
-              placeholder="Agregar lugar"
-              value={fields.location}
-              onChangeText={(location) => setFields({ ...fields, location })}
-            />
-          ) : null}
-          {more ? null : (
-            <FieldRow
-              icon="ellipsis-horizontal"
-              title="Más opciones"
-              subtitle={
-                kind === 'event' && !inPhone
-                  ? 'Invitados, videollamada, avisos, notas'
-                  : 'Avisos, notas'
-              }
-              onPress={() => setMore(true)}
-            />
-          )}
-        </FieldGroup>
-      ) : null}
+      <FieldGroup>
+        {kind === 'event' ? (
+          <FieldInput
+            icon="location-outline"
+            placeholder="Agregar lugar"
+            value={fields.location}
+            onChangeText={(location) => setFields({ ...fields, location })}
+          />
+        ) : null}
+        <ReminderField
+          value={draft.reminders}
+          allDay={draft.allDay}
+          onChange={(reminders) => setFields({ ...fields, reminders })}
+        />
+        {silent ? <NotificationsOff onTurnOn={access.turnOn} /> : null}
+        {more ? null : (
+          <FieldRow
+            icon="ellipsis-horizontal"
+            title="Más opciones"
+            subtitle={inPhone ? 'Notas, zona horaria' : moreLabels[kind]}
+            onPress={() => setMore(true)}
+          />
+        )}
+      </FieldGroup>
 
       {more ? (
         <MoreOptions

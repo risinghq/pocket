@@ -1,4 +1,4 @@
-import { PressableScale, radii, space, Text, useTheme } from '@rising/ui';
+import { Disc, PressableScale, space, Text, useTheme } from '@rising/ui';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Day } from '../calendar/dates';
 import { capitalize, dateLabel, shortWeekday } from '../calendar/format';
@@ -46,7 +46,7 @@ function StripDay({ day, today, selected, onPress, style }: StripDayProps) {
     ? ({ fill: colors.accent, ink: 'onAccent' } as const)
     : selected
       ? ({ fill: colors.text, ink: 'card' } as const)
-      : ({ fill: 'transparent', ink: 'text' } as const);
+      : ({ fill: undefined, ink: 'text' } as const);
 
   return (
     <PressableScale
@@ -57,13 +57,12 @@ function StripDay({ day, today, selected, onPress, style }: StripDayProps) {
       <Text variant="caption" weight="medium" color={selected ? 'text' : 'textMuted'}>
         {capitalize(shortWeekday(day))}
       </Text>
-      {/* A new view for each fill: Android draws a square when a clear one gains a color. */}
-      <View key={look.fill} style={[styles.number, { backgroundColor: look.fill }]}>
+      <Disc size={36} color={look.fill}>
         <Text variant="callout" weight="semibold" color={look.ink} maxFontSizeMultiplier={1.2}>
           {new Date(day).getDate()}
         </Text>
-      </View>
-      <View style={[styles.mark, selected && isToday && { backgroundColor: colors.accent }]} />
+      </Disc>
+      <Disc size={5} color={selected && isToday ? colors.accent : undefined} />
     </PressableScale>
   );
 }
@@ -73,12 +72,4 @@ const styles = StyleSheet.create({
   aligned: { paddingLeft: pageMargin + hoursWidth },
   column: { flex: 1 },
   day: { alignItems: 'center', gap: space.xs },
-  number: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
-  },
-  mark: { width: 5, height: 5, borderRadius: radii.full },
 });

@@ -1,7 +1,9 @@
 import { Field, SegmentedControl, space } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
+import { calendarForNew, homesForNew, isPhoneCalendar } from '../calendar/model';
 import { useAgenda } from '../data/AgendaProvider';
 import { BackupSection } from './BackupSection';
+import { NewEventsChoice } from './NewEventsChoice';
 
 const weekStarts = [
   { value: '1', label: 'Lunes' },
@@ -13,10 +15,11 @@ const weekends = [
   { value: 'always', label: 'Siempre' },
 ] as const;
 
-/** How the week looks, and the backup. */
+/** How the week looks, where new events go, and the backup. */
 export function SettingsPage({ onRestored }: { onRestored: () => void }) {
-  const { agenda, updateSettings } = useAgenda();
+  const { agenda, sendNewEventsTo, updateSettings } = useAgenda();
   const { weekStart, fullWeek } = agenda.settings;
+  const homes = homesForNew(agenda);
 
   return (
     <View style={styles.page}>
@@ -36,6 +39,15 @@ export function SettingsPage({ onRestored }: { onRestored: () => void }) {
           onChange={(shown) => void updateSettings({ fullWeek: shown === 'always' })}
         />
       </Field>
+      {homes.some(({ id }) => isPhoneCalendar(id)) ? (
+        <Field label="Lo nuevo se guarda en">
+          <NewEventsChoice
+            calendars={homes}
+            value={calendarForNew(agenda)?.id ?? ''}
+            onChange={(id) => void sendNewEventsTo(id)}
+          />
+        </Field>
+      ) : null}
       <BackupSection onRestored={onRestored} />
     </View>
   );

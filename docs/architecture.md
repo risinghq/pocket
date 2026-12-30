@@ -70,7 +70,7 @@ layers. A part imports from the layers below its own. agenda's, from the top:
 | ---------------------------------- | -------------------------------------------------------------- |
 | `App`, `Root`, `Shell`             | What is on screen, and the way from one screen to the next.    |
 | `screens`                          | One view of the app each.                                      |
-| `form`                             | The sheet that writes an event.                                |
+| `form`, `onboarding`               | The sheet that writes an event, and the steps of the welcome.  |
 | `components`, `event`, `calendars` | The pieces of the screens, drawn from the agenda.              |
 | `data`                             | The store, the state in memory and the actions that change it. |
 | `phone`, `files`                   | What the system keeps: calendars, notifications and files.     |

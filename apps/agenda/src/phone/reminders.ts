@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { dayLabel, whenLabel } from '../calendar/format';
 import type { StoredAgenda } from '../calendar/model';
 import { upcomingReminders, type Reminder } from '../calendar/occurrences';
@@ -25,10 +25,23 @@ export async function prepareReminders(): Promise<void> {
   });
 }
 
+export async function notificationsAllowed(): Promise<boolean> {
+  return (await Notifications.getPermissionsAsync()).granted;
+}
+
 /** Asks for notifications unless they are allowed. Resolves to whether they are. */
 export async function allowNotifications(): Promise<boolean> {
-  const current = await Notifications.getPermissionsAsync();
-  return current.granted || (await Notifications.requestPermissionsAsync()).granted;
+  return (await notificationsAllowed()) || (await Notifications.requestPermissionsAsync()).granted;
+}
+
+/** Asks once more, or opens the phone's settings when the system no longer shows the question. */
+export async function turnOnNotifications(): Promise<boolean> {
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  if (granted) return true;
+  if (canAskAgain) return (await Notifications.requestPermissionsAsync()).granted;
+
+  await Linking.openSettings();
+  return false;
 }
 
 /** Whether Android holds back exact alarms, which keep a reminder on its minute. */

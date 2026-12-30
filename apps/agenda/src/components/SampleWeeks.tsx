@@ -1,4 +1,4 @@
-import { Badge, Card, radii, space, Text, useTheme, type Tone } from '@rising/ui';
+import { Badge, Card, Disc, space, Text, useTheme, type Tone } from '@rising/ui';
 import { StyleSheet, View } from 'react-native';
 import { weekdayHeaders } from '../calendar/format';
 
@@ -45,14 +45,16 @@ export function SampleWeeks() {
         <View key={days[0]} style={[styles.week, styles.ruled, { borderColor: colors.border }]}>
           {days.map((day) => (
             <View key={day} style={styles.cell}>
-              <View style={[styles.number, day === today && { backgroundColor: colors.accent }]}>
-                <Text
-                  variant="subheadline"
-                  weight="medium"
-                  maxFontSizeMultiplier={1.2}
-                  color={day === today ? 'onAccent' : 'text'}>
-                  {day}
-                </Text>
+              <View style={styles.number}>
+                <Disc size={28} color={day === today ? colors.accent : undefined}>
+                  <Text
+                    variant="subheadline"
+                    weight="medium"
+                    maxFontSizeMultiplier={1.2}
+                    color={day === today ? 'onAccent' : 'text'}>
+                    {day}
+                  </Text>
+                </Disc>
               </View>
               {samples[day]?.map(({ label, tone }) => (
                 <Badge key={label} label={label} tone={tone} size="small" />
@@ -71,12 +73,5 @@ const styles = StyleSheet.create({
   ruled: { borderTopWidth: 1 },
   weekday: { flex: 1, textAlign: 'center', paddingBottom: space.sm },
   cell: { flex: 1, minHeight: 84, paddingVertical: space.xs, paddingHorizontal: 2, gap: 3 },
-  number: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 28,
-    height: 28,
-    borderRadius: radii.full,
-  },
+  number: { alignItems: 'center' },
 });
