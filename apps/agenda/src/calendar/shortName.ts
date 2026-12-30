@@ -1,16 +1,56 @@
 import type { CalendarEvent } from './model';
 
 /** The most letters a day of the month or a column of the week has room for. */
-export const longestShortName = 7;
+export const longestShortName = 8;
+
+/** What people call a long word when they say it short. */
+const familiar = new Map([
+  ['administración', 'admin'],
+  ['bicicleta', 'bici'],
+  ['cumpleaños', 'cumple'],
+  ['entrenamiento', 'entreno'],
+  ['exposición', 'expo'],
+  ['fisioterapia', 'fisio'],
+  ['fotografía', 'foto'],
+  ['fotografías', 'fotos'],
+  ['gimnasio', 'gym'],
+  ['laboratorio', 'lab'],
+  ['matemática', 'mate'],
+  ['matemáticas', 'mate'],
+  ['odontólogo', 'dentista'],
+  ['odontóloga', 'dentista'],
+  ['peluquería', 'pelu'],
+  ['presentación', 'expo'],
+  ['programación', 'progra'],
+  ['psicología', 'psico'],
+  ['supermercado', 'súper'],
+  ['universidad', 'uni'],
+  ['videollamada', 'llamada'],
+]);
 
 const articles = new Set(['el', 'la', 'los', 'las', 'un', 'una']);
 /** Words that promise another one after them. */
 const connectors = new Set([...articles, 'a', 'al', 'con', 'de', 'del', 'en', 'para', 'por', 'y']);
 
-/** A word as Spanish shortens it: cut after a consonant, with a period. "Desayuno" is "Desay.". */
+/** The familiar form of a word, with its capital, when there is one that fits. */
+function familiarForm(word: string, longest: number): string | undefined {
+  const form = familiar.get(word.toLowerCase());
+  if (!form || form.length > longest) return undefined;
+
+  const isCapital = word.charAt(0) !== word.charAt(0).toLowerCase();
+  return isCapital ? form.charAt(0).toUpperCase() + form.slice(1) : form;
+}
+
+/**
+ * A word in the room there is: whole, or as people say it short, or cut after a
+ * consonant with a period, as "Entrevista" is "Entrev.".
+ */
 export function abbreviated(word: string, longest = longestShortName): string {
   const letters = [...word];
   if (letters.length <= longest) return word;
+
+  const form = familiarForm(word, longest);
+  if (form) return form;
 
   const start = letters.slice(0, longest - 1).join('');
   const cut = start.replace(/[aeiouáéíóúü]+$/iu, '');

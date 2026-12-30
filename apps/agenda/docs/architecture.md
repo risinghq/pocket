@@ -83,7 +83,10 @@ card does not return once answered, and no calendar is deleted from an account.
 
 A day of Mes has three places. [`routines.ts`](../src/calendar/routines.ts) puts
 what happens on five or more days of a week after the rest, so a daily habit
-does not take the place of what is particular to a day.
+does not take the place of what is particular to a day. A name is one word:
+whole up to eight letters, then as people say it short ("Cumple"), and cut only
+when neither fits. The weeks that are over show dots, so today stays in sight. A
+tap on one shows its names, and the next tap opens a day.
 
 Semana shows Monday to Friday, so five columns have room for names.
 [`weekPages.ts`](../src/calendar/weekPages.ts) gives Saturday and Sunday a page
