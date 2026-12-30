@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, daysFrom, isWeekend, weekOf, type Day } from '../calendar/dates';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
+import { pageBeside, weekPage } from '../calendar/weekPages';
 import { AllDayRow, isAllDay } from '../components/AllDayRow';
 import { ReferenceChips } from '../components/ReferenceChips';
 import { TimeGrid } from '../components/TimeGrid';
+import { WeekendChip } from '../components/WeekendChip';
 import { WeekStrip } from '../components/WeekStrip';
 import { useAgenda } from '../data/AgendaProvider';
 import { ScopeSheet } from '../form/ScopeSheet';
@@ -26,16 +28,7 @@ export type GridScreenProps = {
   onAddAt: (start: number) => void;
 };
 
-/** `days`, and the same array while they are the same days, so a lifted event stays lifted. */
-function useSameDays(days: readonly Day[]): readonly Day[] {
-  const key = days.join(' ');
-  return useMemo(() => key.split(' ').map(Number), [key]);
-}
-
-/**
- * One day or one week against the hours. The week leaves out a Saturday or a
- * Sunday that holds nothing, unless the person wants them.
- */
+/** One day or one page of a week against the hours. */
 export function GridScreen({
   header,
   span,
@@ -50,47 +43,58 @@ export function GridScreen({
   const { agenda, asked } = useAgenda();
   const { moveEvent, question } = useMoveEvent();
   const { weekStart, fullWeek } = agenda.settings;
-  const week = weekOf(focus.day, weekStart);
-  const first = span === 'week' ? week : focus.day;
-  const length = span === 'week' ? 7 : 1;
 
-  const swipe = useSwipe((step) => onFocus(addDays(focus.day, step * length)));
-
-  const { allDay, timed } = useMemo(() => {
-    const shown = { events: visibleEvents(agenda, asked), marks: agenda.marks };
-    const found = occurrencesIn(shown, first, addDays(first, length));
-    const every = daysFrom(first, length);
-
-    return {
-      allDay: groupByDay(found.filter(isAllDay), every),
-      timed: groupByDay(
-        found.filter((item) => !isAllDay(item)),
-        every
-      ),
-    };
-  }, [agenda, asked, first, length]);
-
-  const isUsed = (day: Day) => [allDay, timed].some((byDay) => byDay.get(day)?.length);
-  const days = useSameDays(
-    daysFrom(first, length).filter(
-      (day) => span === 'day' || fullWeek || !isWeekend(day) || day === today || isUsed(day)
-    )
+  const days = useMemo(
+    () => (span === 'day' ? [focus.day] : weekPage(focus.day, { weekStart, fullWeek })),
+    [span, focus.day, weekStart, fullWeek]
   );
 
+  const shown = useMemo(
+    () => ({ events: visibleEvents(agenda, asked), marks: agenda.marks }),
+    [agenda, asked]
+  );
+  const { allDay, timed } = useMemo(() => {
+    const found = eventsOn(days, shown);
+
+    return {
+      allDay: groupByDay(found.filter(isAllDay), days),
+      timed: groupByDay(
+        found.filter((item) => !isAllDay(item)),
+        days
+      ),
+    };
+  }, [shown, days]);
+
+  /** A page that holds today opens on it, so that is where a new event starts. */
+  function showPage(page: readonly Day[]) {
+    onFocus(page.includes(today) ? today : page[0]!);
+  }
+
+  const swipe = useSwipe((step) => {
+    if (span === 'day') return onFocus(addDays(focus.day, step));
+
+    const holdsEvents = (weekend: readonly Day[]) => eventsOn(weekend, shown).length > 0;
+    return showPage(pageBeside(days, step, { weekStart, fullWeek }, holdsEvents));
+  });
+
   const from = focus.forward ? 'right' : 'left';
-  const page = `${first} ${span}`;
+  const page = `${days[0]} ${span}`;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + space.sm }]}>
       <View style={styles.header}>{header}</View>
       <WeekStrip
-        days={span === 'week' ? days : daysFrom(week, 7)}
+        days={span === 'week' ? days : daysFrom(weekOf(focus.day, weekStart), 7)}
         today={today}
         selected={span === 'day' ? focus.day : null}
         aligned={span === 'week'}
         onSelect={onOpenDay}
       />
-      <ReferenceChips />
+      <ReferenceChips
+        leading={
+          span === 'week' && !fullWeek ? weekendChip({ days, shown, onShow: showPage }) : null
+        }
+      />
       <Card style={styles.card} {...swipe}>
         <Enter key={`all day ${page}`} from={from}>
           <AllDayRow days={days} byDay={allDay} onOpen={onOpenEvent} />
@@ -111,6 +115,30 @@ export function GridScreen({
       <ScopeSheet {...question} />
     </View>
   );
+}
+
+type Shown = Parameters<typeof occurrencesIn>[0];
+
+function eventsOn(days: readonly Day[], shown: Shown): Occurrence[] {
+  return occurrencesIn(shown, days[0]!, addDays(days.at(-1)!, 1));
+}
+
+type WeekendOf = {
+  /** The page in view: the weekend, or the five days before it. */
+  days: readonly Day[];
+  shown: Shown;
+  onShow: (page: readonly Day[]) => void;
+};
+
+/** The way to the weekend and back. A weekend that holds nothing needs none until it is in view. */
+function weekendChip({ days, shown, onShow }: WeekendOf): ReactNode {
+  const selected = days.every(isWeekend);
+  const weekend = selected ? days : daysFrom(addDays(days[0]!, 5), 2);
+  const count = eventsOn(weekend, shown).length;
+  if (count === 0 && !selected) return null;
+
+  const other = selected ? daysFrom(addDays(days[0]!, -5), 5) : weekend;
+  return <WeekendChip count={count} selected={selected} onPress={() => onShow(other)} />;
 }
 
 const styles = StyleSheet.create({

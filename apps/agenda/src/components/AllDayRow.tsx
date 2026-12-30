@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { hour, type Day } from '../calendar/dates';
 import { spokenLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
-import { hoursWidth } from '../layout';
+import { areNarrow, hoursWidth } from '../layout';
 import { EventBlock } from './EventBlock';
 
 /** Whether an occurrence belongs above the hours: it fills a day, or it lasts one or more. */
@@ -35,7 +35,11 @@ export function AllDayRow({ days, byDay, onOpen }: AllDayRowProps) {
               accessibilityLabel={spokenLabel(occurrence)}
               onPress={() => onOpen(occurrence)}
               style={styles.event}>
-              <EventBlock occurrence={occurrence} narrow={days.length > 1} style={styles.block} />
+              <EventBlock
+                occurrence={occurrence}
+                narrow={areNarrow(days.length)}
+                style={styles.block}
+              />
             </PressableScale>
           ))}
         </View>

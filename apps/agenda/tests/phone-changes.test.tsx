@@ -130,6 +130,20 @@ describe("changing the phone's calendars", () => {
     });
   });
 
+  it("moves a new event to one of agenda's calendars once it repeats", async () => {
+    phoneWith(dentist);
+    const user = await openPicked();
+
+    await user.press(await screen.findByRole('button', { name: 'Nuevo evento' }));
+    await user.press(await screen.findByRole('radio', { name: 'Consultas' }));
+    await user.press(screen.getByRole('button', { name: 'No se repite' }));
+    expect(screen.getByText(/^Si se repite, se guarda en/)).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('radio', { name: 'Por día' }));
+    expect(screen.getByRole('button', { name: 'Cada día' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Consultas' })).not.toBeChecked();
+  });
+
   it('writes only what the person changed', async () => {
     const { update } = phoneWith(dentist);
     const user = await openPicked();

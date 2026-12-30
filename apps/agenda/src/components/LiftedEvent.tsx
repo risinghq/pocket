@@ -4,7 +4,7 @@ import Animated, { type CSSTransitionProperties } from 'react-native-reanimated'
 import { addDays, minute, type Day } from '../calendar/dates';
 import type { Grip } from '../calendar/drag';
 import { clockLabel } from '../calendar/format';
-import { hoursWidth } from '../layout';
+import { areNarrow, hoursWidth } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
 import { hourHeight, type HourScale } from './hourScale';
@@ -58,11 +58,11 @@ export function LiftedEvent({ lifted, days, scale, onGrab }: LiftedEventProps) {
               style={[
                 styles.block,
                 { backgroundColor: colors.card, borderColor: colors.accent },
-                days.length > 1 && styles.narrow,
+                areNarrow(days.length) && styles.narrow,
               ]}>
               <EventBlock
                 occurrence={occurrence}
-                narrow={days.length > 1}
+                narrow={areNarrow(days.length)}
                 titleLines={height < hourHeight ? 1 : 2}
                 style={styles.fill}
               />

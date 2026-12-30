@@ -8,3 +8,8 @@ export const barHeight = 56;
 
 /** The column of hours beside the time grid. */
 export const hoursWidth = 52;
+
+/** Whether this many columns of days leave each too thin for whole titles. The two of a weekend do not. */
+export function areNarrow(columns: number): boolean {
+  return columns > 2;
+}

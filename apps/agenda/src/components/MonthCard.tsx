@@ -2,9 +2,10 @@ import { Badge, Card, Disc, Enter, space, Text, toneColors, useSwipe, useTheme }
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { addDays, monthOf, weeksOf, type Day } from '../calendar/dates';
-import { dateLabel, weekdayHeaders } from '../calendar/format';
+import { countLabel, dateLabel, weekdayHeaders } from '../calendar/format';
 import { groupByDay, occurrencesIn, visibleEvents, type Occurrence } from '../calendar/occurrences';
 import { mostInDay } from '../calendar/overload';
+import { routinesLast } from '../calendar/routines';
 import { shortNameOf } from '../calendar/shortName';
 import { useAgenda } from '../data/AgendaProvider';
 import { useTone } from './useTone';
@@ -34,7 +35,8 @@ export function MonthCard({ month, forward, today, onOpenDay, onSwipe }: MonthCa
     const [first = month] = days;
     const shown = { events: visibleEvents(agenda), marks: agenda.marks };
 
-    return groupByDay(occurrencesIn(shown, first, addDays(first, days.length)), days);
+    const all = groupByDay(occurrencesIn(shown, first, addDays(first, days.length)), days);
+    return new Map(weeks.flatMap((week) => [...routinesLast(week, all)]));
   }, [agenda, month, weeks]);
 
   return (
@@ -83,11 +85,6 @@ type DayCellProps = {
   onPress: () => void;
   style: StyleProp<ViewStyle>;
 };
-
-function countLabel(count: number): string {
-  if (count === 0) return 'sin eventos';
-  return count === 1 ? '1 evento' : `${count} eventos`;
-}
 
 function DayCell({ day, today, outside, over, occurrences, onPress, style }: DayCellProps) {
   const { colors } = useTheme();

@@ -70,7 +70,7 @@ describe('the views', () => {
     expect(screen.getByRole('button', { name: /^Revisión de diseño/ })).toBeOnTheScreen();
   });
 
-  it('gives the week a Saturday or a Sunday only when it holds something', async () => {
+  it('keeps the weekend on a page of its own, unless the seven days are wanted', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
     await store.addEvent({ ...meeting, start: at(29, 10), end: at(29, 11) });
@@ -79,12 +79,20 @@ describe('the views', () => {
     await user.press(await screen.findByRole('tab', { name: 'Semana' }));
 
     expect(screen.getByRole('button', { name: 'vie, 28 de agosto' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'sáb, 29 de agosto' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'dom, 30 de agosto' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'sáb, 29 de agosto' })).toBeNull();
+
+    const weekend = { name: 'Fin de semana, 1 evento' };
+    await user.press(screen.getByRole('checkbox', weekend));
+    expect(screen.getByRole('button', { name: 'dom, 30 de agosto' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Revisión de diseño/ })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'vie, 28 de agosto' })).toBeNull();
+
+    await user.press(screen.getByRole('checkbox', weekend));
+    expect(screen.getByRole('button', { name: 'vie, 28 de agosto' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Calendarios' }));
     await user.press(screen.getByRole('button', { name: 'Ajustes' }));
-    await user.press(screen.getByRole('tab', { name: 'Siempre' }));
+    await user.press(screen.getByRole('tab', { name: 'Los siete' }));
     expect(
       await screen.findByRole('button', { name: 'dom, 30 de agosto', includeHiddenElements: true })
     ).toBeOnTheScreen();

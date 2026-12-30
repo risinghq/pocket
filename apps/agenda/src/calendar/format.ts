@@ -31,6 +31,12 @@ export function listed(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
 }
 
+/** "sin eventos", "1 evento" or "5 eventos". */
+export function countLabel(count: number): string {
+  if (count === 0) return 'sin eventos';
+  return count === 1 ? '1 evento' : `${count} eventos`;
+}
+
 export function monthName(at: number): string {
   return months[new Date(at).getMonth()] ?? '';
 }
