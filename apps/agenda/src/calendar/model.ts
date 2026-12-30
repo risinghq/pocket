@@ -111,7 +111,7 @@ export interface Settings {
   onboarded: boolean;
   /** Whether the person decided what a full month keeps in view, so agenda stops proposing it. */
   calendarsChosen: boolean;
-  /** Whether the week shows a Saturday and a Sunday that hold nothing. */
+  /** Whether the week shows its seven days at once, rather than the weekend on a page of its own. */
   fullWeek: boolean;
   /** Where the phone's calendars show, by id. A new one starts in view. */
   phoneCalendarShow: Record<string, Showing>;

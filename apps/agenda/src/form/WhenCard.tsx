@@ -14,7 +14,13 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { atMinute, dayOf, minuteOfDay, type Day } from '../calendar/dates';
 import { capitalize, shortDateLabel, shortWeekday, timeLabel } from '../calendar/format';
-import { isPhoneCalendar, type EventKind, type WeekStart } from '../calendar/model';
+import {
+  isPhoneCalendar,
+  type Calendar,
+  type EventKind,
+  type Repeat,
+  type WeekStart,
+} from '../calendar/model';
 import {
   lastDay,
   settle,
@@ -44,12 +50,15 @@ type DayChoice = {
 };
 
 export type WhenCardProps = DayChoice & {
-  /** Whether the event is being written, so it can still go to a calendar where it repeats. */
-  isNew: boolean;
+  /**
+   * Where an event of the phone goes once it repeats, since the phone's calendars
+   * take none that does. Without it, such an event cannot repeat.
+   */
+  repeatHome?: Pick<Calendar, 'id' | 'name'>;
 };
 
 /** When an event is: its two ends, each opening its own picker, and how it repeats. */
-export function WhenCard({ fields, onChange, isNew, today, weekStart }: WhenCardProps) {
+export function WhenCard({ fields, onChange, repeatHome, today, weekStart }: WhenCardProps) {
   const { colors } = useTheme();
   const [editing, setEditing] = useState<Edge | null>(null);
 
@@ -57,6 +66,11 @@ export function WhenCard({ fields, onChange, isNew, today, weekStart }: WhenCard
   const inPhone = isPhoneCalendar(fields.calendarId);
   const { allDay, repeat } = settle(fields);
   const open = kind === 'event' ? editing : editing && 'start';
+
+  function changeRepeat(next: Repeat | null) {
+    const moves = next !== null && inPhone && repeatHome;
+    onChange({ ...fields, repeat: next, calendarId: moves ? repeatHome.id : fields.calendarId });
+  }
 
   function tile(edge: Edge, label: string) {
     const at = allDay && edge === 'end' ? lastDay(fields) : fields[edge];
@@ -117,18 +131,15 @@ export function WhenCard({ fields, onChange, isNew, today, weekStart }: WhenCard
               />
             }
           />
-          {inPhone && isNew ? (
-            <FieldRow
-              icon="repeat-outline"
-              title="No se repite"
-              subtitle="Para repetirlo, elige abajo un calendario de agenda."
-              empty
-            />
-          ) : null}
-          {inPhone ? null : (
+          {inPhone && !repeatHome ? null : (
             <RepeatField
               value={repeat}
-              onChange={(next) => onChange({ ...fields, repeat: next })}
+              note={
+                inPhone && repeatHome
+                  ? `Si se repite, se guarda en ${repeatHome.name}, de agenda.`
+                  : undefined
+              }
+              onChange={changeRepeat}
               onWeekdays={(weekdays) => onChange(withWeekdays(fields, weekdays))}
               start={dayOf(fields.start)}
               today={today}

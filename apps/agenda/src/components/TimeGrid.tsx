@@ -7,7 +7,7 @@ import type { Span } from '../calendar/drag';
 import { hourLabel } from '../calendar/format';
 import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
-import { hoursWidth } from '../layout';
+import { areNarrow, hoursWidth } from '../layout';
 import { DayColumn } from './DayColumn';
 import { hourScale, minutesIn, type HourScale } from './hourScale';
 import { LiftedEvent } from './LiftedEvent';
@@ -123,7 +123,7 @@ export function TimeGrid({
                 scale={scale}
                 scroll={scroll}
                 today={today}
-                narrow={days.length > 1}
+                narrow={areNarrow(days.length)}
                 liftedKey={drag.lifted?.occurrence.key ?? null}
                 onOpen={onOpen}
                 onHold={(occurrence) => {

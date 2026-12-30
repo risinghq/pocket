@@ -10,9 +10,9 @@ const weekStarts = [
   { value: '0', label: 'Domingo' },
 ] as const;
 
-const weekends = [
-  { value: 'used', label: 'Si hay eventos' },
-  { value: 'always', label: 'Siempre' },
+const weekLengths = [
+  { value: '5', label: 'Lunes a viernes' },
+  { value: '7', label: 'Los siete' },
 ] as const;
 
 /** How the week looks, where new events go, and the backup. */
@@ -31,12 +31,12 @@ export function SettingsPage({ onRestored }: { onRestored: () => void }) {
           onChange={(day) => void updateSettings({ weekStart: day === '1' ? 1 : 0 })}
         />
       </Field>
-      <Field label="Sábado y domingo en Semana">
+      <Field label="Días que muestra Semana">
         <SegmentedControl
-          label="Sábado y domingo en Semana"
-          segments={weekends}
-          value={fullWeek ? 'always' : 'used'}
-          onChange={(shown) => void updateSettings({ fullWeek: shown === 'always' })}
+          label="Días que muestra Semana"
+          segments={weekLengths}
+          value={fullWeek ? '7' : '5'}
+          onChange={(length) => void updateSettings({ fullWeek: length === '7' })}
         />
       </Field>
       {homes.some(({ id }) => isPhoneCalendar(id)) ? (

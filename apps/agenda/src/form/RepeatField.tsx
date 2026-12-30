@@ -1,4 +1,4 @@
-import { ChipRow, FieldRow, space } from '@rising/ui';
+import { ChipRow, FieldRow, space, Text } from '@rising/ui';
 import { useState } from 'react';
 import type { Day } from '../calendar/dates';
 import { paceLabel, repeatLabel } from '../calendar/format';
@@ -29,6 +29,8 @@ export type RepeatFieldProps = {
   start: Day;
   today: Day;
   weekStart: WeekStart;
+  /** What a repeat would change besides the rhythm. */
+  note?: string;
 };
 
 export function RepeatField({
@@ -38,6 +40,7 @@ export function RepeatField({
   start,
   today,
   weekStart,
+  note,
 }: RepeatFieldProps) {
   const [open, setOpen] = useState(false);
 
@@ -60,6 +63,11 @@ export function RepeatField({
         value={value?.every ?? 'never'}
         onChange={choose}
       />
+      {note ? (
+        <Text variant="footnote" color="textMuted">
+          {note}
+        </Text>
+      ) : null}
       {value ? <IntervalStepper value={value} onChange={onChange} /> : null}
       {value?.every === 'week' ? (
         <WeekdayPicker

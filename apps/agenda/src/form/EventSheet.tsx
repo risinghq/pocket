@@ -65,13 +65,16 @@ const moreLabels: Record<EventKind, string> = {
 
 /**
  * The calendars the form offers. An event stays on its side, agenda's or the
- * phone's, since the two do not keep the same things of it.
+ * phone's, since the two do not keep the same things of it. A new one is offered
+ * first the calendar it starts in.
  */
 function calendarsFor(agenda: Agenda, kind: EventKind, edited?: CalendarEvent) {
   if (edited?.phone) return agenda.phone.calendars.filter(({ id }) => id === edited.calendarId);
   if (edited || kind !== 'event') return agenda.calendars;
 
-  return calendarsForNew(agenda);
+  const home = calendarForNew(agenda);
+  const others = calendarsForNew(agenda).filter(({ id }) => id !== home?.id);
+  return home ? [home, ...others] : others;
 }
 
 export type EventSheetProps = {
@@ -88,7 +91,7 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
   const access = useNotificationAccess();
   const editing = typeof target === 'number' ? null : target;
 
-  const ownCalendar = defaultCalendar(agenda.calendars)?.id ?? '';
+  const ownCalendar = defaultCalendar(agenda.calendars);
   const [initial] = useState(() =>
     typeof target === 'number'
       ? newFields(target, calendarForNew(agenda)?.id ?? '')
@@ -112,7 +115,7 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
 
   /** The phone's calendars hold only events, so another kind goes to one of agenda's. */
   function changeKind(next: EventKind) {
-    const calendarId = inPhone && next !== 'event' ? ownCalendar : fields.calendarId;
+    const calendarId = inPhone && next !== 'event' ? (ownCalendar?.id ?? '') : fields.calendarId;
     setFields({ ...fields, kind: next, calendarId });
   }
 
@@ -183,7 +186,7 @@ export function EventSheet({ visible, onClose, target }: EventSheetProps) {
       <WhenCard
         fields={fields}
         onChange={setFields}
-        isNew={!editing}
+        repeatHome={editing ? undefined : ownCalendar}
         today={dayOf(now())}
         weekStart={agenda.settings.weekStart}
       />

@@ -38,6 +38,8 @@ keeps in order.
 | [`src/calendar/invitation.ts`](../src/calendar/invitation.ts)   | Writes an event as an iCalendar file.                                                |
 | [`src/calendar/columns.ts`](../src/calendar/columns.ts)         | Places overlapping events side by side.                                              |
 | [`src/calendar/drag.ts`](../src/calendar/drag.ts)               | Where an event lands when it is dragged, whole or by one end.                        |
+| [`src/calendar/weekPages.ts`](../src/calendar/weekPages.ts)     | The days Semana shows at once, and the page beside them.                             |
+| [`src/calendar/routines.ts`](../src/calendar/routines.ts)       | Which events of a week are habits, and give way to the rest in Mes.                  |
 | [`src/calendar/format.ts`](../src/calendar/format.ts)           | Every Spanish date, time and repeat label.                                           |
 | [`src/calendar/shortName.ts`](../src/calendar/shortName.ts)     | The short word an event shows where its title does not fit.                          |
 | [`src/calendar/subject.ts`](../src/calendar/subject.ts)         | The color of what an event is about.                                                 |
@@ -79,8 +81,16 @@ an account. The welcome opens with that choice made, and Mes proposes it in a
 card when a month fills up later. Nothing changes until the person accepts, the
 card does not return once answered, and no calendar is deleted from an account.
 
-Semana shows Monday to Friday. A Saturday or a Sunday has a column when it is
-today or holds an event in view, and always when `fullWeek` is set.
+A day of Mes has three places. [`routines.ts`](../src/calendar/routines.ts) puts
+what happens on five or more days of a week after the rest, so a daily habit
+does not take the place of what is particular to a day.
+
+Semana shows Monday to Friday, so five columns have room for names.
+[`weekPages.ts`](../src/calendar/weekPages.ts) gives Saturday and Sunday a page
+of their own, two columns wide enough for whole titles. A swipe reaches it when
+it holds an event in view and passes over it otherwise. A chip over the hours
+says how many events wait there. With `fullWeek` set the seven days are one
+page.
 
 Día gives overlapping events equal parts of the width. A column of Semana is too
 thin for that: the event that starts first keeps its name, the longest one when
@@ -215,7 +225,9 @@ events, it starts in agenda's own.
   it was read. What agenda does not show stays as it was.
 - **Only what the phone keeps.** `settle` leaves out the repeat, guests, call
   link, attachments and short name, and the form hides them. An event does not
-  move between a calendar of agenda and one of the phone.
+  move between a calendar of agenda and one of the phone. A new one still can,
+  so choosing a repeat for it moves it to agenda's first calendar, and the form
+  says so beforehand.
 
 ## Attachments
 
