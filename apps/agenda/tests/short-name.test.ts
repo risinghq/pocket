@@ -25,6 +25,15 @@ it.each([
 });
 
 it.each([
+  ['Semana 8 · Repaso', ['Semana', '8', 'Repaso']],
+  ['Física - Taller', ['Física', 'Taller']],
+  ['🎂 Ana', ['🎂', 'Ana']],
+  ['...', ['...']],
+])('gives no line to a mark that stands alone in "%s"', (title, lines) => {
+  expect(shortWords(title, 4)).toEqual(lines);
+});
+
+it.each([
   ['https://us02web.zoom.us/j/123', 'Zoom'],
   ['meet.google.com/abc-defg', 'Google Meet'],
   ['https://notzoom.us/j/1', 'Videollamada'],
