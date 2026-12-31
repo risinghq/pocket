@@ -1,6 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from 'react-native';
 import { haptic } from '../theme/haptics';
 import { radii, space } from '../theme/layout';
 import { fillTransition } from '../theme/motion';
@@ -91,6 +97,16 @@ export type ChipRowProps<T extends string> = {
   leading?: ReactNode;
 };
 
+/** How far the row scrolls to keep `chosen` in view, given where each chip starts. */
+function restFor<T extends string>(chosen: T | null, offsets: ReadonlyMap<T, number>) {
+  const x = chosen === null ? undefined : offsets.get(chosen);
+  if (x === undefined) return null;
+
+  // The row stops where a chip starts, so that none is cut beside `leading`.
+  const starts = [...offsets.values()].filter((start) => start >= x - PEEK);
+  return Math.min(...starts) - Math.min(...offsets.values());
+}
+
 /** One choice from a row of chips that scrolls sideways and keeps the choice in view. */
 export function ChipRow<T extends string>({
   options,
@@ -103,17 +119,23 @@ export function ChipRow<T extends string>({
   leading,
 }: ChipRowProps<T>) {
   const scroller = useRef<ScrollViewInstance>(null);
+  const chips = useRef(new Map<T, ViewInstance>());
   const offsets = useRef(new Map<T, number>());
+  // A later choice scrolls the row instead.
+  const [firstValue] = useState(value);
+  const [firstRest, setFirstRest] = useState(0);
 
   const reveal = useCallback((chosen: T | null, animated: boolean) => {
-    const x = chosen === null ? undefined : offsets.current.get(chosen);
-    if (x === undefined) return;
-
-    // The row stops where a chip starts, so that none is cut beside `leading`.
-    const starts = [...offsets.current.values()].filter((start) => start >= x - PEEK);
-    const inset = Math.min(...offsets.current.values());
-    scroller.current?.scrollTo({ x: Math.min(...starts) - inset, animated });
+    const x = restFor(chosen, offsets.current);
+    if (x !== null) scroller.current?.scrollTo({ x, animated });
   }, []);
+
+  // `onLayout` comes after the row is on screen, where a scroll shows as a jump.
+  // Measured here, the row is drawn for the first time where it rests.
+  useLayoutEffect(() => {
+    for (const [option, chip] of chips.current) offsets.current.set(option, chip.offsetLeft);
+    setFirstRest(restFor(firstValue, offsets.current) ?? 0);
+  }, [firstValue]);
 
   useEffect(() => reveal(value, true), [reveal, value]);
 
@@ -124,6 +146,7 @@ export function ChipRow<T extends string>({
       <ScrollView
         ref={scroller}
         horizontal
+        contentOffset={{ x: firstRest, y: 0 }}
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         showsHorizontalScrollIndicator={false}
@@ -139,6 +162,10 @@ export function ChipRow<T extends string>({
           return (
             <View
               key={option.value}
+              ref={(chip) => {
+                if (chip) chips.current.set(option.value, chip);
+                return () => void chips.current.delete(option.value);
+              }}
               onLayout={(event) => {
                 offsets.current.set(option.value, event.nativeEvent.layout.x);
                 if (selected) reveal(option.value, false);

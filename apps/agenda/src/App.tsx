@@ -27,7 +27,7 @@ async function openAgenda(): Promise<Opened> {
   const loaded = await store.load();
 
   // The system reads the calendars while the files are swept here.
-  const opening = openPhone(store.now(), unseenAtStart(loaded));
+  const opening = openPhone(store.now, unseenAtStart(loaded));
   sweep(loaded);
 
   return { store, loaded, phone: await opening };

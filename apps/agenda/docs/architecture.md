@@ -206,10 +206,11 @@ for. An open search reads a year back and a year ahead, for reference too.
 [`phoneReader`](../src/phone/phoneReader.ts) keeps the months it has read, so
 going to another one reads only what is missing.
 
-[`openPhone`](../src/phone/openPhone.ts) starts the first read before anything
-is drawn, and the splash screen waits for it a moment. Agenda is then drawn
-once, with every event in place. A read that takes longer shows its events when
-it ends.
+[`openPhone`](../src/phone/openPhone.ts) opens with what the last use of agenda
+read, which [`lastRead`](../src/phone/lastRead.ts) keeps in the cache each time
+the person leaves. The first drawing then has every event without a wait. The
+months near today are read again meanwhile, and agenda is drawn again only when
+something changed. Without the permission to read, nothing kept is shown.
 
 Two accounts can each have a calendar with the same name. Those show their
 account after the name.

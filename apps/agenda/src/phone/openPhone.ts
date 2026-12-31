@@ -1,15 +1,14 @@
+import { AppState } from 'react-native';
 import { addMonths, monthOf, type Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
 import { onCalendarsChange, watchCalendars } from './calendarChanges';
+import { forgetLastRead, keepLastRead, lastRead } from './lastRead';
 import { calendarsAllowed, readPhone, type Reading } from './phoneCalendars';
-import { nothing, phoneReader, type PhoneReader } from './phoneReader';
-
-/** The most the first drawing waits for the phone's calendars, in milliseconds. */
-const longestWait = 300;
+import { eventsIn, nothing, phoneReader, type PhoneReader } from './phoneReader';
 
 /** The phone's calendars from the start of the app to its end. */
 export interface OpenPhone extends PhoneReader {
-  /** Stops listening for changes. */
+  /** Stops listening to the system. */
   close: () => void;
 }
 
@@ -39,26 +38,47 @@ async function readAllowed(reading: Reading): Promise<PhoneAgenda> {
   }
 }
 
-/** Resolves with `work`, or after `limit` milliseconds if it takes longer. */
-async function within(limit: number, work: Promise<void>): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeUp = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, limit);
+/** Keeps what `reader` holds each time the person leaves agenda. */
+function keepOnLeave(reader: PhoneReader, clock: () => number): () => void {
+  let kept = reader.current();
+
+  const subscription = AppState.addEventListener('change', (state) => {
+    const phone = reader.current();
+    if (state !== 'background' || !phone.connected || phone === kept) return;
+
+    const months = monthsFor(clock(), clock(), false);
+    keepLastRead({ ...phone, events: eventsIn(phone.events, { months, skipped: [] }) });
+    kept = phone;
   });
 
-  await Promise.race([work, timeUp]);
-  clearTimeout(timer);
+  return () => subscription.remove();
 }
 
 /**
- * Starts to read the months around `now` before anything is drawn, so the first
- * drawing already has their events. A slow read shows them when it ends.
+ * Opens with what the last use of agenda read, so the first drawing has every
+ * event without a wait, and starts to read the months around today again.
  */
-export async function openPhone(now: number, skipped: readonly string[]): Promise<OpenPhone> {
-  const reader = phoneReader(readAllowed);
-  // A change that comes before the first drawing has to be heard too.
-  const close = onCalendarsChange(() => void reader.reread());
+export async function openPhone(
+  clock: () => number,
+  skipped: readonly string[]
+): Promise<OpenPhone> {
+  const reading = { months: monthsFor(clock(), clock(), false), skipped };
+  const allowed = await calendarsAllowed();
+  // The person can take the permission back while agenda is closed.
+  if (!allowed) forgetLastRead();
+  const reader = phoneReader(readAllowed, lastRead(reading));
 
-  await within(longestWait, reader.want({ months: monthsFor(now, now, false), skipped }));
-  return { ...reader, close };
+  const closers = [
+    // A change that comes before the first drawing has to be heard too.
+    onCalendarsChange(() => void reader.reread()),
+    keepOnLeave(reader, clock),
+  ];
+  void reader.want(reading);
+
+  return {
+    ...reader,
+    close: () => {
+      for (const close of closers) close();
+    },
+  };
 }

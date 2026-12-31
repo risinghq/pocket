@@ -53,6 +53,15 @@ function allow() {
   native.requestCalendarPermissions.mockResolvedValue(granted);
 }
 
+/** Uses agenda once while the phone holds `dentist`, then leaves and closes it. */
+async function useOnce() {
+  const { unmount } = await renderWith(await freshStore(now), <Shell />);
+  await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' });
+
+  await appGoes('background');
+  await unmount();
+}
+
 describe("the phone's calendars", () => {
   beforeEach(() => {
     native.getCalendarPermissions.mockResolvedValue({ granted: false, canAskAgain: true });
@@ -95,31 +104,34 @@ describe("the phone's calendars", () => {
     ).toBeOnTheScreen();
   });
 
-  it('has their events in the first drawing', async () => {
+  it('opens with the events of the last use, and shows what changed once it is read', async () => {
     allow();
-    native.listEvents.mockClear();
-    await renderWith(await freshStore(now), <Shell />);
+    await useOnce();
 
-    expect(screen.getByRole('button', { name: 'jue, 27 de agosto, 1 evento' })).toBeOnTheScreen();
-    expect(native.listEvents).toHaveBeenCalledTimes(1);
-  });
-
-  it('opens without their events when the system is slow, and shows them later', async () => {
-    let answer = (_events: (typeof dentist)[]) => {};
+    let endRead: (events: (typeof dentist)[]) => void = jest.fn();
     native.listEvents.mockReturnValue(
       new Promise((resolve) => {
-        answer = resolve;
+        endRead = resolve;
       })
     );
-    allow();
     await renderWith(await freshStore(now), <Shell />);
+    expect(screen.getByRole('button', { name: 'jue, 27 de agosto, 1 evento' })).toBeOnTheScreen();
+
+    endRead([]);
+    expect(
+      await screen.findByRole('button', { name: 'jue, 27 de agosto, sin eventos' })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows nothing of the last use once the permission is taken back', async () => {
+    allow();
+    await useOnce();
+
+    native.getCalendarPermissions.mockResolvedValue({ granted: false, canAskAgain: true });
+    await renderWith(await freshStore(now), <Shell />);
+
     expect(
       screen.getByRole('button', { name: 'jue, 27 de agosto, sin eventos' })
-    ).toBeOnTheScreen();
-
-    answer([dentist]);
-    expect(
-      await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' })
     ).toBeOnTheScreen();
   });
 
