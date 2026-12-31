@@ -46,6 +46,7 @@ keeps in order.
 | [`src/calendar/details.ts`](../src/calendar/details.ts)         | The notes and the call of an event another app wrote.                                |
 | [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
 | [`src/phone/reminders.ts`](../src/phone/reminders.ts)           | Asks for permission and hands the next window of reminders to the system.            |
+| [`modules/calendar-changes/`](../modules/calendar-changes)      | Hears from Android when a calendar of the phone changes.                             |
 | [`src/files/`](../src/files)                                    | The files attached to events, and the invitations.                                   |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
@@ -81,12 +82,14 @@ an account. The welcome opens with that choice made, and Mes proposes it in a
 card when a month fills up later. Nothing changes until the person accepts, the
 card does not return once answered, and no calendar is deleted from an account.
 
-A day of Mes has three places. [`routines.ts`](../src/calendar/routines.ts) puts
-what happens on five or more days of a week after the rest, so a daily habit
-does not take the place of what is particular to a day. A name is one word:
-whole up to eight letters, then as people say it short ("Cumple"), and cut only
-when neither fits. The weeks that are over show dots, so today stays in sight. A
-tap on one shows its names, and the next tap opens a day.
+A day of Mes has three places. One with more events shows two and a count, or
+three and a count in the current week.
+[`routines.ts`](../src/calendar/routines.ts) puts what happens on five or more
+days of a week after the rest, so a daily habit does not take the place of what
+is particular to a day. A name is one word: whole up to eight letters, then as
+people say it short ("Cumple"), and cut only when neither fits. The weeks that
+are over show dots, so today stays in sight. A tap on one shows its names, and
+the next tap opens a day.
 
 Semana shows Monday to Friday, so five columns have room for names.
 [`weekPages.ts`](../src/calendar/weekPages.ts) gives Saturday and Sunday a page
@@ -195,18 +198,21 @@ agenda schedules no reminder for those events, since their own app gives it.
 both together, so every view and the search show them. The system already gives
 each time a repeating event happens, so these events never repeat here.
 
-Only what is in use is read, since `expo-calendar` makes one more query for
-every event it returns: the months near today and near the day in focus, and
-only the calendars in view, with those for reference once they are asked for. An
-open search reads a year back and a year ahead, for reference too.
+Only what is in use is read: the months near today and near the day in focus,
+and only the calendars in view, with those for reference once they are asked
+for. An open search reads a year back and a year ahead, for reference too.
 [`phoneReader`](../src/phone/phoneReader.ts) keeps the months it has read, so
 going to another one reads only what is missing.
 
 Two accounts can each have a calendar with the same name. Those show their
 account after the name.
 
-The months in use are read again on every return to the app, and the others are
-let go. A change agenda makes puts only its own event in place. The setting
+Another app can change the calendars at any time. On Android,
+[`modules/calendar-changes`](../modules/calendar-changes) hears from the system
+that they changed and tells agenda while it is in front, or on its next return.
+Only then are the months in use read again, and the others let go. A return with
+no change reads nothing. iOS has no such module, so there every return reads
+them again. A change agenda makes puts only its own event in place. The setting
 keeps only the calendars that are not in view, so a new account shows up on its
 own.
 

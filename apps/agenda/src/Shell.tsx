@@ -166,17 +166,21 @@ export function Shell() {
           target={event.value}
         />
       )}
-      <CalendarsSheet
-        key={`calendars ${calendars.session}`}
-        visible={calendars.open}
-        onClose={calendars.hide}
-      />
-      <SearchSheet
-        key={`search ${search.session}`}
-        visible={search.open}
-        onClose={search.hide}
-        onOpen={openFound}
-      />
+      {calendars.session === 0 ? null : (
+        <CalendarsSheet
+          key={`calendars ${calendars.session}`}
+          visible={calendars.open}
+          onClose={calendars.hide}
+        />
+      )}
+      {search.session === 0 ? null : (
+        <SearchSheet
+          key={`search ${search.session}`}
+          visible={search.open}
+          onClose={search.hide}
+          onOpen={openFound}
+        />
+      )}
     </View>
   );
 }

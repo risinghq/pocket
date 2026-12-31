@@ -1,0 +1,91 @@
+diff --git a/apple/worklets/apple/AnimationFrameQueue.mm b/apple/worklets/apple/AnimationFrameQueue.mm
+index c0640301c9adc6484798267b790a02a5a1a78042..853dca4438c1ea3b4f708890bb7ca5ea042e2b6d 100644
+--- a/apple/worklets/apple/AnimationFrameQueue.mm
++++ b/apple/worklets/apple/AnimationFrameQueue.mm
+@@ -94,8 +94,8 @@ typedef void (^AnimationFrameCallback)(WorkletsDisplayLink *displayLink);
+ {
+   RCTAssertMainQueue();
+ 
+-  auto frameCallbacks = [self pullCallbacks];
+   [displayLink_ setPaused:TRUE];
++  auto frameCallbacks = [self pullCallbacks];
+ 
+ #if TARGET_OS_OSX
+   auto targetTimestamp = displayLink.timestamp + displayLink.duration;
+diff --git a/src/runLoop/uiRuntime/requestAnimationFrame.ts b/src/runLoop/uiRuntime/requestAnimationFrame.ts
+index f40f3dbd2f748b10a9f97588109a573fe6d3bf32..5f992b74eb84e25fd998ec76e29f86685a280d78 100644
+--- a/src/runLoop/uiRuntime/requestAnimationFrame.ts
++++ b/src/runLoop/uiRuntime/requestAnimationFrame.ts
+@@ -15,6 +15,9 @@ export function setupRequestAnimationFrame() {
+ 
+   let queuedFinalizers: (() => void)[] = [];
+ 
++  let frameRequested = false;
++  let isFlushing = false;
++
+   function executeQueue(timestamp: number) {
+     flushedCallbacks = queuedCallbacks;
+     queuedCallbacks = [];
+@@ -122,6 +125,7 @@ export function setupRequestAnimationFrame() {
+   ): number {
+     const handle = queuedCallbacksEnd++;
+     queuedCallbacks.push(callback);
++    requestFrame();
+     return handle;
+   }
+ 
+@@ -137,36 +141,36 @@ export function setupRequestAnimationFrame() {
+     }
+   }
+ 
+-  function nativeFlushQueue(timestamp: number) {
+-    try {
+-      flushQueue(timestamp);
+-    } finally {
+-      /* Schedule next frame */
+-      globalThis.__nativeRequestAnimationFrame(nativeFlushQueue);
++  function requestAnimationFrameFinalizer(callback: () => void) {
++    queuedFinalizers.push(callback);
++    requestFrame();
++  }
++
++  function requestFrame() {
++    if (frameRequested || isFlushing) {
++      return;
+     }
++    frameRequested = true;
++    globalThis.__nativeRequestAnimationFrame(nativeFlushQueue);
+   }
+ 
+-  function flushQueue(timestamp: number) {
++  function nativeFlushQueue(timestamp: number) {
++    frameRequested = false;
++    isFlushing = true;
+     globalThis.__frameTimestamp = timestamp;
+     try {
+       executeQueue(timestamp);
+     } finally {
+       globalThis.__frameTimestamp = undefined;
++      isFlushing = false;
++      if (queuedCallbacks.length > 0 || queuedFinalizers.length > 0) {
++        requestFrame();
++      }
+     }
+   }
+ 
+   globalThis.requestAnimationFrame = requestAnimationFrame;
+   globalThis.cancelAnimationFrame =
+     cancelAnimationFrame as typeof globalThis.cancelAnimationFrame;
+-  globalThis.requestAnimationFrameFinalizer = (callback: () => void) => {
+-    queuedFinalizers.push(callback);
+-  };
+-
+-  /* Start the loop */
+-  globalThis.__nativeRequestAnimationFrame(nativeFlushQueue);
+-
+-  // TODO: Remove it after support for Reanimated 4.3 is dropped.
+-  globalThis.__flushAnimationFrame = (eventTimestamp: number) => {
+-    flushQueue(eventTimestamp);
+-  };
++  globalThis.requestAnimationFrameFinalizer = requestAnimationFrameFinalizer;
+ }
