@@ -58,6 +58,7 @@ export function SheetFrame({
   const { height } = useWindowDimensions();
 
   const [mounted, setMounted] = useState(visible);
+  const [hasWindow, setHasWindow] = useState(false);
   const shown = useSharedValue(0);
   const drag = useDragToClose(shown, height, onClose);
 
@@ -69,6 +70,8 @@ export function SheetFrame({
 
     if (visible) {
       setMounted(true);
+      // A slide that starts before the window is there loses its first part.
+      if (!hasWindow) return undefined;
 
       const settle = () => onShownRef.current?.();
       shown.value = withSpring(1, { ...springs.smooth, ...always }, (finished) => {
@@ -79,9 +82,12 @@ export function SheetFrame({
     }
 
     shown.value = withTiming(0, { duration: durations.base, easing: easings.exit, ...always });
-    const timer = setTimeout(() => setMounted(false), durations.base);
+    const timer = setTimeout(() => {
+      setMounted(false);
+      setHasWindow(false);
+    }, durations.base);
     return () => clearTimeout(timer);
-  }, [visible, shown]);
+  }, [visible, hasWindow, shown]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value) }), [shown]);
   const reduced = useReducedMotion();
@@ -94,7 +100,12 @@ export function SheetFrame({
   );
 
   return (
-    <Modal transparent visible={mounted} animationType="none" onRequestClose={onClose}>
+    <Modal
+      transparent
+      visible={mounted}
+      animationType="none"
+      onShow={() => setHasWindow(true)}
+      onRequestClose={onClose}>
       {/* Android draws edge to edge, so the window no longer shrinks for the keyboard. */}
       <KeyboardAvoidingView behavior="padding" style={styles.root}>
         <Animated.View

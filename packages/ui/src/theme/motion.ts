@@ -1,6 +1,12 @@
 import { Easing } from 'react-native-reanimated';
 
-export type PhysicsSpring = { mass: number; stiffness: number; damping: number };
+export type PhysicsSpring = {
+  mass: number;
+  stiffness: number;
+  damping: number;
+  /** The share of its first energy at which the spring stops. */
+  energyThreshold?: number;
+};
 
 /**
  * Converts a spring given as a response (seconds per undamped oscillation) and
@@ -17,8 +23,11 @@ export function spring(response: number, dampingFraction: number): PhysicsSpring
 }
 
 export const springs = {
-  /** Presses and toggles. */
-  snappy: spring(0.3, 0.8),
+  /**
+   * Presses and toggles. They move a few points, so the last 0.3% of the way
+   * cannot be seen, and drawing it would keep the whole screen busy twice as long.
+   */
+  snappy: { ...spring(0.3, 0.8), energyThreshold: 1e-5 },
   /** Things that move into place: tabs, sheets, selection pills. */
   smooth: spring(0.4, 0.85),
   /** Large surfaces and layout changes. */
