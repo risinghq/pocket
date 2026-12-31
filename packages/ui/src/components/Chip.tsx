@@ -137,7 +137,14 @@ export function ChipRow<T extends string>({
     setFirstRest(restFor(firstValue, offsets.current) ?? 0);
   }, [firstValue]);
 
-  useEffect(() => reveal(value, true), [reveal, value]);
+  // Android would replay a scroll asked for at the start from the row's first chip.
+  const revealed = useRef(value);
+  useEffect(() => {
+    if (revealed.current === value) return;
+
+    revealed.current = value;
+    reveal(value, true);
+  }, [reveal, value]);
 
   return (
     // oxlint-disable-next-line pocket/own-box -- The parent asks for this margin with `bleed`.

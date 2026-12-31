@@ -37,9 +37,10 @@ differently.
 
 ## Starting an app
 
-`AppRoot` holds the splash screen until the look's fonts are loaded and the
-app's `prepare` is done, then gives what `prepare` returned to the app. A
-failure there crashes the app, so it never stays on a blank screen.
+`AppRoot` waits until the look's fonts are loaded and the app's `prepare` is
+done, then gives what `prepare` returned to the app. The splash screen stays
+until the app's first drawing is on the screen. A failure in `prepare` crashes
+the app, so it never stays on a blank screen.
 
 ```tsx
 import { AppRoot } from '@rising/app';

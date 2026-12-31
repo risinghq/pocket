@@ -3,7 +3,7 @@ import { useFonts, type FontSource } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -26,6 +26,20 @@ function usePreparation<Ready>(prepare: () => Promise<Ready>): Preparation<Ready
   return preparation;
 }
 
+/**
+ * Ends the splash screen once the app around it is on the screen. React's effects run before
+ * Android has the new views, and Android adds them ahead of the next frame's callbacks.
+ */
+function SplashEnd() {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => void SplashScreen.hideAsync());
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return null;
+}
+
 export type AppRootProps<Ready> = {
   /** Opens what the app needs before its first frame. Define it outside the component. */
   prepare: () => Promise<Ready>;
@@ -37,25 +51,22 @@ export type AppRootProps<Ready> = {
   children: (ready: Ready) => ReactNode;
 };
 
-/** The frame of an app: holds the splash screen until the fonts and `prepare` are done. */
+/** The frame of an app: holds the splash screen until the app's first drawing. */
 export function AppRoot<Ready>({ prepare, look, fonts, children }: AppRootProps<Ready>) {
   const [fontsLoaded] = useFonts(fonts);
   const preparation = usePreparation(prepare);
-  const settled = fontsLoaded && preparation.status !== 'pending';
-
-  useEffect(() => {
-    if (settled) void SplashScreen.hideAsync();
-  }, [settled]);
 
   // Rethrown during render so the failure surfaces as a crash, not a blank screen.
   if (preparation.status === 'failed') throw preparation.error;
   if (!fontsLoaded || preparation.status === 'pending') return null;
 
   return (
-    <SafeAreaProvider>
+    // Without its first metrics the provider draws nothing until Android reports them.
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <ThemeProvider look={look}>
         <StatusBar style="auto" />
         {children(preparation.value)}
+        <SplashEnd />
       </ThemeProvider>
     </SafeAreaProvider>
   );
