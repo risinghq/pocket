@@ -1,5 +1,5 @@
-import type { Day } from '../calendar/dates';
-import type { PhoneAgenda } from '../calendar/model';
+import { addMonths, type Day } from '../calendar/dates';
+import type { CalendarEvent, PhoneAgenda } from '../calendar/model';
 import type { Reading } from './phoneCalendars';
 import type { PhoneChange } from './writePhone';
 
@@ -18,6 +18,21 @@ export interface PhoneReader {
   showChange: (change: PhoneChange) => void;
 }
 
+/**
+ * The events `reading` asks for, by start. What two reads found then compares
+ * equal when nothing changed between them.
+ */
+export function eventsIn(events: readonly CalendarEvent[], reading: Reading): CalendarEvent[] {
+  const spans = reading.months.map((month) => ({ from: month, to: addMonths(month, 1) }));
+
+  return events
+    .filter(({ calendarId }) => !reading.skipped.includes(calendarId))
+    .filter(({ start, end }) =>
+      spans.some(({ from, to }) => start < to && (end > from || start >= from))
+    )
+    .sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1));
+}
+
 function withEvents({ events }: PhoneAgenda, read: PhoneAgenda): PhoneAgenda {
   if (!read.connected) return read;
 
@@ -29,14 +44,17 @@ function withEvents({ events }: PhoneAgenda, read: PhoneAgenda): PhoneAgenda {
 /**
  * Keeps what the phone's calendars hold for the months and calendars in use, so
  * nothing is read twice. One read runs at a time, and the next one covers all
- * that was wanted meanwhile.
+ * that was wanted meanwhile. `last` stands for them until the first read ends.
  */
-export function phoneReader(read: (reading: Reading) => Promise<PhoneAgenda>): PhoneReader {
+export function phoneReader(
+  read: (reading: Reading) => Promise<PhoneAgenda>,
+  last: PhoneAgenda
+): PhoneReader {
   const listeners = new Set<() => void>();
   let wanted: Reading = { months: [], skipped: [] };
   /** What was read, or null once it may be out of date. */
   let held: Reading | null = null;
-  let phone = nothing;
+  let phone = last;
   let settling = Promise.resolve();
   let busy = false;
 
@@ -68,7 +86,8 @@ export function phoneReader(read: (reading: Reading) => Promise<PhoneAgenda>): P
       // Something changed meanwhile, so the next turn reads it all again.
       if (held !== reading) continue;
 
-      const next = kept.length > 0 ? withEvents(phone, found) : found;
+      const all = kept.length > 0 ? withEvents(phone, found) : found;
+      const next = { ...all, events: eventsIn(all.events, reading) };
       // An account that syncs often leaves everything as it was, and showing it draws every view.
       if (JSON.stringify(next) === JSON.stringify(phone)) continue;
 

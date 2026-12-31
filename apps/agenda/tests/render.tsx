@@ -34,7 +34,7 @@ export function freshStore(now: number): Promise<Store> {
 /** Renders `ui` with the app's providers over `store`. */
 export async function renderWith(store: Store, ui: ReactNode) {
   const loaded = await store.load();
-  const openedPhone = await openPhone(store.now(), unseenAtStart(loaded));
+  const openedPhone = await openPhone(store.now, unseenAtStart(loaded));
 
   return render(
     <SafeAreaProvider initialMetrics={phone}>
