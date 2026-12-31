@@ -15,9 +15,13 @@ export type MonthWeekProps = {
   onOpenDay: (day: Day) => void;
 };
 
-/** A week of the month. A day shows its events by their short names. */
+/**
+ * A week of the month. A day shows its events by their short names. The current
+ * week grows to name one more of a full day.
+ */
 export function MonthWeek({ days, month, today, byDay, onOpenDay }: MonthWeekProps) {
   const { colors } = useTheme();
+  const named = days.includes(today) ? mostInDay : mostInDay - 1;
 
   return (
     <View style={[styles.row, styles.ruled, { borderColor: colors.border }]}>
@@ -33,7 +37,7 @@ export function MonthWeek({ days, month, today, byDay, onOpenDay }: MonthWeekPro
             onPress={() => onOpenDay(day)}
             style={[styles.column, styles.cell]}>
             <DayNumber day={day} isToday={day === today} color={outside ? 'textFaint' : 'text'} />
-            <Names occurrences={occurrences} outside={outside} />
+            <Names occurrences={occurrences} outside={outside} named={named} />
           </Pressable>
         );
       })}
@@ -86,7 +90,11 @@ export function PastWeek({ days, month, today, byDay, onOpenDay, open, onOpen }:
               accessible={false}
               onPress={() => press(day)}
               style={[styles.column, styles.pastColumn]}>
-              <Names occurrences={byDay.get(day) ?? []} outside={monthOf(day) !== month} />
+              <Names
+                occurrences={byDay.get(day) ?? []}
+                outside={monthOf(day) !== month}
+                named={mostInDay - 1}
+              />
             </Pressable>
           ))}
         </Expand>
@@ -129,9 +137,14 @@ type EventsProps = {
   outside: boolean;
 };
 
-function Names({ occurrences, outside }: EventsProps) {
+type NamesProps = EventsProps & {
+  /** How many events a day names before the count, when it holds more than `mostInDay`. */
+  named: number;
+};
+
+function Names({ occurrences, outside, named }: NamesProps) {
   const fits = occurrences.length <= mostInDay;
-  const shown = fits ? occurrences : occurrences.slice(0, mostInDay - 1);
+  const shown = fits ? occurrences : occurrences.slice(0, named);
 
   return (
     <View style={[styles.names, outside && styles.faint]}>

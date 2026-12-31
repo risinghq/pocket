@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
 import { addMonths, monthOf, type Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
+import { hearsChanges, onCalendarsChange, watchCalendars } from './calendarChanges';
 import { askForCalendars, calendarsAllowed, readPhone } from './phoneCalendars';
 import type { Reading } from './phoneCalendars';
 import { nothing, phoneReader, type PhoneReader } from './phoneReader';
@@ -23,7 +24,10 @@ function monthsFor(today: Day, focus: Day, searching: boolean): Day[] {
 
 async function readAllowed(reading: Reading): Promise<PhoneAgenda> {
   try {
-    return (await calendarsAllowed()) ? await readPhone(reading) : nothing;
+    if (!(await calendarsAllowed())) return nothing;
+
+    await watchCalendars();
+    return await readPhone(reading);
   } catch {
     // The person can take the permission back while a read is under way.
     return nothing;
@@ -56,19 +60,20 @@ export interface PhoneView {
 
 /**
  * What the phone's own calendars hold, once the person allows it. Another app
- * changes them, so they are read again on every return to this one. `view` is
- * null until the settings that decide it are loaded.
+ * changes them, so they are read again when the system tells of a change, or on
+ * every return to this one where the system does not.
  */
-export function usePhone(clock: () => number, view: PhoneView | null): Phone {
+export function usePhone(clock: () => number, view: PhoneView): Phone {
   const [phone, setPhone] = useState(nothing);
   const [reader] = useState(() => phoneReader(readAllowed, setPhone));
   const latest = useRef({ focus: clock(), view });
 
   const look = useCallback(async () => {
-    const { focus, view: wanted } = latest.current;
-    if (!wanted) return;
+    const {
+      focus,
+      view: { skipped, searching },
+    } = latest.current;
 
-    const { skipped, searching } = wanted;
     await reader.want({ months: monthsFor(clock(), focus, searching), skipped });
   }, [reader, clock]);
 
@@ -81,12 +86,14 @@ export function usePhone(clock: () => number, view: PhoneView | null): Phone {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
 
-      void reader.reread();
+      if (!hearsChanges()) void reader.reread();
       // Today may be in another month by now.
       void look();
     });
     return () => subscription.remove();
   }, [reader, look]);
+
+  useEffect(() => onCalendarsChange(() => void reader.reread()), [reader]);
 
   const connect = useCallback(async () => {
     const access = await askForCalendars();

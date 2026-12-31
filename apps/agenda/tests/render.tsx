@@ -30,11 +30,15 @@ export function freshStore(now: number): Promise<Store> {
 }
 
 /** Renders `ui` with the app's providers over `store`. */
-export function renderWith(store: Store, ui: ReactNode) {
+export async function renderWith(store: Store, ui: ReactNode) {
+  const loaded = await store.load();
+
   return render(
     <SafeAreaProvider initialMetrics={phone}>
       <ThemeProvider look={softLook} scheme="light">
-        <AgendaProvider store={store}>{ui}</AgendaProvider>
+        <AgendaProvider store={store} loaded={loaded}>
+          {ui}
+        </AgendaProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -32,25 +32,29 @@ type AgendaState = AgendaActions & {
 
 const AgendaContext = createContext<AgendaState | null>(null);
 
+export type AgendaProviderProps = {
+  store: Store;
+  /** What `store` held when the app started. */
+  loaded: StoredAgenda;
+  children: ReactNode;
+};
+
 /**
  * Holds the agenda and the actions that change it. Every change and every
  * return to the app brings the reminders up to date, so the pending ones match
  * the events.
  */
-export function AgendaProvider({ store, children }: { store: Store; children: ReactNode }) {
-  const [stored, setStored] = useState<StoredAgenda | null>(null);
+export function AgendaProvider({ store, loaded, children }: AgendaProviderProps) {
+  const [stored, setStored] = useState(loaded);
   const [asked, setAsked] = useState<ReadonlySet<string>>(() => new Set());
   const [searching, reachSearch] = useState(false);
 
-  const phoneCalendarShow = stored?.settings.phoneCalendarShow;
+  const { phoneCalendarShow } = stored.settings;
   const view = useMemo(
-    () => phoneCalendarShow && { skipped: unseen(phoneCalendarShow, asked, searching), searching },
+    () => ({ skipped: unseen(phoneCalendarShow, asked, searching), searching }),
     [phoneCalendarShow, asked, searching]
   );
-  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(
-    store.now,
-    view ?? null
-  );
+  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(store.now, view);
 
   const askFor = useCallback((id: string, wanted: boolean) => {
     setAsked((current) => new Set(withId([...current], id, wanted)));
@@ -61,20 +65,6 @@ export function AgendaProvider({ store, children }: { store: Store; children: Re
   );
 
   useEffect(() => {
-    let current = true;
-
-    void store.load().then((loaded) => {
-      if (current) setStored(loaded);
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [store]);
-
-  useEffect(() => {
-    if (!stored) return;
-
     void scheduleReminders(stored, store.now());
 
     const subscription = AppState.addEventListener('change', (state) => {
@@ -85,20 +75,18 @@ export function AgendaProvider({ store, children }: { store: Store; children: Re
   }, [stored, store]);
 
   const value = useMemo(
-    () =>
-      stored && {
-        ...actions,
-        agenda: withPhone(stored, phone),
-        now: store.now,
-        asked,
-        askFor,
-        connectPhone: connect,
-        reachDay: reach,
-        reachSearch,
-      },
+    () => ({
+      ...actions,
+      agenda: withPhone(stored, phone),
+      now: store.now,
+      asked,
+      askFor,
+      connectPhone: connect,
+      reachDay: reach,
+      reachSearch,
+    }),
     [actions, stored, phone, store, asked, askFor, connect, reach]
   );
-  if (!value) return null;
 
   return <AgendaContext.Provider value={value}>{children}</AgendaContext.Provider>;
 }

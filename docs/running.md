@@ -33,6 +33,7 @@ Run these inside an app directory, or from the root with `--cwd apps/<name>`.
 | `ios`           | `expo run:ios`, a native build on a simulator                 |
 | `android`       | `expo run:android`, a native build on an emulator or device   |
 | `apk`           | a release APK for x86_64 emulators, built locally with Gradle |
+| `apk:phone`     | the same for a phone (arm64), in agenda                       |
 | `emulator`      | starts the headless test emulator, creating it on first use   |
 | `build`         | `expo export --platform android` into `dist/`                 |
 | `build-preview` | `eas build -p android --profile preview`                      |

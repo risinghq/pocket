@@ -109,3 +109,13 @@ layer that need the same thing share it from a layer below.
 `node_modules` ([`bunfig.toml`](../bunfig.toml)). Metro resolves packages from
 there, and Expo finds the workspace root by itself, so the apps need no Metro
 workspace settings.
+
+`bun install` also applies the changes in [`patches/`](../patches), which hold
+only until a release we can use has them:
+
+- **`react-native-worklets` and `react-native-reanimated`** ask for a frame only
+  when something moves, as 0.14 and 4.8 do. The versions here ask for one on
+  every refresh of the screen, even while it is still.
+- **`expo-calendar`** reads the reminders of all the events of a list in one
+  query instead of one for each event. agenda builds it from source, since the
+  package comes with its Android code compiled.

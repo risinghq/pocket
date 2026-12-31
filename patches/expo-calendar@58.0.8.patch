@@ -1,0 +1,70 @@
+diff --git a/android/src/main/java/expo/modules/calendar/next/ExpoCalendarEvent.kt b/android/src/main/java/expo/modules/calendar/next/ExpoCalendarEvent.kt
+index 4e51e68b2cecb6b3331d442b77cee9602ac5ec82..ff8da04a8e53f27a6cf60920b22d80851bcb3a2f 100644
+--- a/android/src/main/java/expo/modules/calendar/next/ExpoCalendarEvent.kt
++++ b/android/src/main/java/expo/modules/calendar/next/ExpoCalendarEvent.kt
+@@ -201,18 +201,21 @@ class ExpoCalendarEvent(
+       calendarIds: List<String>,
+       reminderRepository: ReminderRepository,
+       expoCalendarEventFactory: ExpoCalendarEventFactory
+-    ): List<ExpoCalendarEvent> =
+-      instanceRepository.findAll(
++    ): List<ExpoCalendarEvent> {
++      val instances = instanceRepository.findAll(
+         startDate.getTimeInMillis(),
+         endDate.getTimeInMillis(),
+         calendarIds.map { CalendarId(it.toLong()) }
+-      ).map { instanceEntity ->
+-        val reminders = reminderRepository.findAllByEventId(instanceEntity.eventId)
++      )
++      val reminders = reminderRepository.findAllByEventIds(instances.map { it.eventId })
++
++      return instances.map { instanceEntity ->
+         expoCalendarEventFactory.create(
+           instanceEntity = instanceEntity,
+-          reminders = reminders
++          reminders = reminders[instanceEntity.eventId].orEmpty()
+         )
+       }
++    }
+ 
+     suspend fun findById(
+       eventId: String,
+diff --git a/android/src/main/java/expo/modules/calendar/next/domain/repositories/reminder/ReminderRepository.kt b/android/src/main/java/expo/modules/calendar/next/domain/repositories/reminder/ReminderRepository.kt
+index 063922669dcdb717b6f32263756bb6beefefefef..349f472c2c46bb695c52ca301172038a1c86899a 100644
+--- a/android/src/main/java/expo/modules/calendar/next/domain/repositories/reminder/ReminderRepository.kt
++++ b/android/src/main/java/expo/modules/calendar/next/domain/repositories/reminder/ReminderRepository.kt
+@@ -27,6 +27,25 @@ class ReminderRepository(private val contentResolver: ContentResolver) {
+     }
+   }
+ 
++  /** The reminders of many events, read with one query for every [IDS_PER_QUERY] of them. */
++  suspend fun findAllByEventIds(eventIds: Collection<EventId>): Map<EventId, List<ReminderEntity>> = withContext(Dispatchers.IO) {
++    eventIds.distinct()
++      .chunked(IDS_PER_QUERY)
++      .flatMap { ids ->
++        contentResolver.safeQuery(
++          uri = CalendarContract.Reminders.CONTENT_URI,
++          projection = FULL_PROJECTION + CalendarContract.Reminders.EVENT_ID,
++          selection = "${CalendarContract.Reminders.EVENT_ID} IN (${ids.joinToString { it.value.toString() }})"
++        ).use { cursor ->
++          val eventIdIndex = cursor.getColumnIndexOrThrow(CalendarContract.Reminders.EVENT_ID)
++          cursor.asSequence()
++            .map { it.toReminderEntity(EventId(it.getLong(eventIdIndex))) }
++            .toList()
++        }
++      }
++      .groupBy { it.eventId }
++  }
++
+   suspend fun create(eventId: EventId, input: ReminderInput): Long = withContext(Dispatchers.IO) {
+     val uri = contentResolver.safeInsert(
+       uri = CalendarContract.Reminders.CONTENT_URI,
+@@ -46,6 +65,8 @@ class ReminderRepository(private val contentResolver: ContentResolver) {
+   }
+ 
+   companion object {
++    private const val IDS_PER_QUERY = 500
++
+     val FULL_PROJECTION = arrayOf(
+       CalendarContract.Reminders._ID,
+       CalendarContract.Reminders.METHOD,

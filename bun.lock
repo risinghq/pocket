@@ -332,6 +332,11 @@
   "trustedDependencies": [
     "react-native-executorch",
   ],
+  "patchedDependencies": {
+    "react-native-reanimated@4.7.1": "patches/react-native-reanimated@4.7.1.patch",
+    "expo-calendar@58.0.8": "patches/expo-calendar@58.0.8.patch",
+    "react-native-worklets@0.13.3": "patches/react-native-worklets@0.13.3.patch",
+  },
   "overrides": {
     "glob": "^15.0.20",
     "minimatch": "^11.0.31",

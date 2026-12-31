@@ -23,9 +23,8 @@ function withEvents({ events }: PhoneAgenda, read: PhoneAgenda): PhoneAgenda {
 }
 
 /**
- * Keeps what the phone's calendars hold for the months and calendars in use.
- * expo-calendar makes one more query for every event it returns, so what is
- * held is not read twice. One read runs at a time, and the next one covers all
+ * Keeps what the phone's calendars hold for the months and calendars in use, so
+ * nothing is read twice. One read runs at a time, and the next one covers all
  * that was wanted meanwhile.
  */
 export function phoneReader(
@@ -62,7 +61,11 @@ export function phoneReader(
       // Something changed meanwhile, so the next turn reads it all again.
       if (held !== reading) continue;
 
-      phone = kept.length > 0 ? withEvents(phone, found) : found;
+      const next = kept.length > 0 ? withEvents(phone, found) : found;
+      // An account that syncs often leaves everything as it was, and showing it draws every view.
+      if (JSON.stringify(next) === JSON.stringify(phone)) continue;
+
+      phone = next;
       show(phone);
     }
 
