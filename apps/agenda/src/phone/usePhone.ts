@@ -1,38 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
-import { addMonths, monthOf, type Day } from '../calendar/dates';
+import type { Day } from '../calendar/dates';
 import type { PhoneAgenda } from '../calendar/model';
-import { hearsChanges, onCalendarsChange, watchCalendars } from './calendarChanges';
-import { askForCalendars, calendarsAllowed, readPhone } from './phoneCalendars';
-import type { Reading } from './phoneCalendars';
-import { nothing, phoneReader, type PhoneReader } from './phoneReader';
+import { hearsChanges } from './calendarChanges';
+import { monthsFor, type OpenPhone } from './openPhone';
+import { askForCalendars } from './phoneCalendars';
+import type { PhoneReader } from './phoneReader';
 import { askToChangeCalendars } from './writePhone';
-
-/** The month of `day` with `before` months ahead of it and `after` past it. */
-function monthsAround(day: Day, before: number, after: number): Day[] {
-  const first = addMonths(monthOf(day), -before);
-  return Array.from({ length: before + after + 1 }, (_, index) => addMonths(first, index));
-}
-
-/** Próximos looks two months ahead of today, and the months beside the one in focus are a swipe away. */
-function monthsFor(today: Day, focus: Day, searching: boolean): Day[] {
-  const inView = [...monthsAround(today, 1, 2), ...monthsAround(focus, 1, 1)];
-  const searched = searching ? monthsAround(today, 12, 12) : [];
-
-  return [...new Set([...inView, ...searched])].sort((a, b) => a - b);
-}
-
-async function readAllowed(reading: Reading): Promise<PhoneAgenda> {
-  try {
-    if (!(await calendarsAllowed())) return nothing;
-
-    await watchCalendars();
-    return await readPhone(reading);
-  } catch {
-    // The person can take the permission back while a read is under way.
-    return nothing;
-  }
-}
 
 function explainBlocked(problem: string) {
   Alert.alert(problem, 'Dale permiso en los ajustes del teléfono.', [
@@ -63,9 +37,8 @@ export interface PhoneView {
  * changes them, so they are read again when the system tells of a change, or on
  * every return to this one where the system does not.
  */
-export function usePhone(clock: () => number, view: PhoneView): Phone {
-  const [phone, setPhone] = useState(nothing);
-  const [reader] = useState(() => phoneReader(readAllowed, setPhone));
+export function usePhone(reader: OpenPhone, clock: () => number, view: PhoneView): Phone {
+  const phone = useSyncExternalStore(reader.subscribe, reader.current);
   const latest = useRef({ focus: clock(), view });
 
   const look = useCallback(async () => {
@@ -93,7 +66,7 @@ export function usePhone(clock: () => number, view: PhoneView): Phone {
     return () => subscription.remove();
   }, [reader, look]);
 
-  useEffect(() => onCalendarsChange(() => void reader.reread()), [reader]);
+  useEffect(() => reader.close, [reader]);
 
   const connect = useCallback(async () => {
     const access = await askForCalendars();

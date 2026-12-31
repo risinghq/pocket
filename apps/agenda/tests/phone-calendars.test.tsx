@@ -95,6 +95,34 @@ describe("the phone's calendars", () => {
     ).toBeOnTheScreen();
   });
 
+  it('has their events in the first drawing', async () => {
+    allow();
+    native.listEvents.mockClear();
+    await renderWith(await freshStore(now), <Shell />);
+
+    expect(screen.getByRole('button', { name: 'jue, 27 de agosto, 1 evento' })).toBeOnTheScreen();
+    expect(native.listEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens without their events when the system is slow, and shows them later', async () => {
+    let answer = (_events: (typeof dentist)[]) => {};
+    native.listEvents.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+    allow();
+    await renderWith(await freshStore(now), <Shell />);
+    expect(
+      screen.getByRole('button', { name: 'jue, 27 de agosto, sin eventos' })
+    ).toBeOnTheScreen();
+
+    answer([dentist]);
+    expect(
+      await screen.findByRole('button', { name: 'jue, 27 de agosto, 1 evento' })
+    ).toBeOnTheScreen();
+  });
+
   it('names the account of calendars that share a name', async () => {
     const user = userEvent.setup();
     allow();

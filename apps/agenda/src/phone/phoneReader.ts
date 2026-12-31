@@ -6,6 +6,10 @@ import type { PhoneChange } from './writePhone';
 export const nothing: PhoneAgenda = { connected: false, calendars: [], events: [] };
 
 export interface PhoneReader {
+  /** What was read so far. */
+  current: () => PhoneAgenda;
+  /** Calls `listener` each time `current` changes, until the returned function is called. */
+  subscribe: (listener: () => void) => () => void;
   /** Reads what `reading` needs and is not held yet. */
   want: (reading: Reading) => Promise<void>;
   /** Reads everything wanted again, and lets go of the rest. */
@@ -27,16 +31,19 @@ function withEvents({ events }: PhoneAgenda, read: PhoneAgenda): PhoneAgenda {
  * nothing is read twice. One read runs at a time, and the next one covers all
  * that was wanted meanwhile.
  */
-export function phoneReader(
-  read: (reading: Reading) => Promise<PhoneAgenda>,
-  show: (phone: PhoneAgenda) => void
-): PhoneReader {
+export function phoneReader(read: (reading: Reading) => Promise<PhoneAgenda>): PhoneReader {
+  const listeners = new Set<() => void>();
   let wanted: Reading = { months: [], skipped: [] };
   /** What was read, or null once it may be out of date. */
   let held: Reading | null = null;
   let phone = nothing;
   let settling = Promise.resolve();
   let busy = false;
+
+  function show(next: PhoneAgenda) {
+    phone = next;
+    for (const listener of listeners) listener();
+  }
 
   /** The months held for every calendar that is wanted now. */
   function usableMonths(): readonly Day[] {
@@ -65,8 +72,7 @@ export function phoneReader(
       // An account that syncs often leaves everything as it was, and showing it draws every view.
       if (JSON.stringify(next) === JSON.stringify(phone)) continue;
 
-      phone = next;
-      show(phone);
+      show(next);
     }
 
     busy = false;
@@ -78,6 +84,11 @@ export function phoneReader(
   }
 
   return {
+    current: () => phone,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     want: (reading) => {
       wanted = reading;
       return start();
@@ -88,8 +99,7 @@ export function phoneReader(
     },
     showChange: ({ phoneId, event }) => {
       const others = phone.events.filter((each) => each.phone?.id !== phoneId);
-      phone = { ...phone, events: event ? [...others, event] : others };
-      show(phone);
+      show({ ...phone, events: event ? [...others, event] : others });
 
       // A read under way may have passed the event before it changed.
       if (busy) held = null;

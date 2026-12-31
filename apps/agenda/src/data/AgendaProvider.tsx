@@ -10,6 +10,7 @@ import {
 import { AppState } from 'react-native';
 import type { Day } from '../calendar/dates';
 import type { Agenda, StoredAgenda } from '../calendar/model';
+import type { OpenPhone } from '../phone/openPhone';
 import { scheduleReminders } from '../phone/reminders';
 import { usePhone } from '../phone/usePhone';
 import { actionsOn, type AgendaActions } from './actions';
@@ -36,6 +37,8 @@ export type AgendaProviderProps = {
   store: Store;
   /** What `store` held when the app started. */
   loaded: StoredAgenda;
+  /** The phone's calendars. The provider closes them when it goes away. */
+  openedPhone: OpenPhone;
   children: ReactNode;
 };
 
@@ -44,7 +47,7 @@ export type AgendaProviderProps = {
  * return to the app brings the reminders up to date, so the pending ones match
  * the events.
  */
-export function AgendaProvider({ store, loaded, children }: AgendaProviderProps) {
+export function AgendaProvider({ store, loaded, openedPhone, children }: AgendaProviderProps) {
   const [stored, setStored] = useState(loaded);
   const [asked, setAsked] = useState<ReadonlySet<string>>(() => new Set());
   const [searching, reachSearch] = useState(false);
@@ -54,7 +57,11 @@ export function AgendaProvider({ store, loaded, children }: AgendaProviderProps)
     () => ({ skipped: unseen(phoneCalendarShow, asked, searching), searching }),
     [phoneCalendarShow, asked, searching]
   );
-  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(store.now, view);
+  const { phone, connect, allowChanges, reread, showChange, reach } = usePhone(
+    openedPhone,
+    store.now,
+    view
+  );
 
   const askFor = useCallback((id: string, wanted: boolean) => {
     setAsked((current) => new Set(withId([...current], id, wanted)));
