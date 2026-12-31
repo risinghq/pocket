@@ -26,6 +26,11 @@ export function withPhone(stored: StoredAgenda, phone: PhoneAgenda): Agenda {
   return { ...stored, phone: { ...phone, calendars, events } };
 }
 
+/** The phone's calendars whose events the app does not need when it starts. */
+export function unseenAtStart({ settings }: StoredAgenda): string[] {
+  return unseen(settings.phoneCalendarShow, new Set(), false);
+}
+
 /** The phone's calendars whose events no view needs now. A search looks through those for reference. */
 export function unseen(
   shows: Readonly<Record<string, Showing>>,

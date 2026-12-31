@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import {
   createAnimatedComponent,
@@ -34,7 +35,20 @@ export function PressableScale({
   ...props
 }: PressableScaleProps) {
   const scale = useSharedValue(1);
+  const held = useRef(false);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }), [scale]);
+
+  function shrink() {
+    held.current = true;
+    scale.value = withSpring(scaleTo, springs.snappy);
+  }
+
+  function release() {
+    if (!held.current) return;
+
+    held.current = false;
+    scale.value = withSpring(1, springs.snappy);
+  }
 
   return (
     <AnimatedPressable
@@ -43,14 +57,17 @@ export function PressableScale({
       {...props}
       disabled={disabled}
       onPressIn={(event) => {
-        scale.value = withSpring(scaleTo, springs.snappy);
+        shrink();
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
-        scale.value = withSpring(1, springs.snappy);
+        release();
         onPressOut?.(event);
       }}
       onPress={(event) => {
+        // The press-out comes only after what the press opens is drawn, and the
+        // spring would then move the screen behind it.
+        release();
         if (feedback) haptic(feedback);
         onPress?.(event);
       }}

@@ -5,7 +5,9 @@ import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AgendaProvider } from '../src/data/AgendaProvider';
+import { unseenAtStart } from '../src/data/phoneView';
 import { openStore, type Store } from '../src/data/store';
+import { openPhone } from '../src/phone/openPhone';
 import { recorderOf } from './native';
 
 // The person allowed notifications.
@@ -32,11 +34,12 @@ export function freshStore(now: number): Promise<Store> {
 /** Renders `ui` with the app's providers over `store`. */
 export async function renderWith(store: Store, ui: ReactNode) {
   const loaded = await store.load();
+  const openedPhone = await openPhone(store.now(), unseenAtStart(loaded));
 
   return render(
     <SafeAreaProvider initialMetrics={phone}>
       <ThemeProvider look={softLook} scheme="light">
-        <AgendaProvider store={store} loaded={loaded}>
+        <AgendaProvider store={store} loaded={loaded} openedPhone={openedPhone}>
           {ui}
         </AgendaProvider>
       </ThemeProvider>

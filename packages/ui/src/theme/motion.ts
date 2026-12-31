@@ -24,10 +24,10 @@ export function spring(response: number, dampingFraction: number): PhysicsSpring
 
 export const springs = {
   /**
-   * Presses and toggles. They move a few points, so the last 0.3% of the way
+   * Presses and toggles. They move a few points, so the last 1% of the way
    * cannot be seen, and drawing it would keep the whole screen busy twice as long.
    */
-  snappy: { ...spring(0.3, 0.8), energyThreshold: 1e-5 },
+  snappy: { ...spring(0.3, 0.8), energyThreshold: 1e-4 },
   /** Things that move into place: tabs, sheets, selection pills. */
   smooth: spring(0.4, 0.85),
   /** Large surfaces and layout changes. */

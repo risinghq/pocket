@@ -206,6 +206,11 @@ for. An open search reads a year back and a year ahead, for reference too.
 [`phoneReader`](../src/phone/phoneReader.ts) keeps the months it has read, so
 going to another one reads only what is missing.
 
+[`openPhone`](../src/phone/openPhone.ts) starts the first read before anything
+is drawn, and the splash screen waits for it a moment. Agenda is then drawn
+once, with every event in place. A read that takes longer shows its events when
+it ends.
+
 Two accounts can each have a calendar with the same name. Those show their
 account after the name.
 
