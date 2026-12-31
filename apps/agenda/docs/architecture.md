@@ -47,6 +47,7 @@ keeps in order.
 | [`src/phone/`](../src/phone)                                    | Reads and changes the phone's own calendars.                                         |
 | [`src/phone/reminders.ts`](../src/phone/reminders.ts)           | Asks for permission and hands the next window of reminders to the system.            |
 | [`modules/calendar-changes/`](../modules/calendar-changes)      | Hears from Android when a calendar of the phone changes.                             |
+| [`modules/resting-frames/`](../modules/resting-frames)          | Lets React Native rest on Android while nothing moves.                               |
 | [`src/files/`](../src/files)                                    | The files attached to events, and the invitations.                                   |
 | [`src/Shell.tsx`](../src/Shell.tsx)                             | The view, the day in focus and the open sheet. Android back returns to Mes first.    |
 | [`src/screens/`](../src/screens)                                | The welcome, Mes, the hour grid of Semana and Día, and search.                       |
@@ -98,10 +99,11 @@ it holds an event in view and passes over it otherwise. A chip over the hours
 says how many events wait there. With `fullWeek` set the seven days are one
 page.
 
-Día gives overlapping events equal parts of the width. A column of Semana is too
-thin for that: the event that starts first keeps its name, the longest one when
-they start together, and each other one is a strip of its color at its hours. A
-strip opens and lifts like any event.
+Día and the page of the weekend give overlapping events equal parts of the
+width, with short names where a part is as thin as a day of Semana. A column of
+Semana is too thin for parts: the event that starts first keeps its name, the
+longest one when they start together, and each other one is a strip of its color
+at its hours. A strip opens and lifts like any event.
 
 An event takes the color of its subject, from
 [`subject.ts`](../src/calendar/subject.ts): one calendar often holds everything
@@ -237,6 +239,16 @@ events, it starts in agenda's own.
   move between a calendar of agenda and one of the phone. A new one still can,
   so choosing a repeat for it moves it to agenda's first calendar, and the form
   says so beforehand.
+
+## At rest
+
+agenda is often open and still, so it should cost nothing then. React Native
+asks Android for every frame, 60 times a second, even with nothing to draw.
+[`modules/resting-frames`](../modules/resting-frames) stands between them. It
+gives every frame while something happens and for a second after, then five a
+second. A touch, a change from React or anything drawn in a window of the app
+wakes it at once. A timer of JavaScript can therefore be up to 200 ms late at
+rest. It needs Android 10, and older versions keep every frame.
 
 ## Attachments
 

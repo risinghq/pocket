@@ -9,7 +9,12 @@ export const barHeight = 56;
 /** The column of hours beside the time grid. */
 export const hoursWidth = 52;
 
-/** Whether this many columns of days leave each too thin for whole titles. The two of a weekend do not. */
+/** Whether this many columns side by side leave each too thin for whole titles. The two days of a weekend do not. */
 export function areNarrow(columns: number): boolean {
-  return columns > 2;
+  return columns > 3;
+}
+
+/** Whether they leave each thinner than a day of Semana, where even one word must be short. */
+export function areThin(columns: number): boolean {
+  return columns > 5;
 }

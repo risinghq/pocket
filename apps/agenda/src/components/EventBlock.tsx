@@ -7,10 +7,10 @@ import { useTone } from './useTone';
 
 export type EventBlockProps = {
   occurrence: Occurrence;
-  /** Smaller text, for a column of a week. */
+  /** Smaller text, for a block about as wide as a day of Semana. */
   narrow: boolean;
-  /** Whether that column also holds the strips of other events. */
-  besideStrips?: boolean;
+  /** Whether it is thinner than that, because other events share the day. */
+  thin?: boolean;
   /** How many lines the title may take, one word on each. */
   titleLines?: number;
   /** A line under the title, when the block has the height for it. */
@@ -24,7 +24,7 @@ export type EventBlockProps = {
 export function EventBlock({
   occurrence,
   narrow,
-  besideStrips = false,
+  thin = false,
   titleLines = 1,
   detail,
   sticky,
@@ -34,7 +34,7 @@ export function EventBlock({
   const { event, done } = occurrence;
   const { wash, ink } = toneColors(useTone(event), scheme);
 
-  const lines = narrow ? narrowLines(event, titleLines, besideStrips) : [event.title];
+  const lines = narrow ? narrowLines(event, titleLines, thin) : [event.title];
 
   const text = (
     <>
@@ -76,12 +76,12 @@ export function EventBlock({
   );
 }
 
-/** The longest word that fits a column of the week beside the strips of other events. */
-const longestBesideStrips = 5;
+/** The longest word that fits a thin block. */
+const longestInThin = 5;
 
-/** A column of a week takes one short word a line, or the short name when it has a single line. */
-function narrowLines(event: Occurrence['event'], count: number, besideStrips: boolean): string[] {
-  const longest = besideStrips ? longestBesideStrips : undefined;
+/** A narrow block takes one short word a line, or the short name when it has a single line. */
+function narrowLines(event: Occurrence['event'], count: number, thin: boolean): string[] {
+  const longest = thin ? longestInThin : undefined;
   if (count === 1 || event.shortName) return [shortNameOf(event, longest)];
 
   return shortWords(event.title, count, longest);

@@ -8,6 +8,7 @@ import { dateLabel, spokenLabel, timeLabel, whenLabel } from '../calendar/format
 import { isEditable } from '../calendar/model';
 import type { Occurrence } from '../calendar/occurrences';
 import { useAgenda } from '../data/AgendaProvider';
+import { areNarrow, areThin } from '../layout';
 import { blockFrame } from './blockFrame';
 import { EventBlock } from './EventBlock';
 import { EventStrip } from './EventStrip';
@@ -20,8 +21,8 @@ export type DayColumnProps = {
   /** How far the grid is scrolled. */
   scroll: SharedValue<number>;
   today: Day;
-  /** Whether the column is one of a week, too thin for a time under each title. */
-  narrow: boolean;
+  /** How many days share the grid. */
+  days: number;
   /** The occurrence that is off the grid, which leaves a faint copy in its place. */
   liftedKey: string | null;
   onOpen: (occurrence: Occurrence) => void;
@@ -37,7 +38,7 @@ const heightForDetail = 45;
 /** From here on, a block can fill much of the screen with its name scrolled away. */
 const heightForSticky = 90;
 const holdMs = 350;
-/** The height of a title line in a week's column. */
+/** The height of a title line in a narrow block. */
 const narrowLine = 14;
 
 const widestStrip = 8;
@@ -53,7 +54,7 @@ export function DayColumn({
   scale,
   scroll,
   today,
-  narrow,
+  days,
   liftedKey,
   onOpen,
   onHold,
@@ -82,7 +83,7 @@ export function DayColumn({
           day={day}
           scale={scale}
           scroll={scroll}
-          narrow={narrow}
+          days={days}
           lifted={item.occurrence.key === liftedKey}
           onPress={() => onOpen(item.occurrence)}
           onHold={isEditable(item.occurrence.event) ? () => onHold(item.occurrence) : undefined}
@@ -94,7 +95,7 @@ export function DayColumn({
   );
 }
 
-type TimedEventProps = Pick<DayColumnProps, 'day' | 'scale' | 'scroll' | 'narrow'> & {
+type TimedEventProps = Pick<DayColumnProps, 'day' | 'scale' | 'scroll' | 'days'> & {
   placed: Placed;
   lifted: boolean;
   onPress: () => void;
@@ -107,7 +108,7 @@ function TimedEvent({
   day,
   scale,
   scroll,
-  narrow,
+  days,
   lifted,
   onPress,
   onHold,
@@ -115,7 +116,9 @@ function TimedEvent({
 }: TimedEventProps) {
   const { colors } = useTheme();
   const { occurrence, column, columns } = placed;
-  const isStrip = narrow && column > 0;
+  const inStrips = areNarrow(days);
+  const isStrip = inStrips && column > 0;
+  const narrow = areNarrow(days * columns);
   const { top, height } = blockFrame(scale, day, occurrence);
 
   // Beside another event the full range does not fit, and the height shows the end.
@@ -132,7 +135,7 @@ function TimedEvent({
       hitSlop={isStrip ? stripHitSlop : undefined}
       style={[
         styles.event,
-        narrow ? besideStrips(placed) : inEqualParts(placed),
+        inStrips ? besideStrips(placed) : inEqualParts(placed),
         { top, height, borderColor: colors.card, opacity: lifted ? 0.4 : 1 },
       ]}>
       {isStrip ? (
@@ -142,7 +145,7 @@ function TimedEvent({
           occurrence={occurrence}
           style={styles.block}
           narrow={narrow}
-          besideStrips={narrow && columns > 1}
+          thin={columns > 1 && areThin(days * columns)}
           titleLines={narrow ? Math.max(1, Math.floor((height - 8) / narrowLine)) : 1}
           detail={!narrow && height >= heightForDetail ? when : undefined}
           sticky={
