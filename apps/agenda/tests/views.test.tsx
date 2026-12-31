@@ -114,6 +114,24 @@ describe('the views', () => {
     ).toBeOnTheScreen();
   });
 
+  it('names every event that shares an hour of the weekend with a short word', async () => {
+    const user = userEvent.setup();
+    const store = await freshStore(now);
+    const together = { ...meeting, start: at(29, 10), end: at(29, 11) };
+    await store.addEvent({ ...together, title: 'Taller' });
+    await store.addEvent({ ...together, title: 'Dentista' });
+    await store.addEvent(together);
+    await renderWith(store, <Shell />);
+
+    await user.press(await screen.findByRole('tab', { name: 'Semana' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Fin de semana, 3 eventos' }));
+
+    const workshop = screen.getByRole('button', { name: /^Taller/ });
+    expect(within(workshop).getByText(/^Tall\./)).toBeOnTheScreen();
+    const dentist = screen.getByRole('button', { name: /^Dentista/ });
+    expect(within(dentist).getByText(/^Dent\./)).toBeOnTheScreen();
+  });
+
   it('names one of two overlapping events in the week and still opens the other', async () => {
     const user = userEvent.setup();
     const store = await freshStore(now);
