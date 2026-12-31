@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -28,8 +28,13 @@ const TRAVEL = WIDTH - KNOB - INSET * 2;
 export function Toggle({ value, onChange, label, disabled = false }: ToggleProps) {
   const { colors } = useTheme();
   const on = useSharedValue(value ? 1 : 0);
+  const drawn = useRef(value);
 
   useEffect(() => {
+    // A spring to where the knob already is still updates its views, in every row of a list.
+    if (drawn.current === value) return;
+
+    drawn.current = value;
     on.value = withSpring(value ? 1 : 0, springs.snappy);
   }, [on, value]);
 
