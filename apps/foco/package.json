@@ -10,7 +10,7 @@
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "test": "TZ=America/Lima jest",
-    "apk": "expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64",
+    "apk": "expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease :app:createBundleReleaseJsAndAssets --rerun -PreactNativeArchitectures=x86_64",
     "e2e": "./scripts/e2e.sh",
     "icon": "bun scripts/icon.ts",
     "build": "expo export --platform android",

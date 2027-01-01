@@ -79,7 +79,8 @@ bun run --cwd apps/foco e2e
 ```
 
 `apk` runs `expo prebuild` and Gradle, so it spends no EAS build; a cold build
-takes about five minutes. `emulator` runs
+takes about five minutes. It always bundles the JavaScript again, because Gradle
+does not notice a change in `packages/`. `emulator` runs
 [`scripts/emulator.sh`](../scripts/emulator.sh): it installs the SDK packages,
 creates the `pocket-e2e` device (a Pixel 7 on the API 37 Automated Test Device
 image, a system image stripped of the apps that tests do not need) and returns
@@ -102,6 +103,20 @@ each app that has a `.maestro/` folder. It runs on a change to an app,
 `packages` or `scripts`; `apps/api` and `apps/catalog` have no flows, so a
 change there does not start it. A failed run uploads Maestro's screenshots and
 logs as the `maestro-<app>` artifact.
+
+## Speed
+
+With an app's release APK installed on a phone or an emulator:
+
+```bash
+ANDROID_SERIAL=emulator-5554 bun run measure agenda
+```
+
+[`scripts/measure.ts`](../scripts/measure.ts) opens the app ten times, returns
+to it, leaves it still and scrolls it. It prints the median, the lowest and the
+highest of each cost. Compare two builds on the same device and with the same
+`compiled` state, which the first line shows. An emulator only shows large
+changes: decide with a phone.
 
 ## Lint and format
 
