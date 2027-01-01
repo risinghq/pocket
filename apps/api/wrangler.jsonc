@@ -13,5 +13,9 @@
       "migrations_dir": "migrations",
     },
   ],
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+  },
 }
